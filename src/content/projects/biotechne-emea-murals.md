@@ -16,6 +16,8 @@ homeCard:   # vertical card on the homepage reel
   focus: "50% 50%"
 overview:
   - "Three Bio-Techne sites across EMEA, three blank walls, and one question: how does a global brand feel like it belongs somewhere? For the offices in Abingdon, Milan and Dublin, I created custom illustrated murals that connect the company to the city outside its doors."
+  - "Each mural is drawn in the same visual language: Bio-Techne's brand colours, with the bio-link dash, the brand's connecting line, running through every scene and tying the local landmarks together."
+  - "The result is three murals that are clearly one family, and clearly at home in their own city."
 gallery:
   # Research beside the Milan reference board: how the cities were found
   - type: story
@@ -30,11 +32,6 @@ gallery:
       - heading: "Culture connects"
         paragraphs:
           - "A mural is the brand at its most local. It's what people see every day, so it has to feel like it was made for them, not shipped in from head office."
-  - type: text
-    heading: "One system, three cities"
-    paragraphs:
-      - "Each mural is drawn in the same visual language: Bio-Techne's brand colours, with the bio-link dash, the brand's connecting line, running through every scene and tying the local landmarks together."
-      - "The result is three murals that are clearly one family, and clearly at home in their own city."
   # ---- Milan: the mural, the city's story, then three close-ups ----
   - type: image
     image: "../../assets/projects/biotechne-emea-murals/milan-mural.jpg"
