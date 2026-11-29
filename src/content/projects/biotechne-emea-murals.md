@@ -25,12 +25,6 @@ gallery:
     heading: "Culture connects"
     paragraphs:
       - "A mural is the brand at its most local. It's what people see every day, so it has to feel like it was made for them, not shipped in from head office."
-  - type: principles
-    items:
-      - title: "Brand, tailored to place"
-        text: "Translating the Bio-Techne identity into environmental graphics that resonate locally."
-      - title: "Pride and engagement"
-        text: "Connecting employees to the community and context around them."
   - type: text
     heading: "One system, three cities"
     paragraphs:
