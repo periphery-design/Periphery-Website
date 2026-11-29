@@ -180,7 +180,7 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
                     <Image class:list={['seq-frame', i === 0 && 'is-on']} src={f} alt="" widths={[700, 1000, 1400]} sizes="(min-width: 800px) 48vw, 100vw" loading="lazy" />
                   ))}
                 </div>
-                <button type="button" class="pill ghost seq-toggle ss-toggle" data-seq-toggle aria-pressed="false" hidden>Pause</button>
+                {b.frames.length > 1 && <button type="button" class="pill ghost seq-toggle ss-toggle" data-seq-toggle aria-pressed="false" hidden>Pause</button>}
               </figure>
               <div class="ss-text">
                 {b.heading && <h2 class="band-h ss-h">{b.heading}</h2>}
@@ -486,6 +486,7 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
   .seq-frames :global(.seq-frame.is-on) { opacity: 1; }
   .seq-label { margin-top: 0.6rem; }
   .seq-toggle { grid-column: 1 / -1; justify-self: start; }
+  .seq-toggle[hidden] { display: none; }   /* the pill style would otherwise override [hidden] */
   @media (max-width: 800px) { .seq-side { grid-column: 1 / -1; } }
 
   /* Film: full width, rounded like the image frames; small pill controls underneath */

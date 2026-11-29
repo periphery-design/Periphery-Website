@@ -34,5 +34,29 @@ gallery:
     paragraphs:
       - "Each mural is drawn in the same visual language: Bio-Techne's brand colours, with the bio-link dash, the brand's connecting line, running through every scene and tying the local landmarks together."
       - "The result is three murals that are clearly one family, and clearly at home in their own city."
-  # Images to come: a hero, then each city's mural (Abingdon, Milan, Dublin), close-ups of the illustration and the walls in place.
+  # ---- Milan: reference board beside the story, the full mural, then three close-ups ----
+  - type: story
+    ratio: "4 / 5"
+    frames:
+      - "../../assets/projects/biotechne-emea-murals/milan-board.jpg"
+    alt: "Milan reference board: the Arco della Pace with a vintage tram, the Duomo, La Scala, Leonardo’s Vitruvian Man, a Negroni, risotto alla milanese, a designer handbag, the Navigli canal, the city’s coat of arms, the Alfa Romeo badge and road cyclists."
+    heading: "Milan"
+    paragraphs:
+      - "Placeholder: what the Milan team told us about their city, and what stood out in the research."
+      - "Placeholder: the landmarks and details chosen for the mural (the Duomo, La Scala, the Arco della Pace, the Navigli, Leonardo, Milano–Sanremo, the Negroni) and why each one earned its place."
+  - type: image
+    image: "../../assets/projects/biotechne-emea-murals/milan-mural.jpg"
+    alt: "The Milan mural: the word Milan in Bio-Techne blue across a pale field, with the Navigli canal running through it as a bright blue line, surrounded by panels of the city’s coat of arms, the Arco della Pace with bicycles, La Scala behind a red curtain, a fashion silhouette, the Milano–Sanremo race, risotto, the Duomo, the Vitruvian Man, the Alfa Romeo serpent and two Campari glasses toasting “Saluti”."
+  - type: trio
+    layout: row
+    main:
+      image: "../../assets/projects/biotechne-emea-murals/milan-detail-arco.jpg"
+      alt: "Mural detail: the Arco della Pace on green, with road bicycles riding along a red band beneath it and a blue fashion silhouette with pattern-cutting lines below."
+    top:
+      image: "../../assets/projects/biotechne-emea-murals/milan-detail-la-scala.jpg"
+      alt: "Mural detail: La Scala’s facade in front of a red theatre curtain, beside a blue fashion figure holding a green handbag and the Milano–Sanremo race wheel."
+    bottom:
+      image: "../../assets/projects/biotechne-emea-murals/milan-detail-saluti.jpg"
+      alt: "Mural detail: the Milan cross with the Alfa Romeo serpent, the Duomo above, and two Campari glasses with orange slices toasting “Saluti”."
+  # Still to come: a hero image, then Abingdon and Dublin in the same pattern (board + story, mural, three close-ups).
 ---
