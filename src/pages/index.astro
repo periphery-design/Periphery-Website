@@ -30,7 +30,6 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
 
   <!-- The statement, just below the fold: big editorial line across the page, the subheading on the copy line -->
   <section class="grid statement-band" aria-labelledby="st-h">
-    <p class="label st-label" data-reveal>How we see it</p>
     <!-- Headline and subheading set as one statement in the same style, running on from each other -->
     <div class="st-text" data-reveal>
       <h2 id="st-h" class="st-h">Vision Beyond the Center<span class="st-dot" aria-hidden="true">.</span></h2>
@@ -42,7 +41,7 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
        of work from whichever discipline you hover, focus or open (site.ts, [data-cap-show]). Phones: image on top. -->
   <section class="section" aria-labelledby="cap-h">
     <div class="grid cap-sec" data-cap-show>
-      <h2 id="cap-h" class="label cap-label">Capabilities</h2>
+      <h2 id="cap-h" class="visually-hidden">Capabilities</h2>
       <div class="cap-media" aria-hidden="true">
         <div class="cap-frame" data-reveal>
           {capabilities.map((_, i) => (
@@ -62,7 +61,7 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
   </section>
 
   <section class="section" aria-labelledby="proc-h">
-    <div class="grid sec-head"><h2 id="proc-h" class="label">Process</h2></div>
+    <h2 id="proc-h" class="visually-hidden">Process</h2>
     <ProcessCards items={process} statement="How an idea gets from brief to the street." sub="Placeholder: a line on why the process is kept simple." />
   </section>
 </Base>

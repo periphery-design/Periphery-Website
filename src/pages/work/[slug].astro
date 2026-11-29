@@ -75,21 +75,21 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
 
     {d.brief && (
       <section class="section grid" data-reveal>
-        <h2 class="label">The brief</h2>
+        <h2 class="visually-hidden">The brief</h2>
         <p class="content statement">{d.brief}</p>
       </section>
     )}
 
     {d.idea && (
       <section class="section grid" data-reveal>
-        <h2 class="label">The idea</h2>
+        <h2 class="visually-hidden">The idea</h2>
         <p class="content statement">{d.idea}</p>
       </section>
     )}
 
     <section class:list={['section', d.gallery.length > 0 && 'work-sec']} aria-labelledby="exec-h">
       {d.gallery.length === 0
-        ? <div class="grid"><h2 id="exec-h" class="label">Execution</h2><p class="content meta">How it ran across {d.channels.length} channels</p></div>
+        ? <div class="grid"><h2 id="exec-h" class="visually-hidden">Execution</h2><p class="content meta">How it ran across {d.channels.length} channels</p></div>
         : <h2 id="exec-h" class="visually-hidden">The work</h2>}
       {d.gallery.length > 0 ? (
         <div class="blocks">
@@ -263,7 +263,7 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
 
     {d.results.length > 0 && (
       <section class="section grid" data-reveal>
-        <h2 class="label">Results</h2>
+        <h2 class="visually-hidden">Results</h2>
         <ul class="content results">
           {d.results.map((r) => <li><span class="r-val">{r.value}</span><span class="meta">{r.label}</span></li>)}
         </ul>
@@ -271,14 +271,13 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
     )}
     {d.note && (
       <aside class="section grid note" data-reveal>
-        <h2 class="label">Note</h2>
+        <h2 class="visually-hidden">Note</h2>
         <p class="content">{d.note}</p>
       </aside>
     )}
   </article>
 
   <nav class="section grid next" aria-label="Next project">
-    <p class="label">Next project</p>
     <a class="content next-link" href={`/work/${next.id}/`}>
       <span class="meta">{next.data.client}</span>
       <span class="next-title">{next.data.title} <span class="arrow" aria-hidden="true">↗</span></span>

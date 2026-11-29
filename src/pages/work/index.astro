@@ -21,12 +21,11 @@ const filters = [
 <Base title="Work">
   <section class="grid w-head">
     <div class="w-intro" data-reveal>
-      <h1 class="label">Work</h1>
-      <p class="statement w-statement">More of our work to explore.</p>
+      <h1 class="w-title-main">More of our work to explore.</h1>
       <p class="w-sub">Campaigns, brands and illustration, for clients and for ourselves. Pick a thread to follow, or take the whole tour.</p>
     </div>
     <div class="w-filters" data-reveal>
-      <p class="label w-filter-label" id="filter-label">Filter by</p>
+      <p class="visually-hidden" id="filter-label">Filter projects</p>
       <ul class="w-pills" role="group" aria-labelledby="filter-label">
         {filters.map((f, i) => (
           <li><button type="button" class="w-pill" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -85,7 +84,8 @@ const filters = [
   /* ---------- Header: words on the left, filter pills on the right ---------- */
   .w-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); row-gap: 2rem; align-items: end; }
   .w-intro { grid-column: 1 / span 6; display: grid; gap: 1rem; }
-  .w-statement { max-width: 16ch; }
+  /* Same size and style as a case-study title */
+  .w-title-main { font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch; }
   .w-sub { color: var(--fg-muted); max-width: 42ch; }
   .w-filters { grid-column: 8 / -1; display: grid; gap: 0.75rem; justify-items: end; }
   .w-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }

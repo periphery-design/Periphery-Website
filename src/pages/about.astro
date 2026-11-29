@@ -8,7 +8,7 @@ import { capabilities, process, faqs } from '../data/site';
 ---
 <Base title="About">
   <section class="grid a-head" data-reveal>
-    <h1 class="label">About</h1>
+    <h1 class="visually-hidden">About</h1>
     <p class="content a-title">Placeholder: a short, confident line about Periphery Studio and the kind of work it exists to make.</p>
   </section>
 
@@ -22,18 +22,18 @@ import { capabilities, process, faqs } from '../data/site';
   </section>
 
   <section id="capabilities" class="section" aria-labelledby="cap-h">
-    <div class="grid sec-head"><h2 id="cap-h" class="label">Capabilities</h2></div>
+    <h2 id="cap-h" class="visually-hidden">Capabilities</h2>
     <div class="grid"><div class="full" data-reveal><CapabilityPanel items={capabilities} idPrefix="about-cap" /></div></div>
   </section>
 
   <section id="process" class="section" aria-labelledby="proc-h">
-    <div class="grid sec-head"><h2 id="proc-h" class="label">Process</h2></div>
+    <h2 id="proc-h" class="visually-hidden">Process</h2>
     <ProcessCards items={process} statement="How an idea gets from brief to the street." sub="Placeholder: a line on why the process is kept simple." />
   </section>
 
   <!-- Expanding panels, after Nonstop's FAQs -->
   <section id="faq" class="section grid" aria-labelledby="faq-h">
-    <h2 id="faq-h" class="label">Questions</h2>
+    <h2 id="faq-h" class="visually-hidden">Questions</h2>
     <div class="content" data-reveal><ExpandList items={faqs} numbered={false} idPrefix="faq" /></div>
   </section>
 </Base>
