@@ -9,6 +9,9 @@ summary: "Custom illustrated murals for Bio-Techne's sites in Abingdon, Milan an
 order: 5
 capabilities: [strategy, illustration, art-direction, branding]   # DRAFT: marks under the intro
 kind: client   # client or personal
+homeCard:   # vertical card on the homepage reel
+  image: "../../assets/projects/biotechne-emea-murals/card-abingdon.jpg"   # Abingdon mural detail: Oxford dome, St Helen's, the 125 swan
+  focus: "50% 50%"
 overview:
   - "Three Bio-Techne sites across EMEA, three blank walls, and one question: how does a global brand feel like it belongs somewhere? For the offices in Abingdon, Milan and Dublin, I created custom illustrated murals that connect the company to the city outside its doors."
 gallery:
