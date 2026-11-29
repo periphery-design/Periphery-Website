@@ -39,8 +39,9 @@ gallery:
   - type: text
     heading: "Milan"
     paragraphs:
-      - "Placeholder: what the Milan team told us about their city, and what stood out in the research."
-      - "Placeholder: the landmarks and details chosen for the mural (the Duomo, La Scala, the Arco della Pace, the Navigli, Leonardo, Milano–Sanremo, the Negroni) and why each one earned its place."
+      - "We started by sitting down with Bio-Techne’s Milan team and asking a simple question: which parts of Milan feel like home? The answers came back in layers. The architecture and art the city is famous for, from the Duomo and La Scala to Leonardo’s Vitruvian Man. The food and drink, from risotto alla milanese to an evening Campari. And the names Milan is known for around the world, like Fashion Week, Alfa Romeo and the Milano–Sanremo race."
+      - "Then we added a piece of our own homework, as we did for every site: the city crest. Milan’s red cross sits at the heart of the mural, the city’s oldest symbol in the brand’s newest space."
+      - "Colour stays within the Bio-Techne palette, but each city gets its own emphasis. For Milan, that meant leaning into the red and white of the crest, Campari red and the green of the Alfa Romeo serpent."
   - type: trio
     layout: row
     main:
