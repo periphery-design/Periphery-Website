@@ -21,8 +21,9 @@ const filters = [
 <Base title="Work">
   <section class="grid w-head">
     <div class="w-intro" data-reveal>
-      <h1 class="w-title-main">More of our work to explore.</h1>
-      <p class="w-sub">Campaigns, brands and illustration, for clients and for ourselves. Pick a thread to follow, or take the whole tour.</p>
+      <h1 class="w-title-main">Seen from every angle.</h1>
+      <p class="w-sub">Every project starts the same way: by looking where nobody else is looking. The people a brand serves, the places it lives, the odd detail everyone else walks past. That’s usually where the idea is hiding.</p>
+      <p class="w-sub">From science campaigns to hot sauce, here’s what we found.</p>
     </div>
     <div class="w-filters" data-reveal>
       <p class="visually-hidden" id="filter-label">Filter projects</p>
@@ -84,6 +85,7 @@ const filters = [
   /* ---------- Header: words on the left, filter pills on the right ---------- */
   .w-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); row-gap: 2rem; align-items: end; }
   .w-intro { grid-column: 1 / span 6; display: grid; gap: 1rem; }
+  .w-intro .w-title-main + .w-sub { margin-top: 0.25rem; }
   /* Same size and style as a case-study title */
   .w-title-main { font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch; }
   .w-sub { color: var(--fg-muted); max-width: 42ch; }
