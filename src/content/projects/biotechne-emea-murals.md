@@ -67,7 +67,7 @@ gallery:
     heading: "Abingdon"
     paragraphs:
       - "In Abingdon, the conversation started with history. It’s one of England’s oldest towns, and the team’s list read like a walk through its centre: St Helen’s Church by the river, the columns of County Hall, the old Morland brewery and the pint that went with it. Then came the surprises, like the town’s place in music history as the home of Radiohead, and the green racing cars that recall the years MG built cars here. Oxford is just up the road, so its dome makes an appearance too."
-      - "The town arms are this site’s crest, anchoring the left of the wall, and the palette leans into their gold and deep blue, with the Thames running through the middle as a bright blue line."
+      - "The town arms are this site’s crest, and they show up more than once. The shield anchors the left of the wall, the swan from the crest takes flight on the right, and its stag is tucked away down by St Helen’s for anyone who looks closely. The palette leans into the arms’ gold and deep blue, with the Thames running through the middle as a bright blue line."
   - type: image
     image: "../../assets/projects/biotechne-emea-murals/abingdon-mural.jpg"
     alt: "The Abingdon mural: the word Abingdon in Bio-Techne blue across a pale field with the Thames running through it as a bright blue line, surrounded by panels of the town arms, a Radiohead record, the Morland brewery and two pints, the town’s coordinates, County Hall’s yellow columns, a swan crest, Oxford’s dome, St Helen’s with a deer and green vintage racing cars."
