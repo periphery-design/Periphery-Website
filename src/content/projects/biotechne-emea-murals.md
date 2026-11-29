@@ -82,5 +82,31 @@ gallery:
     bottom:
       image: "../../assets/projects/biotechne-emea-murals/abingdon-detail-3.jpg"
       alt: "Mural detail: a swan crest and “EST.” above County Hall’s yellow columns."
-  # Still to come: Dublin in the same pattern (mockup, board + story, mural, three close-ups).
+  # ---- Dublin: the wall in place, the reference board beside its story, the mural, then three close-ups ----
+  - type: image
+    image: "../../assets/projects/biotechne-emea-murals/dublin-mockup.jpg"
+    alt: "The Dublin mural across a bright, open office wall: the word Dublin in Bio-Techne blue with the River Liffey running through it, a Georgian door, the Spire, the Samuel Beckett Bridge, the city’s three burning castles, an Irish harp, the Poolbeg lighthouse, Phoenix Park with penguins, Viking longships and a pint of stout."
+  - type: story
+    ratio: "4 / 5"
+    frames:
+      - "../../assets/projects/biotechne-emea-murals/dublin-board.jpg"
+    alt: "Dublin reference board: a castle, the Wellington Monument, the red Poolbeg lighthouse, a Viking longship, a pint of Guinness, colourful Georgian doors, a copy of Dracula, an Irish elk, hot cross buns, the city’s three-castle flag and the Irish harp."
+    heading: "Dublin"
+    paragraphs:
+      - "Dublin’s list ran from its very beginnings to its favourite pint. The city takes its name from Dubh Linn, the black pool where the Vikings settled, and the team wanted that story told, longships and all. Around it sit the places people pass every day: the Spire, the Samuel Beckett Bridge, the Georgian doors and the red Poolbeg lighthouse at the end of the Great South Wall, plus Phoenix Park and the penguins of the zoo inside it. And then the things Dublin has given the world, from Bram Stoker’s Dracula to a pint of Guinness."
+      - "The crest brings the motto and the fire. The city’s three burning castles stand on the right, its Latin motto, Obedientia Civium Urbis Felicitas, unfurls across the left, and EST. 988 marks the year Dublin counts as its founding. The palette leans into green and deep blue, with the Liffey running straight through the city’s name."
+  - type: image
+    image: "../../assets/projects/biotechne-emea-murals/dublin-mural.jpg"
+    alt: "The Dublin mural: the word Dublin in Bio-Techne blue with the River Liffey running through it, the city motto on ribbons beside the Spire, a Georgian door, the Samuel Beckett Bridge, barrels, Dracula, an Irish elk, three burning castles with EST. 988, a golden harp, the Poolbeg lighthouse on the Great South Wall, Phoenix Park with penguins, Viking longships on the black pool and a pint of stout."
+  - type: trio
+    layout: row
+    main:
+      image: "../../assets/projects/biotechne-emea-murals/dublin-detail-1.jpg"
+      alt: "Mural detail: penguins in Phoenix Park beside a pint of stout, with a Viking longship sailing below."
+    top:
+      image: "../../assets/projects/biotechne-emea-murals/dublin-detail-2.jpg"
+      alt: "Mural detail: Dracula peering from a yellow panel above stacked blue barrels and the curve of the Samuel Beckett Bridge."
+    bottom:
+      image: "../../assets/projects/biotechne-emea-murals/dublin-detail-3.jpg"
+      alt: "Mural detail: a Georgian doorway with a green fanlight, the River Liffey label running across the top."
 ---
