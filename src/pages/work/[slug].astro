@@ -21,6 +21,9 @@ const lum = (hex: string) => {
 // Only images taller than 4:3 get the screen-height cap; landscape images always run the full width
 const tall = (img: { width: number; height: number }) => img.height / img.width > 0.75;
 const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
+// Paragraph text with **bold** runs (escaped first, so only the bold markers become markup)
+const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 ---
 <Base title={`${d.client}: ${d.title}`} description={d.summary} forceTheme={d.theme}>
   <article>
@@ -186,7 +189,7 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
                 {(b.sections.length ? b.sections : [{ heading: b.heading, paragraphs: b.paragraphs }]).map((sec) => (
                   <div class="ss-sec">
                     {sec.heading && <h2 class="band-h ss-h">{sec.heading}</h2>}
-                    <div class="prose ss-prose">{sec.paragraphs.map((t) => <p>{t}</p>)}</div>
+                    <div class="prose ss-prose">{sec.paragraphs.map((t) => <p set:html={bold(t)} />)}</div>
                   </div>
                 ))}
               </div>
@@ -483,6 +486,7 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
   .ss-sec { display: grid; gap: 1rem; }
   .ss-prose { font-size: calc(var(--step-1) * 0.8); line-height: var(--leading-body); max-width: 62ch; display: grid; gap: 0.9em; }   /* same size and measure as the intro text */
   .ss-toggle { justify-self: start; }
+  .ss-prose :global(strong) { font-weight: var(--weight-sub); color: var(--fg); }
   @media (max-width: 800px) { .ss-media, .ss-text, .story-split.media-right .ss-media, .story-split.media-right .ss-text { grid-column: 1 / -1; order: 0; } }
   .seq { row-gap: var(--gutter); }
   .seq-side { grid-column: span 6; }
