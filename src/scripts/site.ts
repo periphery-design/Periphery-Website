@@ -423,3 +423,34 @@ document.querySelectorAll<HTMLElement>('[data-cap-show]').forEach((sec) => {
     new MutationObserver(() => { if (item.classList.contains('is-open')) show(i); }).observe(item, { attributes: true, attributeFilter: ['class'] });
   });
 });
+
+/* ---------- Work page filters ----------
+   One pill at a time: All, a capability, or client/personal. Matching cards stay, the rest hide; the ones that remain
+   fade up gently. The choice goes in the address (?filter=illustration) so a filtered view can be shared. */
+const workList = document.querySelector<HTMLElement>('[data-work-filter]');
+if (workList) {
+  const cards = [...workList.querySelectorAll<HTMLElement>('.w-card')];
+  const pills = [...document.querySelectorAll<HTMLButtonElement>('.w-pill')];
+  const empty = document.querySelector<HTMLElement>('[data-work-empty]');
+  const status = document.querySelector<HTMLElement>('[data-work-status]');
+  const apply = (id: string, fromUser: boolean) => {
+    if (!pills.some((p) => p.dataset.filter === id)) id = 'all';
+    pills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.filter === id)));
+    let shown = 0;
+    cards.forEach((c) => {
+      const match = id === 'all' || (c.dataset.tags ?? '').split(' ').includes(id);
+      c.hidden = !match;
+      c.classList.remove('is-entering');
+      if (match) { shown++; if (fromUser && !reduceMotion) { void c.offsetWidth; c.classList.add('is-entering'); } }
+    });
+    if (empty) empty.hidden = shown > 0;
+    if (status && fromUser) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+    if (fromUser) {
+      const url = new URL(location.href);
+      if (id === 'all') url.searchParams.delete('filter'); else url.searchParams.set('filter', id);
+      history.replaceState(null, '', url);
+    }
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!, true)));
+  apply(new URL(location.href).searchParams.get('filter') ?? 'all', false);
+}
