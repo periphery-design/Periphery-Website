@@ -7,6 +7,8 @@ role: "Illustration, art direction, environmental graphics"   # DRAFT
 channels: ["Environmental graphics", "Murals"]
 summary: "Custom illustrated murals for Bio-Techne's sites in Abingdon, Milan and Dublin, each built from the history, places and culture of its city and drawn in the Bio-Techne brand."
 order: 5
+cover: "../../assets/projects/biotechne-emea-murals/hero.jpg"
+coverAlt: "Looking up at the white marble spires of Milan’s Duomo against a deep blue sky crossed by vapour trails, with the title “A city reflected in space” and the line “EMEA site environmentals”."
 capabilities: [strategy, illustration, art-direction, branding]   # DRAFT: marks under the intro
 kind: client   # client or personal
 homeCard:   # vertical card on the homepage reel
@@ -58,5 +60,5 @@ gallery:
     bottom:
       image: "../../assets/projects/biotechne-emea-murals/milan-detail-saluti.jpg"
       alt: "Mural detail: the Milan cross with the Alfa Romeo serpent, the Duomo above, and two Campari glasses with orange slices toasting “Saluti”."
-  # Still to come: a hero image, then Abingdon and Dublin in the same pattern (board + story, mural, three close-ups).
+  # Still to come: Abingdon and Dublin in the same pattern (board + story, mural, three close-ups).
 ---
