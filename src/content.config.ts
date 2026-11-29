@@ -128,7 +128,7 @@ const projects = defineCollection({
       title: z.string(),            // the campaign line
       client: z.string(),
       product: z.string().optional(),
-      year: z.union([z.number(), z.string()]),
+      year: z.union([z.number(), z.string()]).optional(),   // not shown on the site at the moment
       sector: z.string(),
       role: z.string(),
       channels: z.array(z.string()),

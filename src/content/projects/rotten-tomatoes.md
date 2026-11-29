@@ -1,7 +1,6 @@
 ---
 title: "Movies are for you."
 client: "Rotten Tomatoes (unofficial concept)"
-year: "TBC"            # DRAFT: confirm year
 sector: "Entertainment"
 role: "Concept, illustration, brand system"
 channels: ["Out of home", "Social", "Merch"]
@@ -82,5 +81,5 @@ gallery:
     paragraphs:
       - "We like what we like. Own being a Dead Rotten horror fan. Walk out of an Overripe video game adaptation laughing."
       - "Movies are for you."
-note: "An unofficial, self-initiated concept. Not affiliated with or endorsed by Rotten Tomatoes."
+note: "Self-initiated: the idea, the characters and the campaign are all my own work. An unofficial concept, not affiliated with or endorsed by Rotten Tomatoes."
 ---
