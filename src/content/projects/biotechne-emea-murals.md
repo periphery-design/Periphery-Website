@@ -52,5 +52,33 @@ gallery:
     bottom:
       image: "../../assets/projects/biotechne-emea-murals/milan-detail-saluti.jpg"
       alt: "Mural detail: the Milan cross with the Alfa Romeo serpent, the Duomo above, and two Campari glasses with orange slices toasting “Saluti”."
-  # Still to come: Abingdon and Dublin in the same pattern (mural, city story, three close-ups).
+  # ---- Abingdon: the wall in place, the reference board beside its story, the mural, then three close-ups ----
+  - type: image
+    image: "../../assets/projects/biotechne-emea-murals/abingdon-mockup.jpg"
+    alt: "The Abingdon mural running the length of a long office corridor, with two people walking past: the word Abingdon in Bio-Techne blue, the town’s coat of arms, a Radiohead record, the Morland brewery with two pints, the Thames, the town’s coordinates, County Hall’s columns, St Helen’s and vintage racing cars."
+  - type: story
+    mediaSide: right
+    ratio: "4 / 5"
+    frames:
+      - "../../assets/projects/biotechne-emea-murals/abingdon-board.jpg"
+    alt: "Abingdon reference board: Oxford’s Radcliffe Camera, a historic pub, an aerial view of the Thames, St Helen’s Church, the town coat of arms, an old brewery photograph, Radiohead, Abingdon buns and local streets."
+    heading: "Abingdon"
+    paragraphs:
+      - "Placeholder: what the Abingdon team told us about their town, and what stood out in the research."
+      - "Placeholder: the details chosen for the mural (the town arms, the Thames, the Morland brewery, St Helen’s, County Hall, Radiohead, the racing cars, nearby Oxford) and why each one earned its place."
+  - type: image
+    image: "../../assets/projects/biotechne-emea-murals/abingdon-mural.jpg"
+    alt: "The Abingdon mural: the word Abingdon in Bio-Techne blue across a pale field with the Thames running through it as a bright blue line, surrounded by panels of the town arms, a Radiohead record, the Morland brewery and two pints, the town’s coordinates, County Hall’s yellow columns, a swan crest, Oxford’s dome, St Helen’s with a deer and green vintage racing cars."
+  - type: trio
+    layout: row
+    main:
+      image: "../../assets/projects/biotechne-emea-murals/abingdon-detail-1.jpg"
+      alt: "Mural detail: the Morland brewery buildings above two clinking pints of beer."
+    top:
+      image: "../../assets/projects/biotechne-emea-murals/abingdon-detail-2.jpg"
+      alt: "Mural detail: three green vintage racing cars on a yellow band."
+    bottom:
+      image: "../../assets/projects/biotechne-emea-murals/abingdon-detail-3.jpg"
+      alt: "Mural detail: a swan crest and “EST.” above County Hall’s yellow columns."
+  # Still to come: Dublin in the same pattern (mockup, board + story, mural, three close-ups).
 ---
