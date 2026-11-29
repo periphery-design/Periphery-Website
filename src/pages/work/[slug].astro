@@ -183,8 +183,12 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
                 {b.frames.length > 1 && <button type="button" class="pill ghost seq-toggle ss-toggle" data-seq-toggle aria-pressed="false" hidden>Pause</button>}
               </figure>
               <div class="ss-text">
-                {b.heading && <h2 class="band-h ss-h">{b.heading}</h2>}
-                <div class="prose ss-prose">{b.paragraphs.map((t) => <p>{t}</p>)}</div>
+                {(b.sections.length ? b.sections : [{ heading: b.heading, paragraphs: b.paragraphs }]).map((sec) => (
+                  <div class="ss-sec">
+                    {sec.heading && <h2 class="band-h ss-h">{sec.heading}</h2>}
+                    <div class="prose ss-prose">{sec.paragraphs.map((t) => <p>{t}</p>)}</div>
+                  </div>
+                ))}
               </div>
             </div>
           ) : b.type === 'sequence' ? (
@@ -476,6 +480,8 @@ const ink = (hex: string) => (lum(hex) > 0.4 ? '#111111' : '#ffffff');
   .story-split.media-right .ss-media { grid-column: 7 / -1; order: 2; }
   .story-split.media-right .ss-text { grid-column: 1 / span 6; }
   .ss-h { grid-column: auto; }
+  .ss-text { row-gap: clamp(1.75rem, 1.25rem + 1.5vw, 2.75rem); }   /* space between sections */
+  .ss-sec { display: grid; gap: 1rem; }
   .ss-prose { font-size: calc(var(--step-1) * 0.8); line-height: var(--leading-body); max-width: 62ch; display: grid; gap: 0.9em; }   /* same size and measure as the intro text */
   .ss-toggle { justify-self: start; }
   @media (max-width: 800px) { .ss-media, .ss-text, .story-split.media-right .ss-media, .story-split.media-right .ss-text { grid-column: 1 / -1; order: 0; } }

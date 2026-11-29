@@ -106,7 +106,9 @@ const projects = defineCollection({
         interval: z.number().default(1500),          // ms per frame
         ratio: z.string().regex(/^\d+ \/ \d+$/).default('1 / 1'),
         heading: z.string().optional(),
-        paragraphs: z.array(z.string()),
+        paragraphs: z.array(z.string()).default([]),
+        // several headed sections beside one image (used instead of heading + paragraphs)
+        sections: z.array(z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()) })).default([]),
         mediaSide: z.enum(['left', 'right']).default('left'),
       }),
       // sequence: two frame-by-frame animations side by side, driven by one clock so they change on the same
