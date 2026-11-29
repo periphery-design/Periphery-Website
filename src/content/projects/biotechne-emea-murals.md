@@ -17,6 +17,7 @@ homeCard:   # vertical card on the homepage reel
 overview:
   - "Three Bio-Techne sites across EMEA, three blank walls, and one question: how does a global brand feel like it belongs somewhere? For the offices in Abingdon, Milan and Dublin, I created custom illustrated murals that connect the company to the city outside its doors."
   - "Each mural is drawn in the same visual language: Bio-Techne's brand colours, with the bio-link dash, the brand's connecting line, running through every scene and tying the local landmarks together."
+  - "Every city also has water running through it, so every mural does too. Milan’s Navigli canal, the Thames in Abingdon and the Liffey in Dublin flow across each wall as a bright blue line, then open up to make room for the city’s name."
   - "The result is three murals that are clearly one family, and clearly at home in their own city."
 gallery:
   # Research beside the Milan reference board: how the cities were found
@@ -65,8 +66,8 @@ gallery:
     alt: "Abingdon reference board: Oxford’s Radcliffe Camera, a historic pub, an aerial view of the Thames, St Helen’s Church, the town coat of arms, an old brewery photograph, Radiohead, Abingdon buns and local streets."
     heading: "Abingdon"
     paragraphs:
-      - "Placeholder: what the Abingdon team told us about their town, and what stood out in the research."
-      - "Placeholder: the details chosen for the mural (the town arms, the Thames, the Morland brewery, St Helen’s, County Hall, Radiohead, the racing cars, nearby Oxford) and why each one earned its place."
+      - "In Abingdon, the conversation started with history. It’s one of England’s oldest towns, and the team’s list read like a walk through its centre: St Helen’s Church by the river, the columns of County Hall, the old Morland brewery and the pint that went with it. Then came the surprises, like the town’s place in music history as the home of Radiohead, and the green racing cars that recall the years MG built cars here. Oxford is just up the road, so its dome makes an appearance too."
+      - "The town arms are this site’s crest, anchoring the left of the wall, and the palette leans into their gold and deep blue, with the Thames running through the middle as a bright blue line."
   - type: image
     image: "../../assets/projects/biotechne-emea-murals/abingdon-mural.jpg"
     alt: "The Abingdon mural: the word Abingdon in Bio-Techne blue across a pale field with the Thames running through it as a bright blue line, surrounded by panels of the town arms, a Radiohead record, the Morland brewery and two pints, the town’s coordinates, County Hall’s yellow columns, a swan crest, Oxford’s dome, St Helen’s with a deer and green vintage racing cars."
