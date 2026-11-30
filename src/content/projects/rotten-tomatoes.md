@@ -52,6 +52,14 @@ gallery:
         alt: "The four tiers stacked from bright to dark red: Certified Fresh, Slightly Bruised, Overripe and Dead Rotten, each with its tomato character."
       - image: "../../assets/projects/rotten-tomatoes/fresh-closeup.jpg"
         alt: "Close-up of the Certified Fresh tomato’s wide, gleaming grin and sparkling eyes."
+  # The system in use: the tiers as a way to browse the site
+  - type: text
+    heading: "Pick your level of rot"
+    paragraphs:
+      - "On the site, the tiers do more than label a score. They become a way to browse: Certified Fresh for date night, Dead Rotten for a horror marathon with friends. And the film page finally lets the artwork breathe, with the tier tomato sitting right on top."
+  - type: image
+    image: "../../assets/projects/rotten-tomatoes/website.jpg"
+    alt: "Someone on an orange sofa browsing the concept Rotten Tomatoes site on a laptop: a nav bar of the four tiers, Certified Fresh to Dead Rotten, above a full-width film still with a Slightly Bruised tomato and a 77% critic score."
   - type: image
     image: "../../assets/projects/rotten-tomatoes/billboard.jpg"
     alt: "A rooftop billboard reading “Love bad horror movies? We have our Dead Rotten list”, with the melting Dead Rotten tomato and a 25% critic score."
@@ -65,6 +73,9 @@ gallery:
         alt: "Someone carrying a canvas tote printed “Certified movie snob” with the grinning Certified Fresh tomato."
       - image: "../../assets/projects/rotten-tomatoes/shirt.jpg"
         alt: "The back of a white T-shirt printed “Dead Rotten movie lover” in a circle around the melting tomato skull."
+  - type: image
+    image: "../../assets/projects/rotten-tomatoes/stickers.jpg"
+    alt: "A pile of die-cut stickers of all four tomato characters, with a grinning Certified Fresh sticker in sharp focus on top."
   # The sign-off beside the closing line
   - type: story
     mediaSide: right
