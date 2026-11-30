@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Placeholder from '../components/Placeholder.astro';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
-import ProcessCards from '../components/ProcessCards.astro';
 import ExpandList from '../components/ExpandList.astro';
-import { capabilities, process, faqs } from '../data/site';
+import { capabilities, principles, faqs } from '../data/site';
 ---
 <Base title="About">
+  <!-- Who we are, in one breath: the positioning line large, the detail underneath -->
   <section class="grid a-head" data-reveal>
-    <h1 class="visually-hidden">About</h1>
-    <p class="content a-title">Placeholder: a short, confident line about Periphery Studio and the kind of work it exists to make.</p>
+    <h1 class="a-title">Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
+    <p class="a-sub">We look past the obvious, find what makes a brand unmistakable, and build it into identities, illustration and campaigns that hold up everywhere people meet them.</p>
   </section>
 
   <section class="grid bio" data-reveal>
@@ -21,14 +21,29 @@ import { capabilities, process, faqs } from '../data/site';
     </div>
   </section>
 
-  <section id="capabilities" class="section" aria-labelledby="cap-h">
-    <h2 id="cap-h" class="visually-hidden">Capabilities</h2>
-    <div class="grid"><div class="full" data-reveal><CapabilityPanel items={capabilities} idPrefix="about-cap" /></div></div>
+  <!-- How we work: four principles, two by two, each with a hairline rule above -->
+  <section id="how-we-work" class="section" aria-labelledby="how-h">
+    <div class="grid sec-head">
+      <h2 id="how-h" class="statement how-h" data-reveal>How we work.</h2>
+    </div>
+    <ol class="grid principles">
+      {principles.map((p) => (
+        <li class="principle" data-reveal>
+          <h3 class="pr-title">{p.title}</h3>
+          <p class="pr-no">{p.no}</p>
+          <p class="pr-body">{p.body}</p>
+        </li>
+      ))}
+    </ol>
   </section>
 
-  <section id="process" class="section" aria-labelledby="proc-h">
-    <h2 id="proc-h" class="visually-hidden">Process</h2>
-    <ProcessCards items={process} statement="How an idea gets from brief to the street." sub="Placeholder: a line on why the process is kept simple." />
+  <!-- What we do: the services line, then the disciplines -->
+  <section id="capabilities" class="section" aria-labelledby="cap-h">
+    <div class="grid sec-head">
+      <h2 id="cap-h" class="statement how-h" data-reveal>What we do.</h2>
+      <p class="content sec-sub" data-reveal>We help brands get noticed and stay remembered, through strategy, branding, illustration and art direction, working as one.</p>
+    </div>
+    <div class="grid"><div class="full" data-reveal><CapabilityPanel items={capabilities} idPrefix="about-cap" /></div></div>
   </section>
 
   <!-- Expanding panels, after Nonstop's FAQs -->
@@ -40,11 +55,22 @@ import { capabilities, process, faqs } from '../data/site';
 
 <style>
   .a-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) 3rem; }
-  .a-title { font-size: var(--step-3); font-weight: var(--weight-headline); max-width: 20ch; line-height: 1.05; }
+  /* Same size and style as the case-study titles */
+  .a-head { row-gap: 1.25rem; }
+  .a-title { grid-column: 1 / span 10; font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 26ch; }
+  .a-sub { grid-column: 7 / -1; color: var(--fg-muted); max-width: 46ch; font-size: calc(var(--step-1) * 0.8); line-height: var(--leading-body); }
+  .how-h { grid-column: 1 / span 6; }
+  .sec-sub { color: var(--fg-muted); max-width: 44ch; }
+  /* Principles: two by two on desktop, a hairline rule above each; stacked on phones */
+  .principles { row-gap: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .principle { grid-column: span 6; border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: 0.4rem; align-content: start; }
+  .pr-title { font-size: var(--step-2); font-weight: var(--weight-sub); line-height: 1.1; letter-spacing: -0.01em; }
+  .pr-no { font-family: var(--font-display); font-size: var(--step-0); font-weight: var(--weight-sub); color: var(--fg-muted); }
+  .pr-body { margin-top: 0.5rem; max-width: 46ch; line-height: var(--leading-body); }
   .bio { row-gap: 2rem; }
   .portrait { grid-column: 1 / span 4; }
   .bio-text { display: grid; gap: 1.1rem; align-content: start; max-width: 56ch; }
   .sec-head { margin-bottom: 2.5rem; }
   .full { grid-column: 1 / -1; }
-  @media (max-width: 800px) { .portrait { grid-column: 1 / -1; } }
+  @media (max-width: 800px) { .portrait, .a-title, .a-sub, .how-h, .principle { grid-column: 1 / -1; } }
 </style>
