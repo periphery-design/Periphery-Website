@@ -51,7 +51,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
       <div class="grid made" data-reveal><div class="made-in">
         {d.kind && <p class="label made-kind">{d.kind === 'personal' ? 'Personal project' : 'Client work'}</p>}
         {d.capabilities.length > 0 && (
-          <ul class="made-caps" aria-label="Capabilities">
+          <ul class:list={['made-caps', d.kind === 'personal' && d.note && 'has-foot']} aria-label="Capabilities">
             {d.capabilities.map((id, i) => {
               const c = capabilityById[id];
               return (
@@ -63,6 +63,8 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
             })}
           </ul>
         )}
+        {/* Personal projects: the note becomes a small footnote, marked by an asterisk after the chips */}
+        {d.kind === 'personal' && d.note && <p class="made-foot"><span aria-hidden="true">* </span>{d.note}</p>}
       </div></div>
     )}
 
@@ -272,7 +274,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
         </ul>
       </section>
     )}
-    {d.note && (
+    {d.note && d.kind !== 'personal' && (
       <aside class="section grid note" data-reveal>
         <h2 class="visually-hidden">Note</h2>
         <p class="content">{d.note}</p>
@@ -349,6 +351,9 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
     font-size: var(--step--1); font-weight: var(--weight-medium); color: var(--fg);
   }
   .made-cap:not(:has(.made-mark)) { padding-left: 0.95rem; }
+  /* Asterisk after the last chip, pointing to the footnote below */
+  .made-caps.has-foot::after { content: '*'; align-self: flex-start; font-size: var(--step-0); font-weight: var(--weight-sub); line-height: 1; margin-left: -0.15rem; }
+  .made-foot { font-size: var(--step--1); color: var(--fg-muted); max-width: 52ch; line-height: var(--leading-body); }
   .made-mark { width: 1.9rem; aspect-ratio: 268.71 / 230; display: block; }
   .made-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
   /* Dark pages: the white parts of the marks need a light chip to sit on */
