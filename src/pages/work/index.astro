@@ -50,7 +50,7 @@ const filters = [
             <div class="w-media" data-carousel style={`--accent: ${d.accent ?? 'var(--fg)'}`}>
               {imgs.map((img, n) => (
                 <div class:list={['slide', n === 0 && 'is-active']} data-slide>
-                  <Image src={img} alt="" widths={[700, 1100, 1600]} sizes="(min-width: 800px) 50vw, 100vw" loading={i < 2 && n === 0 ? 'eager' : 'lazy'} />
+                  <Image src={img} alt="" widths={[800, 1400, 2000]} sizes="(min-width: 800px) 50vw, 100vw" loading={i < 2 && n === 0 ? 'eager' : 'lazy'} />
                 </div>
               ))}
               {imgs.length > 1 && <div class="bars" aria-hidden="true">{imgs.map(() => <span class="bar"><span class="fill"></span></span>)}</div>}
