@@ -3,8 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeroDock from '../components/HeroDock.astro';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
-import ProcessCards from '../components/ProcessCards.astro';
-import { capabilities, process } from '../data/site';
+import { capabilities, principles } from '../data/site';
 import { Image } from 'astro:assets';
 import capStrategy from '../assets/projects/biotechne-immunology/phones.jpg';
 import capArtDirection from '../assets/projects/biotechne-multiomics/transit-poster.jpg';
@@ -60,13 +59,44 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     </div>
   </section>
 
-  <section class="section" aria-labelledby="proc-h">
-    <h2 id="proc-h" class="visually-hidden">Process</h2>
-    <ProcessCards items={process} statement="How an idea gets from brief to the street." sub="Placeholder: a line on why the process is kept simple." />
+  <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
+  <section class="section" aria-labelledby="how-h">
+    <div class="grid how-head">
+      <h2 id="how-h" class="statement how-h" data-reveal>How we work.</h2>
+      <a class="how-more" href="/about#how-we-work" data-reveal>More about us <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ol class="grid how-cards">
+      {principles.map((p, i) => (
+        <li class="how-card" data-reveal style={`--i: ${i}`}>
+          <span class="how-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="how-title">{p.title}</h3>
+          <p class="how-no">{p.no}</p>
+        </li>
+      ))}
+    </ol>
   </section>
 </Base>
 
 <style>
+  /* ---------- How we work: yellow squares ---------- */
+  .how-head { align-items: end; row-gap: 1rem; margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+  .how-h { grid-column: 1 / span 8; font-weight: var(--weight-headline); letter-spacing: -0.02em; }   /* ExtraBold, like the wordmark */
+  .how-more { grid-column: 9 / -1; justify-self: end; font-weight: var(--weight-medium); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--dur-med) var(--ease-out); }
+  .how-more:hover, .how-more:focus-visible { background-size: 100% 1.5px; }
+  .how-cards { row-gap: var(--gutter); }
+  .how-card {
+    grid-column: span 3; aspect-ratio: 1 / 1; border-radius: var(--radius);
+    background: #e5d838; color: #111;
+    padding: clamp(1.1rem, 0.75rem + 1.2vw, 1.75rem);
+    display: flex; flex-direction: column;
+  }
+  .how-n { font-family: var(--font-display); font-weight: var(--weight-sub); font-size: var(--step--1); opacity: 0.6; }
+  .how-title { margin-top: auto; font-size: clamp(1.35rem, 0.5rem + 1.4vw, 2rem); font-weight: var(--weight-headline); line-height: 1.02; letter-spacing: -0.02em; }
+  .how-no { margin-top: 0.6rem; font-size: var(--step--1); font-weight: var(--weight-sub); color: #4a4517; }
+  @media (max-width: 1100px) { .how-card { grid-column: span 6; } }
+  @media (max-width: 800px) { .how-h, .how-more { grid-column: 1 / -1; justify-self: start; } }
+  @media (max-width: 520px) { .how-card { grid-column: 1 / -1; aspect-ratio: 4 / 3; } }
+
   /* Statement band: ExtraBold line at near-display size, left-aligned on the grid; the full stop is the iris yellow */
   .statement-band { padding-block: clamp(4rem, 3rem + 6vw, 9rem) clamp(2rem, 1rem + 3vw, 4rem); row-gap: clamp(1.25rem, 1rem + 1vw, 2rem); align-items: end; }
   .st-label { grid-column: 1 / -1; }
