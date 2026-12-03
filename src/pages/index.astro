@@ -37,6 +37,23 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     <p class="st-text st-sub" data-reveal>{subheading}</p>
   </section>
 
+  <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
+  <section class="section" aria-labelledby="how-h">
+    <div class="grid how-head">
+      <h2 id="how-h" class="statement how-h" data-reveal>How we work.</h2>
+      <a class="how-more" href="/about#how-we-work" data-reveal>More about us <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ol class="grid how-cards">
+      {principles.map((p, i) => (
+        <li class="how-card" data-reveal style={`--i: ${i}`}>
+          <span class="how-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="how-title">{p.title}</h3>
+          <p class="how-no">{p.no}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
   <!-- Capabilities: a tall image on the left stays put while you read the list on the right. It changes to a piece
        of work from whichever discipline you hover, focus or open (site.ts, [data-cap-show]). Phones: image on top. -->
   <section class="section" aria-labelledby="cap-h">
@@ -60,22 +77,6 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     </div>
   </section>
 
-  <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
-  <section class="section" aria-labelledby="how-h">
-    <div class="grid how-head">
-      <h2 id="how-h" class="statement how-h" data-reveal>How we work.</h2>
-      <a class="how-more" href="/about#how-we-work" data-reveal>More about us <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
-    <ol class="grid how-cards">
-      {principles.map((p, i) => (
-        <li class="how-card" data-reveal style={`--i: ${i}`}>
-          <span class="how-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <h3 class="how-title">{p.title}</h3>
-          <p class="how-no">{p.no}</p>
-        </li>
-      ))}
-    </ol>
-  </section>
 </Base>
 
 <style>
