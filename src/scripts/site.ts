@@ -600,7 +600,11 @@ if (visionEye) {
       else { tx = 0; ty = 0; }
       cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
       setFace(phi + (spun ? cx * 12 : 0));
-      pupil?.setAttribute('transform', `translate(${(cx * 62).toFixed(1)} ${(cy * 34).toFixed(1)})`);
+      // Pupil travel, measured so a yellow rim of at least 16 units always shows round it: 20 either side, 12 up,
+      // 40 down (the iris is deeper below the pupil), clamped to that ellipse
+      { const n = Math.hypot(cx, cy), k = n > 1 ? 1 / n : 1;
+        const px = cx * k * 20, py = cy * k * (cy < 0 ? 12 : 40);
+        pupil?.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)})`); }
       glint?.setAttribute('transform', `translate(${(faceDX + cx * 10).toFixed(1)} ${(cy * 6).toFixed(1)})`);
       lean?.setAttribute('transform', `translate(${(cx * 12).toFixed(1)} ${(cy * 8).toFixed(1)})`);
       raf = seen.size || spinning ? requestAnimationFrame(frame) : 0;

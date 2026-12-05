@@ -26,7 +26,8 @@ import paths from '../assets/vision-eye/paths.json';
         <g class="ve-face" data-ve-face>
           <path class="ve-iris" d={paths.iris} fill="#e7d600" />
           <g clip-path="url(#ve-iris-clip)">
-            <g data-ve-pupil><path d={paths.pupil} fill="#000" /></g>
+            <!-- pupil drawn at 80% width so a yellow rim always shows between it and the head -->
+              <g data-ve-pupil><path d={paths.pupil} fill="#000" transform="translate(521.3 0) scale(0.8 1) translate(-521.3 0)" /></g>
             <rect class="ve-lid ve-lid-top" x="360" y="160" width="320" height="130" fill="#161616" />
             <rect class="ve-lid ve-lid-bottom" x="360" y="470" width="320" height="130" fill="#161616" />
           </g>
