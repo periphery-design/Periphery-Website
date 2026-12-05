@@ -495,8 +495,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
 });
 
 /* ---------- The 320° eye + the statement it reads (homepage) ----------
-   1. Look-around: when the eye is mostly in view, its face turns 320° around the head (right, round the back, in
-      from the left) and stops facing the statement. It plays again if the eye has dropped back below the fold.
+   1. Look-around: when the eye is mostly in view, its face sweeps across the front of the head, from the far end of
+      one back segment of the ring to the far end of the other (it never goes round the back), then settles facing
+      the statement. It plays again if the eye has dropped back below the fold.
    2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
       order, timed by length); the pupil follows the head of the highlight and the face turns a touch toward it.
    The page scrolls normally: nothing is pinned. Positions are in the drawing's own units (1200 × 1000).
@@ -514,7 +515,7 @@ if (visionEye) {
   const starts = lens.map((_, i) => lens.slice(0, i).reduce((s, n) => s + n, 0) / total);
 
   const HEAD_X = 599, R = 276, IRIS_X = 523, IRIS_Y = 380;   // body centre, turning radius, iris centre as drawn
-  const REST = 18, READ = REST + 320 - 360;                    // degrees: idle looks off right; after the turn, left at the text
+  const REST = 72, FAR = -72, READ = -22;                      // degrees: idle at the far right end, sweep to the far left end, then settle on the text
   const setFace = (deg: number) => {
     const a = (deg * Math.PI) / 180, c = Math.cos(a);
     const x = HEAD_X + R * Math.sin(a);
@@ -552,8 +553,9 @@ if (visionEye) {
 
     const frame = (now: number) => {
       if (spinning) {
-        const k = clamp((now - t0) / 2600);
-        phi = REST + 320 * ease(k);
+        const k = clamp((now - t0) / 3000);
+        phi = k < 0.72 ? REST + (FAR - REST) * ease(k / 0.72)                       // the sweep, end to end
+                       : FAR + (READ - FAR) * (1 - Math.pow(1 - (k - 0.72) / 0.28, 3));   // ease back onto the text
         if (k >= 1) { spinning = false; spun = true; phi = READ; }
       }
       // Reading progress: starts when the statement's top is low in the window, done when its bottom passes 45%
