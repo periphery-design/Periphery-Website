@@ -488,3 +488,8 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     });
   });
 }
+
+/* ---------- About portrait: tap / keyboard swaps to the other photo (hover does it with a mouse) ---------- */
+document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
+  b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
+});

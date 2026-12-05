@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import portrait from '../assets/about/portrait.jpg';
+import portrait from '../assets/about/portrait-main.jpg';
+import portraitAlt from '../assets/about/portrait.jpg';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import ExpandList from '../components/ExpandList.astro';
 import { capabilities, principles, faqs } from '../data/site';
@@ -13,12 +14,17 @@ import { capabilities, principles, faqs } from '../data/site';
   </section>
 
   <section class="grid bio" data-reveal>
-    <div class="portrait"><Image src={portrait} alt="T. Anderson in a cap and flannel shirt, pointing finger guns at the camera with a raised eyebrow." widths={[500, 800, 1100]} sizes="(min-width: 800px) 40vw, 100vw" /></div>
+    <!-- Portrait: the straight photo, and the finger-guns one underneath for anyone who looks closer
+         (hover with a mouse, tap on a phone, Enter/Space with a keyboard) -->
+    <button type="button" class="portrait" data-portrait aria-pressed="false" aria-label="Tyler, smiling with arms crossed. Press for the other photo.">
+      <Image class="pt-main" src={portrait} alt="" widths={[500, 800, 1100]} sizes="(min-width: 800px) 40vw, 100vw" />
+      <Image class="pt-alt" src={portraitAlt} alt="" widths={[500, 800, 1100]} sizes="(min-width: 800px) 40vw, 100vw" loading="lazy" />
+    </button>
     <div class="bio-text">
       <p class="a-sub">We look past the obvious, find what makes a brand unmistakable, and build it into identities, illustration and campaigns that hold up everywhere people meet them.</p>
-      <h2 class="bio-h">Hi, I’m T.</h2>
+      <h2 class="bio-h">What’s up?! I’m Tyler.</h2>
       <p>I grew up drawing in the margins of everything, and somehow turned it into a living. What I love most is taking other people’s ideas and dreams and making them real.</p>
-      <p>I cut my teeth at a small print studio where no two days looked alike: brands of every size, identities built from scratch, and large-format experiential work big enough to walk through. From there I moved in-house at Bio-Techne, a global life-science company, making campaigns, illustration and spaces that help complex science feel human, from product launches to murals in offices across Europe.</p>
+      <p>I cut my teeth at Creative Color Studio, a print shop where no two days looked alike: brands of every size, identities built from scratch, vehicle wraps, building signage and large-format work big enough to walk through. From there I moved in-house at Bio-Techne, a global life-science company, making campaigns, illustration and spaces that help complex science feel human, from product launches to murals in offices across Europe.</p>
       <p>Off the clock, home is a hobby farm: four horses, eleven goats, six barn cats, two dogs, and more on the way. Every one of them has a name, a personality and at least one strange habit, and we love them for it. That’s where the studio’s eye comes from. Spend enough time with goats and you learn the odd ones are the ones you remember.</p>
       <p class="meta">Selected clients: Bio-Techne · R&amp;D Systems · Bio-Techne Spatial</p>
     </div>
@@ -74,7 +80,12 @@ import { capabilities, principles, faqs } from '../data/site';
   .pr-body { margin-top: 0.5rem; max-width: 46ch; line-height: var(--leading-body); }
   .bio { row-gap: 2rem; align-items: start; }
   .portrait { grid-column: 1 / span 5; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg-raised); }
-  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .portrait { position: relative; display: block; padding: 0; cursor: pointer; }
+  .portrait :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: opacity 250ms var(--ease-out); }
+  .portrait :global(.pt-alt) { opacity: 0; }
+  .portrait[aria-pressed='true'] :global(.pt-alt) { opacity: 1; }
+  @media (hover: hover) { .portrait:hover :global(.pt-alt) { opacity: 1; } }
+  .portrait:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
   .bio-text { grid-column: 7 / -1; display: grid; gap: 1.1rem; align-content: start; max-width: 56ch; }
   .sec-head { margin-bottom: 2.5rem; }
   .full { grid-column: 1 / -1; }
