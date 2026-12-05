@@ -156,7 +156,7 @@ const withImages = reveal && items.every((c) => c.image);
      click / tap / keyboard. ---------- */
   .is-wide .cap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }   /* the image's extra height goes to the second row, so the text stays tucked under the name */
   .is-wide .cap > h3, .is-wide .cap-body { grid-column: 1; }
-  .is-wide .cap-inner { grid-template-columns: 1fr; align-content: start; }
+  .is-wide .cap-inner { grid-template-columns: 1fr; align-content: end; }   /* line and tags sit at the bottom of the open row, level with the foot of the image */
   .is-wide .tags { justify-content: flex-start; }
   .is-wide .cap-name { font-size: min(3.5vw, 3.75rem); letter-spacing: -0.03em; }
   .cap-shot-wrap {
