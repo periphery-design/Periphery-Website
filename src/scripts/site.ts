@@ -495,9 +495,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
 });
 
 /* ---------- The 320° eye + the statement it reads (homepage) ----------
-   1. Look-around: when the eye is mostly in view, its face slides across the front of the head (as in the owner's
-      storyboard: level, narrowing toward the edges, pupil leading), from the far right end to the far left end, with
-      pauses and a dart rather than an even glide, then settles facing the statement. It plays again if the eye has dropped back below the fold.
+   1. Look-around: when the eye is mostly in view, the iris glances back and forth inside the black head at varying
+      pace (drift, pause, quick glance, dart), the pupil leading the way it moves, then settles facing the statement. It plays again if the eye has dropped back below the fold.
    2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
       order, timed by length); the pupil follows the head of the highlight and the face turns a touch toward it.
    The page scrolls normally: nothing is pinned. Positions are in the drawing's own units (1200 × 1000).
@@ -514,31 +513,29 @@ if (visionEye) {
   const total = lens.reduce((s, n) => s + n, 0) || 1;
   const starts = lens.map((_, i) => lens.slice(0, i).reduce((s, n) => s + n, 0) / total);
 
-  // Following the owner's storyboard: the face slides round the head on a level path (no tilt), narrowing as it
-  // turns (cosθ) and sinking a touch toward the edge; at the far ends it sits just over the rim of the head. The
-  // pupil pushes toward the side it's turning to; the glint rides along with the iris until it reaches the head's
-  // left or right shoulder, then holds there.
-  const HEAD_X = 599, R = 270, DROP = 25, IRIS_X = 523, IRIS_Y = 380, GLINT_X = 604, GLINT_MIN = 434, GLINT_MAX = 790;
-  const REST = 72, READ = -22;                                 // degrees: idle at the far right end; reading pose faces the text
-  let faceX = IRIS_X, faceY = IRIS_Y, faceS = 0;
-  const setFace = (deg: number) => {
-    const a = (deg * Math.PI) / 180, c = Math.cos(a);
-    faceS = Math.sin(a); faceX = HEAD_X + R * faceS; faceY = IRIS_Y + DROP * (1 - c);
-    face?.setAttribute('transform', `translate(${faceX.toFixed(1)} ${faceY.toFixed(1)}) scale(${Math.max(c, 0.001).toFixed(3)} 1) translate(${-IRIS_X} ${-IRIS_Y})`);
-    if (face) face.style.visibility = c > 0.03 ? '' : 'hidden';
+  // The face (iris, pupil, lids) slides left and right inside the black head, keeping its shape. Its travel is
+  // measured from the drawing so it never crosses the head's edge: from 28 units left of where it's drawn (the head
+  // narrows toward the top corners there) to 175 right. The glint rides on the iris.
+  const IRIS_X = 523, IRIS_Y = 380, MIN_DX = -28, MAX_DX = 175;
+  const REST = 160, READ = 0;                                   // idle off to the right; reading pose = as drawn, facing the text
+  let faceDX = REST;
+  const setFace = (dx: number) => {
+    faceDX = Math.min(MAX_DX, Math.max(MIN_DX, dx));
+    face?.setAttribute('transform', `translate(${faceDX.toFixed(1)} 0)`);
   };
-  // The look-around, paced like a glance rather than a turntable: a beat at the right end, an unhurried turn to the
-  // front and a pause (with a blink), a quick dart to the far left end that overshoots a touch and holds, then a
-  // calm turn back onto the statement. [time ms, angle, easing]
+  // The look-around, back and forth at varying pace: a beat, an unhurried drift toward the middle and a pause (with a
+  // blink), a quick glance back right, a hold, a dart all the way left that overshoots a touch, then easing onto the
+  // statement. [time ms, position, easing]
   const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  const outBack = (k: number) => { const s = 1.4; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+  const outBack = (k: number) => { const s = 1.3; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
   const SWEEP: [number, number, (k: number) => number][] = [
-    [0, REST, inOut], [350, REST, inOut],          // beat
-    [1100, 6, inOut], [1650, 2, inOut],            // turn to the front, settle and pause
-    [2050, -74, outBack], [2750, -72, inOut],      // dart to the far left end, overshoot, hold
-    [3500, READ, inOut],                           // back onto the text
+    [0, REST, inOut], [400, REST, inOut],          // beat
+    [1150, 70, inOut], [1550, 70, inOut],          // slow drift to the middle, pause
+    [1800, 168, outBack], [2300, 168, inOut],      // quick glance back right, hold
+    [2750, -24, outBack], [3150, -24, inOut],      // dart all the way left, hold
+    [3700, READ, inOut],                           // settle on the text
   ];
-  const BLINK_AT = 1250, SWEEP_MS = SWEEP[SWEEP.length - 1][0];
+  const BLINK_AT = 1350, SWEEP_MS = SWEEP[SWEEP.length - 1][0];
   const sweepAt = (ms: number) => {
     for (let i = 1; i < SWEEP.length; i++) {
       const [t1, a1, e] = SWEEP[i], [t0, a0] = SWEEP[i - 1];
@@ -551,7 +548,7 @@ if (visionEye) {
   else {
     setFace(REST);
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
-    let phi = REST, spinning = false, spun = false, armed = true, t0 = 0, blinked = false;
+    let phi = REST, lastPhi = REST, spinning = false, spun = false, armed = true, t0 = 0, blinked = false;
     let hv = 0, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const seen = new Set<Element>();
     const shown = marks.map(() => -1);
@@ -581,7 +578,7 @@ if (visionEye) {
     const frame = (now: number) => {
       if (spinning) {
         const ms = now - t0;
-        phi = sweepAt(ms);
+        lastPhi = phi; phi = sweepAt(ms);
         if (!blinked && ms >= BLINK_AT) { blinked = true; blink(); }
         if (ms >= SWEEP_MS) { spinning = false; spun = true; phi = READ; }
       }
@@ -598,13 +595,13 @@ if (visionEye) {
         if (p !== shown[i]) { shown[i] = p; m.style.setProperty('--p', String(p)); }
       });
       const at = spun ? headPoint() : null;
-      if (at) aim(at[0], at[1]); else { tx = 0; ty = 0; }
+      if (at) aim(at[0], at[1]);
+      else if (spinning) { tx = Math.max(-1, Math.min(1, (phi - lastPhi) / 6)); ty = 0; }   // pupil leads the way it's moving
+      else { tx = 0; ty = 0; }
       cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
-      setFace(phi + cx * 8);
-      // pupil: toward the side it's turning to, plus where it's reading (in the iris's own, narrowed, units)
-      pupil?.setAttribute('transform', `translate(${(Math.max(-1, Math.min(1, faceS * 1.1 + cx * 0.5)) * 70).toFixed(1)} ${(cy * 34).toFixed(1)})`);
-      const gx = Math.min(GLINT_MAX, Math.max(GLINT_MIN, faceX + 57)) - GLINT_X;
-      glint?.setAttribute('transform', `translate(${gx.toFixed(1)} ${(faceY - IRIS_Y + cy * 6).toFixed(1)})`);
+      setFace(phi + (spun ? cx * 12 : 0));
+      pupil?.setAttribute('transform', `translate(${(cx * 62).toFixed(1)} ${(cy * 34).toFixed(1)})`);
+      glint?.setAttribute('transform', `translate(${(faceDX + cx * 10).toFixed(1)} ${(cy * 6).toFixed(1)})`);
       lean?.setAttribute('transform', `translate(${(cx * 12).toFixed(1)} ${(cy * 8).toFixed(1)})`);
       raf = seen.size || spinning ? requestAnimationFrame(frame) : 0;
     };

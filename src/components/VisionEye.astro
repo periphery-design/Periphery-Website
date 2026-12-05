@@ -2,8 +2,8 @@
 // The 320° eye: the owner's illustration of an eye inside a ring that wraps nearly all the way round (the gap at the
 // front is the blind spot). Layers, back to front: ring back half, eye body, iris, pupil + lids (clipped to the
 // iris), glint, ring front half; the shadow sits apart so it can answer the float.
-// Behaviour (site.ts, [data-vision-eye]): when it comes into view the eye sweeps across the front, from one end of
-// the ring's back to the other, and settles facing the statement; then, as the page scrolls, the key phrases are highlighted in the eye's yellow and the pupil
+// Behaviour (site.ts, [data-vision-eye]): when it comes into view the iris glances back and forth inside the head at
+// varying pace and settles facing the statement; then, as the page scrolls, the key phrases are highlighted in the eye's yellow and the pupil
 // follows the highlight as if reading. Random blinks; a squint while a work card or a capability is hovered.
 // Reduced motion: no look-around, the eye faces the text, the phrases show highlighted.
 // Source files: src/assets/vision-eye/*.svg (all on one 1200 × 1000 artboard).
@@ -22,8 +22,7 @@ import paths from '../assets/vision-eye/paths.json';
       <g class="ve-back" set:html={back} />
       <g class="ve-eye" data-ve-lean>
         <g set:html={body} />
-        <!-- The face (iris, pupil, lids) slides round the head: level, narrowing toward the edges, sitting just over
-             the rim of the head at the far ends (not clipped to it). -->
+        <!-- The face (iris, pupil, lids) slides left and right, kept inside the black head (site.ts limits it) -->
         <g class="ve-face" data-ve-face>
           <path class="ve-iris" d={paths.iris} fill="#e7d600" />
           <g clip-path="url(#ve-iris-clip)">
