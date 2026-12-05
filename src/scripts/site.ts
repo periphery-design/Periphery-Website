@@ -495,9 +495,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
 });
 
 /* ---------- The 320° eye + the statement it reads (homepage) ----------
-   1. Look-around: when the eye is mostly in view, its face sweeps across the front of the head, from the far end of
-      one back segment of the ring to the far end of the other (it never goes round the back), then settles facing
-      the statement. It plays again if the eye has dropped back below the fold.
+   1. Look-around: when the eye is mostly in view, its face travels across the front of the head on the ring's tilted
+      ellipse, from the far right end to the far left end (never round the back), with pauses and a dart rather than
+      an even glide, then settles facing the statement. It plays again if the eye has dropped back below the fold.
    2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
       order, timed by length); the pupil follows the head of the highlight and the face turns a touch toward it.
    The page scrolls normally: nothing is pinned. Positions are in the drawing's own units (1200 × 1000).
@@ -514,25 +514,51 @@ if (visionEye) {
   const total = lens.reduce((s, n) => s + n, 0) || 1;
   const starts = lens.map((_, i) => lens.slice(0, i).reduce((s, n) => s + n, 0) / total);
 
-  const HEAD_X = 599, R = 276, IRIS_X = 523, IRIS_Y = 380;   // body centre, turning radius, iris centre as drawn
-  const REST = 72, FAR = -72, READ = -22;                      // degrees: idle at the far right end, sweep to the far left end, then settle on the text
+  // The ring is a circle seen from above: its ellipse is 0.34 as tall as it is wide (measured from the drawing's back
+  // segments). The face rides the same ellipse round the head: x = R·sinθ, rising K·R·(1 − cosθ) toward the sides,
+  // and its own shape is the matching projection (narrowed by cosθ, sheared by −K·sinθ so it leans with the curve).
+  const HEAD_X = 599, R = 292, K = 0.34, IRIS_X = 523, IRIS_Y = 380;
+  const REST = 66, READ = -22;                                 // degrees: idle at the far right end; reading pose faces the text
   const setFace = (deg: number) => {
-    const a = (deg * Math.PI) / 180, c = Math.cos(a);
-    const x = HEAD_X + R * Math.sin(a);
-    face?.setAttribute('transform', `translate(${x.toFixed(1)} 0) scale(${Math.max(c, 0.001).toFixed(3)} 1) translate(${-IRIS_X} 0)`);
-    if (face) face.style.visibility = c > 0.03 ? '' : 'hidden';   // round the back: just the head
+    const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    const x = HEAD_X + R * s, y = IRIS_Y - K * R * (1 - c);
+    face?.setAttribute('transform',
+      `translate(${x.toFixed(1)} ${y.toFixed(1)}) matrix(${Math.max(c, 0.001).toFixed(3)} ${(-K * s).toFixed(3)} 0 1 0 0) translate(${-IRIS_X} ${-IRIS_Y})`);
+    if (face) face.style.visibility = c > 0.03 ? '' : 'hidden';
+  };
+  // The look-around, paced like a glance rather than a turntable: a beat at the right end, an unhurried turn to the
+  // front and a pause (with a blink), a quick dart to the far left end that overshoots a touch and holds, then a
+  // calm turn back onto the statement. [time ms, angle, easing]
+  const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const outBack = (k: number) => { const s = 1.4; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); };
+  const SWEEP: [number, number, (k: number) => number][] = [
+    [0, REST, inOut], [350, REST, inOut],          // beat
+    [1100, 6, inOut], [1650, 2, inOut],            // turn to the front, settle and pause
+    [2050, -68, outBack], [2750, -66, inOut],      // dart to the far left end, overshoot, hold
+    [3500, READ, inOut],                           // back onto the text
+  ];
+  const BLINK_AT = 1250, SWEEP_MS = SWEEP[SWEEP.length - 1][0];
+  const sweepAt = (ms: number) => {
+    for (let i = 1; i < SWEEP.length; i++) {
+      const [t1, a1, e] = SWEEP[i], [t0, a0] = SWEEP[i - 1];
+      if (ms <= t1) return a0 + (a1 - a0) * e(Math.min(1, Math.max(0, (ms - t0) / (t1 - t0))));
+    }
+    return READ;
   };
 
   if (reduceMotion) setFace(READ);
   else {
     setFace(REST);
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
-    const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-    let phi = REST, spinning = false, spun = false, armed = true, t0 = 0;
+    let phi = REST, spinning = false, spun = false, armed = true, t0 = 0, blinked = false;
     let hv = 0, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const seen = new Set<Element>();
     const shown = marks.map(() => -1);
 
+    const blink = (then?: () => void) => {
+      visionEye.classList.add('is-blinking');
+      setTimeout(() => { visionEye.classList.remove('is-blinking'); then?.(); }, 130);
+    };
     // Where the highlight's leading edge is on screen (walks the phrase's line boxes)
     const headPoint = (): [number, number] | null => {
       let k = -1;
@@ -553,10 +579,10 @@ if (visionEye) {
 
     const frame = (now: number) => {
       if (spinning) {
-        const k = clamp((now - t0) / 3000);
-        phi = k < 0.72 ? REST + (FAR - REST) * ease(k / 0.72)                       // the sweep, end to end
-                       : FAR + (READ - FAR) * (1 - Math.pow(1 - (k - 0.72) / 0.28, 3));   // ease back onto the text
-        if (k >= 1) { spinning = false; spun = true; phi = READ; }
+        const ms = now - t0;
+        phi = sweepAt(ms);
+        if (!blinked && ms >= BLINK_AT) { blinked = true; blink(); }
+        if (ms >= SWEEP_MS) { spinning = false; spun = true; phi = READ; }
       }
       // Reading progress: starts when the statement's top is low in the window, done when its bottom passes 45%
       let target = 0;
@@ -585,7 +611,7 @@ if (visionEye) {
       for (const e of entries) {
         if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
         if (e.target !== visionEye) continue;
-        if (e.intersectionRatio >= 0.6 && armed && !spinning) { armed = false; spinning = true; t0 = performance.now(); }
+        if (e.intersectionRatio >= 0.6 && armed && !spinning) { armed = false; spinning = true; blinked = false; t0 = performance.now(); }
         // Scrolled back up until the eye is below the fold: reset, so the look-around plays again
         if (!e.isIntersecting && e.boundingClientRect.top > 0 && !spinning) { armed = true; spun = false; phi = REST; }
       }
@@ -599,10 +625,6 @@ if (visionEye) {
       el.addEventListener('mouseleave', () => visionEye.classList.remove('is-looking'));
     });
     // Random blinks, now and then twice
-    const blink = (then?: () => void) => {
-      visionEye.classList.add('is-blinking');
-      setTimeout(() => { visionEye.classList.remove('is-blinking'); then?.(); }, 130);
-    };
     const next = () => setTimeout(() => {
       if (!document.hidden && !spinning) blink(Math.random() < 0.25 ? () => setTimeout(() => blink(), 170) : undefined);
       next();

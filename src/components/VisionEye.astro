@@ -22,16 +22,15 @@ import paths from '../assets/vision-eye/paths.json';
       <g class="ve-back" set:html={back} />
       <g class="ve-eye" data-ve-lean>
         <g set:html={body} />
-        <!-- The face (iris, pupil, lids) turns around the head: it slides across the body and narrows toward the
-             edges. Clipped to the body so it never leaves the head. -->
-        <g clip-path="url(#ve-body-clip)">
-          <g class="ve-face" data-ve-face>
-            <path class="ve-iris" d={paths.iris} fill="#e7d600" />
-            <g clip-path="url(#ve-iris-clip)">
-              <g data-ve-pupil><path d={paths.pupil} fill="#000" /></g>
-              <rect class="ve-lid ve-lid-top" x="360" y="160" width="320" height="130" fill="#161616" />
-              <rect class="ve-lid ve-lid-bottom" x="360" y="470" width="320" height="130" fill="#161616" />
-            </g>
+        <!-- The face (iris, pupil, lids) turns around the head on the same tilted ellipse as the ring: it rises and
+             leans with the curve toward the sides and narrows at the edges. Not clipped to the head, so at the
+             far ends it bulges past the silhouette like a lens. -->
+        <g class="ve-face" data-ve-face>
+          <path class="ve-iris" d={paths.iris} fill="#e7d600" />
+          <g clip-path="url(#ve-iris-clip)">
+            <g data-ve-pupil><path d={paths.pupil} fill="#000" /></g>
+            <rect class="ve-lid ve-lid-top" x="360" y="160" width="320" height="130" fill="#161616" />
+            <rect class="ve-lid ve-lid-bottom" x="360" y="470" width="320" height="130" fill="#161616" />
           </g>
         </g>
         <ellipse class="ve-glint" cx="603.9" cy="314.61" rx="47.28" ry="33.11" fill="#fff" data-ve-glint />
