@@ -7,18 +7,20 @@ import ExpandList from '../components/ExpandList.astro';
 import { capabilities, principles, faqs } from '../data/site';
 ---
 <Base title="About">
-  <!-- Who we are, in one breath: the positioning line large, the detail underneath -->
+  <!-- Who we are: the positioning line across the page, then the portrait beside the person behind it -->
   <section class="grid a-head" data-reveal>
     <h1 class="a-title">Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
-    <p class="a-sub">We look past the obvious, find what makes a brand unmistakable, and build it into identities, illustration and campaigns that hold up everywhere people meet them.</p>
   </section>
 
   <section class="grid bio" data-reveal>
-    <div class="portrait"><Image src={portrait} alt="T. Anderson in a cap and flannel shirt, pointing finger guns at the camera with a raised eyebrow." widths={[500, 800, 1100]} sizes="(min-width: 800px) 33vw, 100vw" /></div>
-    <div class="content bio-text">
-      <p>Placeholder bio, paragraph one: who you are, where you’ve worked, and what you’re known for.</p>
-      <p>Paragraph two: how you think about campaigns, and the kinds of brands and problems you want more of.</p>
-      <p class="meta">Selected clients: Client, Client, Client, Client, Client</p>
+    <div class="portrait"><Image src={portrait} alt="T. Anderson in a cap and flannel shirt, pointing finger guns at the camera with a raised eyebrow." widths={[500, 800, 1100]} sizes="(min-width: 800px) 40vw, 100vw" /></div>
+    <div class="bio-text">
+      <p class="a-sub">We look past the obvious, find what makes a brand unmistakable, and build it into identities, illustration and campaigns that hold up everywhere people meet them.</p>
+      <h2 class="bio-h">Hi, I’m T.</h2>
+      <p>I grew up drawing in the margins of everything, and somehow turned it into a living. What I love most is taking other people’s ideas and dreams and making them real.</p>
+      <p>I cut my teeth at a small print studio where no two days looked alike: brands of every size, identities built from scratch, and large-format experiential work big enough to walk through. From there I moved in-house at Bio-Techne, a global life-science company, making campaigns, illustration and spaces that help complex science feel human, from product launches to murals in offices across Europe.</p>
+      <p>Off the clock, home is a hobby farm: four horses, eleven goats, six barn cats, two dogs, and more on the way. Every one of them has a name, a personality and at least one strange habit, and we love them for it. That’s where the studio’s eye comes from. Spend enough time with goats and you learn the odd ones are the ones you remember.</p>
+      <p class="meta">Selected clients: Bio-Techne · R&amp;D Systems · Bio-Techne Spatial</p>
     </div>
   </section>
 
@@ -55,11 +57,13 @@ import { capabilities, principles, faqs } from '../data/site';
 </Base>
 
 <style>
-  .a-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) 3rem; }
+  .a-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
   /* Same size and style as the case-study titles */
   .a-head { row-gap: 1.25rem; }
   .a-title { grid-column: 1 / span 10; font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 26ch; }
-  .a-sub { grid-column: 7 / -1; color: var(--fg-muted); max-width: 46ch; font-size: calc(var(--step-1) * 0.8); line-height: var(--leading-body); }
+  /* The studio line opens the right column, a step larger than the bio */
+  .a-sub { font-size: var(--step-1); line-height: var(--leading-sub); font-weight: var(--weight-medium); color: var(--fg); margin-bottom: 0.75rem; }
+  .bio-h { font-size: var(--step-1); font-weight: var(--weight-sub); margin-top: 0.5rem; }
   .how-h { grid-column: 1 / span 6; font-weight: var(--weight-headline); letter-spacing: -0.02em; }   /* ExtraBold, like the wordmark */
   .sec-sub { color: var(--fg-muted); max-width: 44ch; }
   /* Principles: two by two on desktop, a hairline rule above each; stacked on phones */
@@ -68,11 +72,11 @@ import { capabilities, principles, faqs } from '../data/site';
   .pr-title { font-size: var(--step-2); font-weight: var(--weight-sub); line-height: 1.1; letter-spacing: -0.01em; }
   .pr-no { font-family: var(--font-display); font-size: var(--step-0); font-weight: var(--weight-sub); color: var(--fg-muted); }
   .pr-body { margin-top: 0.5rem; max-width: 46ch; line-height: var(--leading-body); }
-  .bio { row-gap: 2rem; }
-  .portrait { grid-column: 1 / span 4; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg-raised); }
+  .bio { row-gap: 2rem; align-items: start; }
+  .portrait { grid-column: 1 / span 5; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg-raised); }
   .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .bio-text { display: grid; gap: 1.1rem; align-content: start; max-width: 56ch; }
+  .bio-text { grid-column: 7 / -1; display: grid; gap: 1.1rem; align-content: start; max-width: 56ch; }
   .sec-head { margin-bottom: 2.5rem; }
   .full { grid-column: 1 / -1; }
-  @media (max-width: 800px) { .portrait, .a-title, .a-sub, .how-h, .principle { grid-column: 1 / -1; } }
+  @media (max-width: 800px) { .portrait, .a-title, .bio-text, .how-h, .principle { grid-column: 1 / -1; } }
 </style>
