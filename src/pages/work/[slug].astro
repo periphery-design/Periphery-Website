@@ -52,7 +52,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
         {d.kind && <p class="label made-kind">{d.kind === 'personal' ? 'Personal project' : 'Client work'}</p>}
         {d.capabilities.length > 0 && (
           <ul class:list={['made-caps', d.kind === 'personal' && d.note && 'has-foot']} aria-label="Capabilities">
-            {d.capabilities.map((id, i) => {
+            {[...d.capabilities].sort((a, b) => ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(a) - ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(b)).map((id, i) => {
               const c = capabilityById[id];
               return (
                 <li class="made-cap" style={`--i: ${i}`}>

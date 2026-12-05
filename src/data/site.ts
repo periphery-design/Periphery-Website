@@ -15,16 +15,10 @@ import brandingIcon from '../assets/icons/branding-badge.svg';
 
 export const capabilities = [
   {
-    name: 'Strategy', icon: strategyIcon,
-    line: 'Finding the truth about a brand that nobody has used yet, and the audience who needs to hear it.',
-    tags: ['Insight & research', 'Positioning', 'Audience mapping', 'Campaign platforms'],
-    image: strategyImg, alt: 'Three social posts reading “Same Slide.”, “Same Section.” and “Same Moment.”',
-  },
-  {
-    name: 'Art Direction', icon: artDirectionIcon,
-    line: 'Making the idea look as sharp as it reads, in every format it has to live in.',
-    tags: ['Visual direction', 'Photo & film direction', 'Design systems', 'Typography'],
-    image: artDirectionImg, alt: 'Digital billboard of a scientist with fluorescent cells reflected in their safety glasses',
+    name: 'Branding', icon: brandingIcon,
+    line: 'Placeholder: identities built to flex across every channel without losing themselves.',
+    tags: ['Identity systems', 'Brand guidelines', 'Literature', 'Packaging'],
+    image: brandingImg, alt: 'A spread of printed brochures with researcher portraits and fluorescent imagery',
   },
   {
     name: 'Illustration', icon: illustrationIcon,
@@ -33,10 +27,16 @@ export const capabilities = [
     image: illustrationImg, alt: 'Dictionary-style card for immunology with a hand-written definition and cell sketches',
   },
   {
-    name: 'Branding', icon: brandingIcon,
-    line: 'Placeholder: identities built to flex across every channel without losing themselves.',
-    tags: ['Identity systems', 'Brand guidelines', 'Literature', 'Packaging'],
-    image: brandingImg, alt: 'A spread of printed brochures with researcher portraits and fluorescent imagery',
+    name: 'Art Direction', icon: artDirectionIcon,
+    line: 'Making the idea look as sharp as it reads, in every format it has to live in.',
+    tags: ['Visual direction', 'Photo & film direction', 'Design systems', 'Typography'],
+    image: artDirectionImg, alt: 'Digital billboard of a scientist with fluorescent cells reflected in their safety glasses',
+  },
+  {
+    name: 'Strategy', icon: strategyIcon,
+    line: 'Finding the truth about a brand that nobody has used yet, and the audience who needs to hear it.',
+    tags: ['Insight & research', 'Positioning', 'Audience mapping', 'Campaign platforms'],
+    image: strategyImg, alt: 'Three social posts reading “Same Slide.”, “Same Section.” and “Same Moment.”',
   },
 ];
 
@@ -64,8 +64,8 @@ export const faqs = [
 
 /** Capability id (as used in project files) → its name and mark, for the case-study strip */
 export const capabilityById = {
-  'strategy': capabilities[0],
-  'art-direction': capabilities[1],
-  'illustration': capabilities[2],
-  'branding': capabilities[3],
+  'branding': capabilities[0],
+  'illustration': capabilities[1],
+  'art-direction': capabilities[2],
+  'strategy': capabilities[3],
 } as const;

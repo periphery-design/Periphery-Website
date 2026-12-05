@@ -9,7 +9,7 @@ import Base from '../../layouts/Base.astro';
 import { capabilityById } from '../../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const capIds = ['strategy', 'art-direction', 'illustration', 'branding'] as const;
+const capIds = ['branding', 'illustration', 'art-direction', 'strategy'] as const;   // same order as the capabilities list
 const count = (f: (p: (typeof projects)[number]) => boolean) => projects.filter(f).length;
 const filters = [
   { id: 'all', label: 'All work', n: projects.length },
@@ -65,7 +65,7 @@ const filters = [
                 {d.kind && <p class="w-kind">{d.kind === 'personal' ? 'Personal project' : 'Client work'}</p>}
                 {d.capabilities.length > 0 && (
                   <ul class="w-caps" aria-label="Capabilities">
-                    {d.capabilities.map((id) => {
+                    {[...d.capabilities].sort((a, b) => ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(a) - ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(b)).map((id) => {
                       const c = capabilityById[id];
                       return <li class="w-cap">{c.icon && <span class="w-mark" aria-hidden="true"><img src={c.icon.src} alt="" width={c.icon.width} height={c.icon.height} loading="lazy" decoding="async" /></span>}<span>{c.name}</span></li>;
                     })}
