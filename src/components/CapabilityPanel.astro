@@ -15,7 +15,7 @@ const { items, idPrefix, reveal = false, shots, marks = true } = Astro.props;
 const wide = !!shots;
 const withImages = reveal && items.every((c) => c.image);
 ---
-<div class:list={['cap-panel', wide && 'is-wide']} data-cap-reveal={withImages ? '' : undefined} data-accordion={wide ? '' : undefined}>
+<div class:list={['cap-panel', wide && 'is-wide']} data-cap-reveal={withImages ? '' : undefined} data-accordion={wide ? '' : undefined} data-hover-open={wide ? '' : undefined}>
   <ol class="caps" data-caps>
     {items.map((c, i) => (
       <li class:list={['cap', wide && i === 0 && 'is-open']} data-expand-item>
@@ -34,13 +34,13 @@ const withImages = reveal && items.every((c) => c.image);
             <p class="cap-line">{c.line}</p>
             <ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
             {withImages && <div class="cap-media"><Image src={c.image!} alt={c.alt ?? ''} widths={[480, 800]} sizes="92vw" loading="lazy" /></div>}
-            {wide && (
-              <div class:list={['cap-shot', !shots![i]?.image && 'is-empty']}>
-                {shots![i]?.image && <Image src={shots![i]!.image!} alt="" widths={[800, 1400, 2000]} sizes="(min-width: 800px) 40vw, 92vw" quality={85} loading="lazy" style={`object-position: ${shots![i]!.focus ?? '50% 50%'}`} />}
-              </div>
-            )}
           </div>
         </div>
+        {wide && (
+          <div class:list={['cap-shot-wrap']} aria-hidden="true"><div class:list={['cap-shot', !shots![i]?.image && 'is-empty']}>
+            {shots![i]?.image && <Image src={shots![i]!.image!} alt="" widths={[800, 1400, 2000]} sizes="(min-width: 800px) 40vw, 92vw" quality={85} loading="lazy" style={`object-position: ${shots![i]!.focus ?? '50% 50%'}`} />}
+          </div></div>
+        )}
       </li>
     ))}
   </ol>
@@ -151,31 +151,39 @@ const withImages = reveal && items.every((c) => c.image);
     .tags { justify-content: flex-start; }
   }
 
-  /* ---------- Full-width mode: rows open one at a time onto a wide image ---------- */
-  /* Open row: line and tags on the left, a small image in the right column */
-  .is-wide .cap-inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }
-  .is-wide .cap-line { grid-column: 1; grid-row: 1; padding-bottom: 1rem; }
-  .is-wide .tags { grid-column: 1; grid-row: 2; justify-content: flex-start; align-self: start; }
+  /* ---------- Full-width mode: one row open at a time; the open row shows its line and tags under the name,
+     and a small image in the right column, top-aligned with the name. Opens on roll-over (mouse), or on
+     click / tap / keyboard. ---------- */
+  .is-wide .cap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }   /* the image's extra height goes to the second row, so the text stays tucked under the name */
+  .is-wide .cap > h3, .is-wide .cap-body { grid-column: 1; }
+  .is-wide .cap-inner { grid-template-columns: 1fr; align-content: start; }
+  .is-wide .tags { justify-content: flex-start; }
   .is-wide .cap-name { font-size: min(3.5vw, 3.75rem); letter-spacing: -0.03em; }
-  @media (max-width: 800px) { .is-wide .cap-name { font-size: 7.8vw; } }
+  .cap-shot-wrap {
+    grid-column: 2; grid-row: 1 / span 2; align-self: start; padding-top: 0.6rem;
+    display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-med) var(--ease-inout);
+  }
+  .cap-shot-wrap > .cap-shot { min-height: 0; overflow: hidden; }
+  .cap.is-open .cap-shot-wrap { grid-template-rows: 1fr; }
   .cap-shot {
-    grid-column: 2; grid-row: 1 / span 2; margin-bottom: 1.25rem; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden;
-    background: var(--bg); opacity: 0; transform: scale(0.97); transform-origin: 50% 0;
+    border-radius: var(--radius); background: var(--bg); margin-bottom: 1.25rem;
+    opacity: 0; transform: scale(0.97); transform-origin: 50% 0;
     transition: opacity var(--dur-med) var(--ease-out), transform 700ms var(--ease-out);
   }
-  .cap-shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cap-shot :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .cap-shot.is-empty { aspect-ratio: 3 / 2; }
   .cap.is-open .cap-shot { opacity: 1; transform: none; transition-delay: 80ms; }
-  /* In this mode hover only darkens the name; opening is by click / tap / keyboard */
+  /* Only the row marked open is open (the roll-over script sets it), so rows don't double-open under the pointer */
   @media (hover: hover) {
     .is-wide .cap:hover .cap-body { grid-template-rows: 0fr; }
-    .is-wide .cap.is-open:hover .cap-body { grid-template-rows: 1fr; }
+    .is-wide .cap.is-open .cap-body, .is-wide .cap.is-open:hover .cap-body { grid-template-rows: 1fr; }
     .is-wide .cap:not(.is-open):hover :is(.cap-line, .tags) { opacity: 0; }
   }
-  .is-wide .cap-trigger { cursor: pointer; }
   @media (max-width: 800px) {
-    .is-wide .cap-inner { grid-template-columns: 1fr; grid-template-rows: auto; }
-    .is-wide .cap-line, .is-wide .tags, .cap-shot { grid-column: 1; grid-row: auto; }
-    .cap-shot { aspect-ratio: 4 / 3; }
+    .is-wide .cap { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .is-wide .cap > h3, .is-wide .cap-body, .cap-shot-wrap { grid-column: 1; grid-row: auto; }
+    .cap-shot-wrap { padding-top: 0; }
+    .is-wide .cap-name { font-size: 7.8vw; }
   }
-  @media (prefers-reduced-motion: reduce) { .cap-shot { transition: opacity 150ms ease; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .cap-shot { transition: opacity 150ms ease; transform: none; } .cap-shot-wrap { transition: none; } }
 </style>
