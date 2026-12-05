@@ -52,7 +52,7 @@ export const principles = [
   { title: 'Look wide first', no: 'No tunnel vision.', body: 'Every project starts by taking in everything around a brand: the people it serves, the places it lives, the culture it’s part of. The best ideas rarely sit in the middle of the brief.' },
   { title: 'Lean into the weird', no: 'No beige. No safe bets.', body: 'Every brand has something only it can say, and it’s usually the odd part. We find it and turn it up, because the strange detail is the one people remember.' },
   { title: 'One idea, everywhere', no: 'No orphaned assets.', body: 'Strategy, illustration and design move together from the first sketch. One idea, built as a system that works on a billboard, a wall and a sticker alike.' },
-  { title: 'Straight to the source', no: 'No hand-offs. No account layers.', body: 'You work directly with the person thinking, drawing and designing the work, from first conversation to final file. Fewer people in the room, sharper decisions.' },
+  { title: 'Keep it moving', no: 'No endless rounds.', body: 'Momentum is a competitive advantage. You work directly with the person making the work, so decisions happen fast, ideas get in front of people early and every unnecessary step gets cut. Fast is never an excuse for careless.' },
 ];
 
 export const faqs = [
