@@ -36,7 +36,7 @@ const withImages = reveal && items.every((c) => c.image);
             {withImages && <div class="cap-media"><Image src={c.image!} alt={c.alt ?? ''} widths={[480, 800]} sizes="92vw" loading="lazy" /></div>}
             {wide && (
               <div class:list={['cap-shot', !shots![i]?.image && 'is-empty']}>
-                {shots![i]?.image && <Image src={shots![i]!.image!} alt="" widths={[800, 1400, 2000]} sizes="96vw" quality={85} loading="lazy" style={`object-position: ${shots![i]!.focus ?? '50% 50%'}`} />}
+                {shots![i]?.image && <Image src={shots![i]!.image!} alt="" widths={[800, 1400, 2000]} sizes="(min-width: 800px) 40vw, 92vw" quality={85} loading="lazy" style={`object-position: ${shots![i]!.focus ?? '50% 50%'}`} />}
               </div>
             )}
           </div>
@@ -152,11 +152,14 @@ const withImages = reveal && items.every((c) => c.image);
   }
 
   /* ---------- Full-width mode: rows open one at a time onto a wide image ---------- */
-  .is-wide .cap-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .is-wide .cap-name { font-size: min(7vw, 7.5rem); letter-spacing: -0.04em; }
-  @media (max-width: 800px) { .is-wide .cap-name { font-size: 8vw; } }
+  /* Open row: line and tags on the left, a small image in the right column */
+  .is-wide .cap-inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }
+  .is-wide .cap-line { grid-column: 1; grid-row: 1; padding-bottom: 1rem; }
+  .is-wide .tags { grid-column: 1; grid-row: 2; justify-content: flex-start; align-self: start; }
+  .is-wide .cap-name { font-size: min(3.5vw, 3.75rem); letter-spacing: -0.03em; }
+  @media (max-width: 800px) { .is-wide .cap-name { font-size: 7.8vw; } }
   .cap-shot {
-    grid-column: 1 / -1; margin-bottom: 1.5rem; aspect-ratio: 21 / 9; border-radius: var(--radius); overflow: hidden;
+    grid-column: 2; grid-row: 1 / span 2; margin-bottom: 1.25rem; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden;
     background: var(--bg); opacity: 0; transform: scale(0.97); transform-origin: 50% 0;
     transition: opacity var(--dur-med) var(--ease-out), transform 700ms var(--ease-out);
   }
@@ -169,6 +172,10 @@ const withImages = reveal && items.every((c) => c.image);
     .is-wide .cap:not(.is-open):hover :is(.cap-line, .tags) { opacity: 0; }
   }
   .is-wide .cap-trigger { cursor: pointer; }
-  @media (max-width: 800px) { .cap-shot { aspect-ratio: 4 / 3; } }
+  @media (max-width: 800px) {
+    .is-wide .cap-inner { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .is-wide .cap-line, .is-wide .tags, .cap-shot { grid-column: 1; grid-row: auto; }
+    .cap-shot { aspect-ratio: 4 / 3; }
+  }
   @media (prefers-reduced-motion: reduce) { .cap-shot { transition: opacity 150ms ease; transform: none; } }
 </style>
