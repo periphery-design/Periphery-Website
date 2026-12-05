@@ -494,47 +494,117 @@ document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
   b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
 });
 
-/* ---------- The 320° eye (homepage, under the statement) ----------
-   Pupil eases toward the pointer inside the iris; the glint follows a third as far; the whole eye leans a touch the
-   same way inside the ring. The ring's two halves stay locked together. Random blinks;
-   a squint while a work card or a capability row is hovered. Positions are in the drawing's own units (1200 × 1000).
-   Reduced motion: nothing moves. */
+/* ---------- The 320° eye + the statement it reads (homepage) ----------
+   1. Look-around: when the eye is mostly in view, its face turns 320° around the head (right, round the back, in
+      from the left) and stops facing the statement. It plays again if the eye has dropped back below the fold.
+   2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
+      order, timed by length); the pupil follows the head of the highlight and the face turns a touch toward it.
+   The page scrolls normally: nothing is pinned. Positions are in the drawing's own units (1200 × 1000).
+   Reduced motion: the eye faces the text and the phrases are fully highlighted (CSS); nothing moves. */
 const visionEye = document.querySelector<SVGSVGElement>('[data-vision-eye]');
-if (visionEye && !reduceMotion) {
+if (visionEye) {
+  const face = visionEye.querySelector<SVGGElement>('[data-ve-face]');
   const pupil = visionEye.querySelector<SVGGElement>('[data-ve-pupil]');
   const glint = visionEye.querySelector<SVGElement>('[data-ve-glint]');
   const lean = visionEye.querySelector<SVGGElement>('[data-ve-lean]');
-  const C = { x: 523, y: 380 };                // centre of the iris
-  let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
-  const tick = () => {
-    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
-    pupil?.setAttribute('transform', `translate(${(cx * 62).toFixed(1)} ${(cy * 34).toFixed(1)})`);
-    glint?.setAttribute('transform', `translate(${(cx * 20).toFixed(1)} ${(cy * 11).toFixed(1)})`);
-    lean?.setAttribute('transform', `translate(${(cx * 16).toFixed(1)} ${(cy * 8).toFixed(1)})`);
-    if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002) requestAnimationFrame(tick); else running = false;
+  const story = document.querySelector<HTMLElement>('[data-read]');
+  const marks = story ? [...story.querySelectorAll<HTMLElement>('[data-hl]')] : [];
+  const lens = marks.map((m) => (m.textContent ?? '').length);
+  const total = lens.reduce((s, n) => s + n, 0) || 1;
+  const starts = lens.map((_, i) => lens.slice(0, i).reduce((s, n) => s + n, 0) / total);
+
+  const HEAD_X = 599, R = 276, IRIS_X = 523, IRIS_Y = 380;   // body centre, turning radius, iris centre as drawn
+  const REST = 18, READ = REST + 320 - 360;                    // degrees: idle looks off right; after the turn, left at the text
+  const setFace = (deg: number) => {
+    const a = (deg * Math.PI) / 180, c = Math.cos(a);
+    const x = HEAD_X + R * Math.sin(a);
+    face?.setAttribute('transform', `translate(${x.toFixed(1)} 0) scale(${Math.max(c, 0.001).toFixed(3)} 1) translate(${-IRIS_X} 0)`);
+    if (face) face.style.visibility = c > 0.03 ? '' : 'hidden';   // round the back: just the head
   };
-  const aim = (x: number, y: number) => {
-    const r = visionEye.getBoundingClientRect();
-    if (r.bottom < -200 || r.top > innerHeight + 200) return;
-    const k = r.width / 1200, ex = r.left + C.x * k, ey = r.top + C.y * k;
-    const dx = x - ex, dy = y - ey, d = Math.hypot(dx, dy) || 1, reach = Math.min(1, d / 420);
-    tx = (dx / d) * reach; ty = (dy / d) * reach;
-    if (!running) { running = true; requestAnimationFrame(tick); }
-  };
-  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') aim(e.clientX, e.clientY); }, { passive: true });
-  // Squint at the work
-  document.querySelectorAll<HTMLElement>('[data-pf-card], .cap-full .cap').forEach((el) => {
-    el.addEventListener('mouseenter', () => visionEye.classList.add('is-looking'));
-    el.addEventListener('mouseleave', () => visionEye.classList.remove('is-looking'));
-  });
-  // Random blinks, now and then twice
-  const blink = (then?: () => void) => {
-    visionEye.classList.add('is-blinking');
-    setTimeout(() => { visionEye.classList.remove('is-blinking'); then?.(); }, 130);
-  };
-  const next = () => setTimeout(() => {
-    if (!document.hidden) blink(Math.random() < 0.25 ? () => setTimeout(() => blink(), 170) : undefined);
+
+  if (reduceMotion) setFace(READ);
+  else {
+    setFace(REST);
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    let phi = REST, spinning = false, spun = false, armed = true, t0 = 0;
+    let hv = 0, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const seen = new Set<Element>();
+    const shown = marks.map(() => -1);
+
+    // Where the highlight's leading edge is on screen (walks the phrase's line boxes)
+    const headPoint = (): [number, number] | null => {
+      let k = -1;
+      marks.forEach((_, i) => { if (shown[i] > 0) k = i; });
+      if (k < 0) return null;
+      const rects = [...marks[k].getClientRects()];
+      let d = shown[k] * rects.reduce((s, r) => s + r.width, 0);
+      for (const r of rects) { if (d <= r.width) return [r.left + d, r.top + r.height / 2]; d -= r.width; }
+      const r = rects[rects.length - 1];
+      return r ? [r.right, r.top + r.height / 2] : null;
+    };
+    const aim = (x: number, y: number) => {
+      const r = visionEye.getBoundingClientRect();
+      const k = r.width / 1200, ex = r.left + IRIS_X * k, ey = r.top + IRIS_Y * k;
+      const dx = x - ex, dy = y - ey, d = Math.hypot(dx, dy) || 1, reach = Math.min(1, d / 420);
+      tx = (dx / d) * reach; ty = (dy / d) * reach;
+    };
+
+    const frame = (now: number) => {
+      if (spinning) {
+        const k = clamp((now - t0) / 2600);
+        phi = REST + 320 * ease(k);
+        if (k >= 1) { spinning = false; spun = true; phi = READ; }
+      }
+      // Reading progress: starts when the statement's top is low in the window, done when its bottom passes 45%
+      let target = 0;
+      if (story && spun) {
+        const r = story.getBoundingClientRect();
+        target = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.4));
+      }
+      hv += (target - hv) * 0.12;
+      if (Math.abs(target - hv) < 0.0005) hv = target;
+      marks.forEach((m, i) => {
+        const p = Math.round(clamp((hv - starts[i]) / (lens[i] / total)) * 1000) / 1000;
+        if (p !== shown[i]) { shown[i] = p; m.style.setProperty('--p', String(p)); }
+      });
+      const at = spun ? headPoint() : null;
+      if (at) aim(at[0], at[1]); else { tx = 0; ty = 0; }
+      cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+      setFace(phi + cx * 8);
+      pupil?.setAttribute('transform', `translate(${(cx * 62).toFixed(1)} ${(cy * 34).toFixed(1)})`);
+      glint?.setAttribute('transform', `translate(${(cx * 14).toFixed(1)} ${(cy * 8).toFixed(1)})`);
+      lean?.setAttribute('transform', `translate(${(cx * 12).toFixed(1)} ${(cy * 8).toFixed(1)})`);
+      raf = seen.size || spinning ? requestAnimationFrame(frame) : 0;
+    };
+    const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
+        if (e.target !== visionEye) continue;
+        if (e.intersectionRatio >= 0.6 && armed && !spinning) { armed = false; spinning = true; t0 = performance.now(); }
+        // Scrolled back up until the eye is below the fold: reset, so the look-around plays again
+        if (!e.isIntersecting && e.boundingClientRect.top > 0 && !spinning) { armed = true; spun = false; phi = REST; }
+      }
+      run();
+    }, { threshold: [0, 0.6] }).observe(visionEye);
+    if (story) new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); run(); }).observe(story);
+
+    // Squint at the work
+    document.querySelectorAll<HTMLElement>('[data-pf-card], .cap-full .cap').forEach((el) => {
+      el.addEventListener('mouseenter', () => visionEye.classList.add('is-looking'));
+      el.addEventListener('mouseleave', () => visionEye.classList.remove('is-looking'));
+    });
+    // Random blinks, now and then twice
+    const blink = (then?: () => void) => {
+      visionEye.classList.add('is-blinking');
+      setTimeout(() => { visionEye.classList.remove('is-blinking'); then?.(); }, 130);
+    };
+    const next = () => setTimeout(() => {
+      if (!document.hidden && !spinning) blink(Math.random() < 0.25 ? () => setTimeout(() => blink(), 170) : undefined);
+      next();
+    }, 2500 + Math.random() * 4500);
     next();
-  }, 2500 + Math.random() * 4500);
-  next();
+  }
 }

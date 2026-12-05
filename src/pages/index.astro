@@ -27,7 +27,20 @@ const capShots = [
   { image: capArtDirection, focus: '49% 45%' },    // Multiomics vertical LED in the underground
   { image: capStrategy, focus: '55% 50%' },        // Immunology phone montage
 ];
-const subheading = 'Goats take in nearly 320° of the world at a glance. They’re a little weird, full of personality and completely unapologetic about it. That’s the studio: wide awake to everything around a brand, and ready to lean into the quirks that make it unmistakably itself.';
+// The statement under the headline. The { hl } parts are the phrases the eye reads: they're highlighted in its yellow
+// one after another as the page scrolls (one per principle: look wide, lean into the weird, make it yours, one idea).
+const story: (string | { hl: string })[] = [
+  'A goat sees nearly 320° without turning its head. That’s how we look at a brand: ',
+  { hl: 'everything around it, not just the center' },
+  '. Then we ',
+  { hl: 'lean into the weird' },
+  ', the quirks that make it ',
+  { hl: 'unmistakably yours' },
+  ', and build ',
+  { hl: 'one idea that works everywhere it shows up' },
+  '.',
+];
+const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('');
 ---
 <Base description={subheading} dock>
   <!-- Wireframe 4: the wordmark under the nav, the campaigns in a sideways reel below it; on scroll the
@@ -41,9 +54,10 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     <h2 id="st-h" class="st-head" aria-label="Vision Beyond the Center." data-reveal>
       {['Vision', 'Beyond', 'the', 'Center.'].map((w, i) => <span class="w" style={`--d: ${i}`} aria-hidden="true">{w}</span>)}
     </h2>
-    <p class="st-text st-sub" data-reveal>{subheading}</p>
-    <!-- The 320° eye, lower right under the story; it watches the pointer, blinks and squints at the work -->
+    <!-- The 320° eye beside the statement (above it on phones): it looks all the way round, then reads the
+         highlighted phrases as they're marked -->
     <div class="st-eye" data-reveal><VisionEye /></div>
+    <p class="st-text st-sub" data-read data-reveal>{story.map((s) => (typeof s === 'string' ? s : <mark class="hl" data-hl><span>{s.hl}</span></mark>))}</p>
   </section>
 
   <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
@@ -117,8 +131,33 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     font-family: var(--font-display); font-size: clamp(1.2rem, 2.96vw - 0.02rem, 2.98rem); font-weight: var(--weight-sub);   /* Bold */
     line-height: 1.05; letter-spacing: -0.025em; text-wrap: pretty; color: var(--fg);
   }
-  .st-eye { grid-column: 8 / -1; margin-top: clamp(-9rem, -6vw, -2rem); }   /* tucked up beside the last lines of the story */
-  @media (max-width: 800px) { .st-head, .st-text { grid-column: 1 / -1; } .st-eye { grid-column: 2 / span 10; margin-top: 0; } }
+  /* Statement left, eye right on the same row, so the eye is in view the whole time it reads; on phones the eye
+     sits between the headline and the statement */
+  .st-text { grid-row: 2; grid-column: 1 / span 7; align-self: center; }
+  .st-eye { grid-row: 2; grid-column: 8 / -1; align-self: center; }
+  @media (max-width: 800px) {
+    .st-head { grid-column: 1 / -1; }
+    .st-eye { grid-row: 2; grid-column: 3 / span 8; }
+    .st-text { grid-row: 3; grid-column: 1 / -1; }
+  }
+  /* The highlighted phrases: a highlighter sweep in the eye's yellow (--p, 0–1, set on scroll by site.ts). The words
+     under the yellow turn near-black so they read in dark mode too. Reduced motion or no JS: fully highlighted. */
+  .hl {
+    --p: 1;
+    color: inherit;
+    background: linear-gradient(#e7d600, #e7d600) no-repeat 0 100% / calc(var(--p) * 100%) 92%;
+  }
+  :global(.js) .hl { --p: 0; }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .hl { --p: 1; } }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .hl span {
+      color: transparent;
+      background:
+        linear-gradient(#111, #111) no-repeat 0 0 / calc(var(--p) * 100%) 100%,
+        linear-gradient(var(--fg), var(--fg));
+      -webkit-background-clip: text; background-clip: text;
+    }
+  }
   .sec-head { margin-bottom: 2.5rem; }
   .sec-sub { margin-top: 1rem; color: var(--fg-muted); max-width: 40ch; }
 
