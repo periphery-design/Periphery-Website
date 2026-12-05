@@ -4,6 +4,12 @@ import Base from '../layouts/Base.astro';
 import HeroDock from '../components/HeroDock.astro';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import { capabilities, principles } from '../data/site';
+import markEye from '../assets/icons/art-direction-eye.svg';
+import markBolt from '../assets/icons/strategy-bolt.svg';
+import markBadge from '../assets/icons/branding-badge.svg';
+import markNib from '../assets/icons/illustration-nib.svg';
+// One mark per principle, top left of each yellow card: look wide (eye), the weird spark (bolt), one idea stamped everywhere (badge), straight from the maker's pen (nib)
+const howMarks = [markEye, markBolt, markBadge, markNib];
 import { Image } from 'astro:assets';
 import capStrategy from '../assets/projects/biotechne-immunology/phones.jpg';
 import capArtDirection from '../assets/projects/biotechne-multiomics/transit-poster.jpg';
@@ -46,7 +52,7 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     <ol class="grid how-cards">
       {principles.map((p, i) => (
         <li class="how-card" data-reveal style={`--i: ${i}`}>
-          <span class="how-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="how-mark" aria-hidden="true"><img src={howMarks[i].src} alt="" width={howMarks[i].width} height={howMarks[i].height} loading="lazy" decoding="async" /></span>
           <h3 class="how-title">{p.title}</h3>
           <p class="how-no">{p.no}</p>
         </li>
@@ -54,27 +60,15 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     </ol>
   </section>
 
-  <!-- Capabilities: a tall image on the left stays put while you read the list on the right. It changes to a piece
-       of work from whichever discipline you hover, focus or open (site.ts, [data-cap-show]). Phones: image on top. -->
+  <!-- Capabilities, full width: the statement and line on top, then the list. Each discipline opens (click, tap or
+       keyboard; one at a time, the first open to start) onto its line, tags and a wide image of the work. -->
   <section class="section" aria-labelledby="cap-h">
-    <div class="grid cap-sec" data-cap-show>
-      <h2 id="cap-h" class="visually-hidden">Capabilities</h2>
-      <div class="cap-media" aria-hidden="true">
-        <div class="cap-frame" data-reveal>
-          {capabilities.map((_, i) => (
-            <div class:list={['cap-shot', { 'is-on': i === 0, 'is-empty': !capShots[i]?.image }]} data-cap-shot>
-              {capShots[i]?.image && <Image src={capShots[i].image!} alt="" widths={[1200, 2000]} sizes="(min-width: 800px) 1200px, 800px" quality={85} loading="lazy" style={`object-position: ${capShots[i].focus}`} />}
-            </div>
-          ))}
-          <span class="cap-tag" data-cap-tag>{capabilities[0].name}</span>
-        </div>
-      </div>
-      <div class="cap-body">
-        <p class="statement" data-reveal>One idea, made to work everywhere the brand shows up.</p>
-        <p class="sec-sub" data-reveal>A multidisciplinary studio for brand identity, illustration and campaign design, working with commercial brands that would rather stand out than fit in.</p>
-        <div class="cap-list" data-reveal><CapabilityPanel items={capabilities} idPrefix="home-cap" /></div>
-      </div>
+    <h2 id="cap-h" class="visually-hidden">Capabilities</h2>
+    <div class="grid cap-head">
+      <p class="statement cap-statement" data-reveal>One idea, made to work everywhere the brand shows up.</p>
+      <p class="sec-sub cap-sub" data-reveal>A multidisciplinary studio for brand identity, illustration and campaign design, working with commercial brands that would rather stand out than fit in.</p>
     </div>
+    <div class="grid"><div class="cap-full" data-reveal><CapabilityPanel items={capabilities} idPrefix="home-cap" shots={capShots} marks={false} /></div></div>
   </section>
 
 </Base>
@@ -92,7 +86,8 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     padding: clamp(1.1rem, 0.75rem + 1.2vw, 1.75rem);
     display: flex; flex-direction: column;
   }
-  .how-n { font-family: var(--font-display); font-weight: var(--weight-sub); font-size: var(--step--1); opacity: 0.6; }
+  .how-mark { width: clamp(3.25rem, 2.5rem + 2vw, 4.75rem); aspect-ratio: 268.71 / 230; display: block; margin: -0.35rem 0 0 -0.35rem; }
+  .how-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .how-title { margin-top: auto; font-size: clamp(1.35rem, 0.5rem + 1.4vw, 2rem); font-weight: var(--weight-headline); line-height: 1.02; letter-spacing: -0.02em; }
   .how-no { margin-top: 0.6rem; font-size: var(--step--1); font-weight: var(--weight-sub); color: #4a4517; }
   @media (max-width: 1100px) { .how-card { grid-column: span 6; } }
@@ -123,30 +118,11 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
   .sec-head { margin-bottom: 2.5rem; }
   .sec-sub { margin-top: 1rem; color: var(--fg-muted); max-width: 40ch; }
 
-  /* ---------- Capabilities: sticky image left, statement + list right ---------- */
-  .cap-sec { row-gap: 1.5rem; align-items: start; }
-  .cap-label { grid-column: 1 / -1; }
-  .cap-media { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + 1.5rem); }
-  .cap-frame { position: relative; aspect-ratio: 4 / 5; max-height: calc(100svh - var(--header-h) - 3rem); border-radius: var(--radius); overflow: hidden; background: var(--bg-raised); }
-  .cap-shot { position: absolute; inset: 0; opacity: 0; transform: scale(1.04); transition: opacity 500ms var(--ease-out), transform 900ms var(--ease-out); }
-  .cap-shot.is-on { opacity: 1; transform: none; }
-  .cap-shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .cap-shot.is-empty { background: var(--bg-raised); }   /* no image yet */
-  /* The discipline's name in a small pill on the image, so it's clear which one you're looking at */
-  .cap-tag {
-    position: absolute; left: 1rem; bottom: 1rem; padding: 0.4em 0.9em; border-radius: var(--radius-pill);
-    background: var(--bg); color: var(--fg); font-size: var(--step--1); font-weight: var(--weight-medium);
-  }
-  .cap-body { grid-column: 7 / -1; }
-  .cap-list { margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
-  /* The list sits in a narrower column here, so the names step down to fit */
-  .cap-list :global(.cap-name) { font-size: clamp(1.6rem, 0.6rem + 2.4vw, 3rem); }
-  .cap-list :global(.cap-panel) { padding: clamp(1.25rem, 0.75rem + 1.5vw, 2rem); }
-  @media (prefers-reduced-motion: reduce) { .cap-shot { transition: opacity 200ms ease; transform: none; } }
-  @media (max-width: 800px) {
-    .cap-media { grid-column: 1 / -1; position: static; }
-    .cap-frame { aspect-ratio: 4 / 3; }
-    .cap-body { grid-column: 1 / -1; }
-  }
+  /* ---------- Capabilities, full width ---------- */
+  .cap-head { row-gap: 1rem; align-items: end; margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+  .cap-statement { grid-column: 1 / span 6; }
+  .cap-sub { grid-column: 7 / -1; }
+  .cap-full { grid-column: 1 / -1; }
+  @media (max-width: 800px) { .cap-statement, .cap-sub { grid-column: 1 / -1; } }
   .full { grid-column: 1 / -1; }
 </style>

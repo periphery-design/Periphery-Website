@@ -57,7 +57,16 @@ document.querySelectorAll<HTMLButtonElement>('[data-expand]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const open = btn.getAttribute('aria-expanded') === 'true';
     btn.setAttribute('aria-expanded', String(!open));
-    btn.closest('[data-expand-item]')?.classList.toggle('is-open', !open);
+    const item = btn.closest('[data-expand-item]');
+    item?.classList.toggle('is-open', !open);
+    // Accordion panels: opening one row closes the others
+    if (!open && item?.closest('[data-accordion]')) {
+      item.parentElement?.querySelectorAll<HTMLElement>(':scope > [data-expand-item].is-open').forEach((other) => {
+        if (other === item) return;
+        other.classList.remove('is-open');
+        other.querySelector('[data-expand]')?.setAttribute('aria-expanded', 'false');
+      });
+    }
   });
 });
 

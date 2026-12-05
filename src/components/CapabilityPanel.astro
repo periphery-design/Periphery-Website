@@ -7,20 +7,24 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 interface Cap { name: string; line: string; tags: string[]; image?: ImageMetadata; alt?: string; icon?: ImageMetadata; }
-interface Props { items: Cap[]; idPrefix: string; reveal?: boolean; }
-const { items, idPrefix, reveal = false } = Astro.props;
+interface Shot { image: ImageMetadata | null; focus?: string }
+// shots: full-width mode. Each row opens (one at a time, the first open to start) onto its line, tags and a wide image
+// that grows in with it. marks: show the illustrated marks beside the names (default on).
+interface Props { items: Cap[]; idPrefix: string; reveal?: boolean; shots?: Shot[]; marks?: boolean; }
+const { items, idPrefix, reveal = false, shots, marks = true } = Astro.props;
+const wide = !!shots;
 const withImages = reveal && items.every((c) => c.image);
 ---
-<div class="cap-panel" data-cap-reveal={withImages ? '' : undefined}>
+<div class:list={['cap-panel', wide && 'is-wide']} data-cap-reveal={withImages ? '' : undefined} data-accordion={wide ? '' : undefined}>
   <ol class="caps" data-caps>
     {items.map((c, i) => (
-      <li class="cap" data-expand-item>
+      <li class:list={['cap', wide && i === 0 && 'is-open']} data-expand-item>
         <h3>
-          <button type="button" class="cap-trigger" data-expand aria-expanded="false" aria-controls={`${idPrefix}-${i}`}>
+          <button type="button" class="cap-trigger" data-expand aria-expanded={wide && i === 0 ? 'true' : 'false'} aria-controls={`${idPrefix}-${i}`}>
             <span class="cap-name">{c.name}</span>
             {/* The discipline's illustrated mark (floats gently up and down while the row is hovered or open); the number
                 stands in until a row has a mark. With any marks in the list, a row without one keeps an empty slot. */}
-            {c.icon
+            {!marks ? null : c.icon
               ? <span class="cap-icon" aria-hidden="true"><img src={c.icon.src} alt="" width={c.icon.width} height={c.icon.height} loading="lazy" decoding="async" /></span>
               : items.some((x) => x.icon) ? <span class="cap-icon" aria-hidden="true"></span> : <span class="cap-num" aria-hidden="true">{i + 1}</span>}
           </button>
@@ -30,6 +34,11 @@ const withImages = reveal && items.every((c) => c.image);
             <p class="cap-line">{c.line}</p>
             <ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
             {withImages && <div class="cap-media"><Image src={c.image!} alt={c.alt ?? ''} widths={[480, 800]} sizes="92vw" loading="lazy" /></div>}
+            {wide && (
+              <div class:list={['cap-shot', !shots![i]?.image && 'is-empty']}>
+                {shots![i]?.image && <Image src={shots![i]!.image!} alt="" widths={[800, 1400, 2000]} sizes="96vw" quality={85} loading="lazy" style={`object-position: ${shots![i]!.focus ?? '50% 50%'}`} />}
+              </div>
+            )}
           </div>
         </div>
       </li>
@@ -141,4 +150,25 @@ const withImages = reveal && items.every((c) => c.image);
     .cap-inner { grid-template-columns: 1fr; }
     .tags { justify-content: flex-start; }
   }
+
+  /* ---------- Full-width mode: rows open one at a time onto a wide image ---------- */
+  .is-wide .cap-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .is-wide .cap-name { font-size: min(7vw, 7.5rem); letter-spacing: -0.04em; }
+  @media (max-width: 800px) { .is-wide .cap-name { font-size: 8vw; } }
+  .cap-shot {
+    grid-column: 1 / -1; margin-bottom: 1.5rem; aspect-ratio: 21 / 9; border-radius: var(--radius); overflow: hidden;
+    background: var(--bg); opacity: 0; transform: scale(0.97); transform-origin: 50% 0;
+    transition: opacity var(--dur-med) var(--ease-out), transform 700ms var(--ease-out);
+  }
+  .cap-shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cap.is-open .cap-shot { opacity: 1; transform: none; transition-delay: 80ms; }
+  /* In this mode hover only darkens the name; opening is by click / tap / keyboard */
+  @media (hover: hover) {
+    .is-wide .cap:hover .cap-body { grid-template-rows: 0fr; }
+    .is-wide .cap.is-open:hover .cap-body { grid-template-rows: 1fr; }
+    .is-wide .cap:not(.is-open):hover :is(.cap-line, .tags) { opacity: 0; }
+  }
+  .is-wide .cap-trigger { cursor: pointer; }
+  @media (max-width: 800px) { .cap-shot { aspect-ratio: 4 / 3; } }
+  @media (prefers-reduced-motion: reduce) { .cap-shot { transition: opacity 150ms ease; transform: none; } }
 </style>
