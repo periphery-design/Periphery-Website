@@ -9,7 +9,7 @@ import markEye from '../assets/icons/art-direction-eye.svg';
 import markBolt from '../assets/icons/strategy-bolt.svg';
 import markBadge from '../assets/icons/branding-badge.svg';
 import markNib from '../assets/icons/illustration-nib.svg';
-// One mark per principle, top left of each yellow card: look wide (eye), the weird hand-drawn detail (nib), one idea stamped everywhere (badge), speed (bolt)
+// One mark per principle, top left of each yellow card: look wide (eye), the hand-drawn detail that stands out (nib), one idea stamped everywhere (badge), speed (bolt)
 const howMarks = [markEye, markNib, markBadge, markBolt];
 import { Image } from 'astro:assets';
 import capStrategy from '../assets/projects/biotechne-immunology/phones.jpg';
@@ -28,16 +28,14 @@ const capShots = [
   { image: capStrategy, focus: '55% 50%' },        // Immunology phone montage
 ];
 // The statement under the headline. The { hl } parts are the phrases the eye reads: they're highlighted in its yellow
-// one after another as the page scrolls (one per principle: look wide, lean into the weird, make it yours, one idea).
+// one after another as the page scrolls. The 40° gap is the ring's blind spot at the front of the eye.
 const story: (string | { hl: string })[] = [
-  'A goat sees nearly 320° without turning its head. That’s how we look at a brand: ',
-  { hl: 'everything around it, not just the center' },
-  '. Then we ',
-  { hl: 'lean into the weird' },
-  ', the quirks that make it ',
-  { hl: 'unmistakably yours' },
-  ', and build ',
-  { hl: 'one idea that works everywhere it shows up' },
+  'We see nearly 320° around a brand: ',
+  { hl: 'who it talks to, what surrounds it, where it gets lost' },
+  '. The 40° we skip is the safe middle everyone else is aiming for. That’s how a brand gets to ',
+  { hl: 'stand out instead of blending in' },
+  ', with ',
+  { hl: 'one sharp idea that works everywhere it shows up' },
   '.',
 ];
 const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('');
