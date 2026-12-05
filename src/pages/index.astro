@@ -8,8 +8,8 @@ import markEye from '../assets/icons/art-direction-eye.svg';
 import markBolt from '../assets/icons/strategy-bolt.svg';
 import markBadge from '../assets/icons/branding-badge.svg';
 import markNib from '../assets/icons/illustration-nib.svg';
-// One mark per principle, top left of each yellow card: look wide (eye), the weird spark (bolt), one idea stamped everywhere (badge), straight from the maker's pen (nib)
-const howMarks = [markEye, markBolt, markBadge, markNib];
+// One mark per principle, top left of each yellow card: look wide (eye), the weird hand-drawn detail (nib), one idea stamped everywhere (badge), speed (bolt)
+const howMarks = [markEye, markNib, markBadge, markBolt];
 import { Image } from 'astro:assets';
 import capStrategy from '../assets/projects/biotechne-immunology/phones.jpg';
 import capArtDirection from '../assets/projects/biotechne-multiomics/transit-poster.jpg';
@@ -53,7 +53,7 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
       {principles.map((p, i) => (
         <li class="how-card" data-reveal style={`--i: ${i}`}>
           <span class="how-mark" aria-hidden="true"><img src={howMarks[i].src} alt="" width={howMarks[i].width} height={howMarks[i].height} loading="lazy" decoding="async" /></span>
-          <h3 class="how-title">{p.title}</h3>
+          <h3 class="how-title">{p.homeTitle ?? p.title}</h3>
           <p class="how-no">{p.no}</p>
         </li>
       ))}
