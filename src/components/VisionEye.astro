@@ -3,7 +3,7 @@
 // front is the blind spot). Layers, back to front: ring back half, eye body, iris, pupil + lids (clipped to the
 // iris), glint, ring front half; the shadow sits apart so it can answer the float.
 // Behaviour (site.ts, [data-vision-eye]): the pupil follows the pointer, the glint drifts a third as far, the eye
-// leans a touch toward the pointer, the ring's shine slides the other way; random blinks; a squint while a work
+// leans a touch toward the pointer inside the ring (whose halves stay together); random blinks; a squint while a work
 // card or a capability is hovered. Reduced motion: still and open.
 // Source files: src/assets/vision-eye/*.svg (all on one 1200 × 1000 artboard).
 import back from '../assets/vision-eye/back.svgfrag?raw';
@@ -29,7 +29,7 @@ import paths from '../assets/vision-eye/paths.json';
         </g>
         <ellipse class="ve-glint" cx="603.9" cy="314.61" rx="47.28" ry="33.11" fill="#fff" data-ve-glint />
       </g>
-      <g class="ve-front" data-ve-shine set:html={front} />
+      <g class="ve-front" set:html={front} />
     </g>
   </svg>
 </div>
@@ -37,6 +37,7 @@ import paths from '../assets/vision-eye/paths.json';
 <style>
   .ve { width: 100%; }
   .ve-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ve-float { isolation: isolate; }   /* keeps the ring's multiply / screen shading inside the drawing */
   /* Slow float; the shadow tightens as the eye rises */
   .ve-float { animation: ve-float 6s ease-in-out infinite; transform-box: fill-box; }
   .ve-shadow { animation: ve-shadow 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }

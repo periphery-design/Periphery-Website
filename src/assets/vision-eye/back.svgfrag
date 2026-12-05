@@ -1,4 +1,4 @@
-<g isolation="isolate">
+<g style="isolation: isolate">
     <g id="Layer_1" data-name="Layer 1">
       <g>
         <g opacity=".68">
@@ -20,7 +20,7 @@
           </g>
         </g>
       </g>
-      <path d="M394.11,665.44s-177.08-58.41-182.03-216.36c0,0,87.29,26.46,116.13,31.6,0,0,9.86,70.53,64.61,101.31l1.3,83.45Z" fill="#e7d600" mix-blend-mode="multiply"/>
-      <path d="M939.5,455.93s-5.73,140.83-61.68,184.74v-168.19s31.22-6.21,61.68-16.56Z" fill="#e7d600" mix-blend-mode="multiply"/>
+      <path d="M394.11,665.44s-177.08-58.41-182.03-216.36c0,0,87.29,26.46,116.13,31.6,0,0,9.86,70.53,64.61,101.31l1.3,83.45Z" fill="#e7d600" style="mix-blend-mode: multiply"/>
+      <path d="M939.5,455.93s-5.73,140.83-61.68,184.74v-168.19s31.22-6.21,61.68-16.56Z" fill="#e7d600" style="mix-blend-mode: multiply"/>
     </g>
   </g>
