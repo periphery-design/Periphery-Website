@@ -22,9 +22,8 @@ import paths from '../assets/vision-eye/paths.json';
       <g class="ve-back" set:html={back} />
       <g class="ve-eye" data-ve-lean>
         <g set:html={body} />
-        <!-- The face (iris, pupil, lids) turns around the head on the same tilted ellipse as the ring: it rises and
-             leans with the curve toward the sides and narrows at the edges. Not clipped to the head, so at the
-             far ends it bulges past the silhouette like a lens. -->
+        <!-- The face (iris, pupil, lids) slides round the head: level, narrowing toward the edges, sitting just over
+             the rim of the head at the far ends (not clipped to it). -->
         <g class="ve-face" data-ve-face>
           <path class="ve-iris" d={paths.iris} fill="#e7d600" />
           <g clip-path="url(#ve-iris-clip)">

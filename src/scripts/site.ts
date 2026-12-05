@@ -495,9 +495,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
 });
 
 /* ---------- The 320° eye + the statement it reads (homepage) ----------
-   1. Look-around: when the eye is mostly in view, its face travels across the front of the head on the ring's tilted
-      ellipse, from the far right end to the far left end (never round the back), with pauses and a dart rather than
-      an even glide, then settles facing the statement. It plays again if the eye has dropped back below the fold.
+   1. Look-around: when the eye is mostly in view, its face slides across the front of the head (as in the owner's
+      storyboard: level, narrowing toward the edges, pupil leading), from the far right end to the far left end, with
+      pauses and a dart rather than an even glide, then settles facing the statement. It plays again if the eye has dropped back below the fold.
    2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
       order, timed by length); the pupil follows the head of the highlight and the face turns a touch toward it.
    The page scrolls normally: nothing is pinned. Positions are in the drawing's own units (1200 × 1000).
@@ -514,16 +514,17 @@ if (visionEye) {
   const total = lens.reduce((s, n) => s + n, 0) || 1;
   const starts = lens.map((_, i) => lens.slice(0, i).reduce((s, n) => s + n, 0) / total);
 
-  // The ring is a circle seen from above: its ellipse is 0.34 as tall as it is wide (measured from the drawing's back
-  // segments). The face rides the same ellipse round the head: x = R·sinθ, rising K·R·(1 − cosθ) toward the sides,
-  // and its own shape is the matching projection (narrowed by cosθ, sheared by −K·sinθ so it leans with the curve).
-  const HEAD_X = 599, R = 292, K = 0.34, IRIS_X = 523, IRIS_Y = 380;
-  const REST = 66, READ = -22;                                 // degrees: idle at the far right end; reading pose faces the text
+  // Following the owner's storyboard: the face slides round the head on a level path (no tilt), narrowing as it
+  // turns (cosθ) and sinking a touch toward the edge; at the far ends it sits just over the rim of the head. The
+  // pupil pushes toward the side it's turning to; the glint rides along with the iris until it reaches the head's
+  // left or right shoulder, then holds there.
+  const HEAD_X = 599, R = 270, DROP = 25, IRIS_X = 523, IRIS_Y = 380, GLINT_X = 604, GLINT_MIN = 434, GLINT_MAX = 790;
+  const REST = 72, READ = -22;                                 // degrees: idle at the far right end; reading pose faces the text
+  let faceX = IRIS_X, faceY = IRIS_Y, faceS = 0;
   const setFace = (deg: number) => {
-    const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-    const x = HEAD_X + R * s, y = IRIS_Y - K * R * (1 - c);
-    face?.setAttribute('transform',
-      `translate(${x.toFixed(1)} ${y.toFixed(1)}) matrix(${Math.max(c, 0.001).toFixed(3)} ${(-K * s).toFixed(3)} 0 1 0 0) translate(${-IRIS_X} ${-IRIS_Y})`);
+    const a = (deg * Math.PI) / 180, c = Math.cos(a);
+    faceS = Math.sin(a); faceX = HEAD_X + R * faceS; faceY = IRIS_Y + DROP * (1 - c);
+    face?.setAttribute('transform', `translate(${faceX.toFixed(1)} ${faceY.toFixed(1)}) scale(${Math.max(c, 0.001).toFixed(3)} 1) translate(${-IRIS_X} ${-IRIS_Y})`);
     if (face) face.style.visibility = c > 0.03 ? '' : 'hidden';
   };
   // The look-around, paced like a glance rather than a turntable: a beat at the right end, an unhurried turn to the
@@ -534,7 +535,7 @@ if (visionEye) {
   const SWEEP: [number, number, (k: number) => number][] = [
     [0, REST, inOut], [350, REST, inOut],          // beat
     [1100, 6, inOut], [1650, 2, inOut],            // turn to the front, settle and pause
-    [2050, -68, outBack], [2750, -66, inOut],      // dart to the far left end, overshoot, hold
+    [2050, -74, outBack], [2750, -72, inOut],      // dart to the far left end, overshoot, hold
     [3500, READ, inOut],                           // back onto the text
   ];
   const BLINK_AT = 1250, SWEEP_MS = SWEEP[SWEEP.length - 1][0];
@@ -600,8 +601,10 @@ if (visionEye) {
       if (at) aim(at[0], at[1]); else { tx = 0; ty = 0; }
       cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
       setFace(phi + cx * 8);
-      pupil?.setAttribute('transform', `translate(${(cx * 62).toFixed(1)} ${(cy * 34).toFixed(1)})`);
-      glint?.setAttribute('transform', `translate(${(cx * 14).toFixed(1)} ${(cy * 8).toFixed(1)})`);
+      // pupil: toward the side it's turning to, plus where it's reading (in the iris's own, narrowed, units)
+      pupil?.setAttribute('transform', `translate(${(Math.max(-1, Math.min(1, faceS * 1.1 + cx * 0.5)) * 70).toFixed(1)} ${(cy * 34).toFixed(1)})`);
+      const gx = Math.min(GLINT_MAX, Math.max(GLINT_MIN, faceX + 57)) - GLINT_X;
+      glint?.setAttribute('transform', `translate(${gx.toFixed(1)} ${(faceY - IRIS_Y + cy * 6).toFixed(1)})`);
       lean?.setAttribute('transform', `translate(${(cx * 12).toFixed(1)} ${(cy * 8).toFixed(1)})`);
       raf = seen.size || spinning ? requestAnimationFrame(frame) : 0;
     };
