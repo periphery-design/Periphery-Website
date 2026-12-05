@@ -493,3 +493,50 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
 document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
   b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
 });
+
+/* ---------- The 320° eye (homepage, under the statement) ----------
+   Pupil eases toward the pointer inside the iris; the glint follows a third as far; the whole eye leans a touch the
+   same way and the ring's shine slides the opposite way, so the band reads as glass catching light. Random blinks;
+   a squint while a work card or a capability row is hovered. Positions are in the drawing's own units (1200 × 1000).
+   Reduced motion: nothing moves. */
+const visionEye = document.querySelector<SVGSVGElement>('[data-vision-eye]');
+if (visionEye && !reduceMotion) {
+  const pupil = visionEye.querySelector<SVGGElement>('[data-ve-pupil]');
+  const glint = visionEye.querySelector<SVGElement>('[data-ve-glint]');
+  const lean = visionEye.querySelector<SVGGElement>('[data-ve-lean]');
+  const shine = visionEye.querySelector<SVGGElement>('[data-ve-shine]');
+  const C = { x: 523, y: 380 };                // centre of the iris
+  let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
+  const tick = () => {
+    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+    pupil?.setAttribute('transform', `translate(${(cx * 62).toFixed(1)} ${(cy * 34).toFixed(1)})`);
+    glint?.setAttribute('transform', `translate(${(cx * 20).toFixed(1)} ${(cy * 11).toFixed(1)})`);
+    lean?.setAttribute('transform', `translate(${(cx * 16).toFixed(1)} ${(cy * 8).toFixed(1)})`);
+    shine?.setAttribute('transform', `translate(${(-cx * 10).toFixed(1)} 0)`);
+    if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002) requestAnimationFrame(tick); else running = false;
+  };
+  const aim = (x: number, y: number) => {
+    const r = visionEye.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    const k = r.width / 1200, ex = r.left + C.x * k, ey = r.top + C.y * k;
+    const dx = x - ex, dy = y - ey, d = Math.hypot(dx, dy) || 1, reach = Math.min(1, d / 420);
+    tx = (dx / d) * reach; ty = (dy / d) * reach;
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  };
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') aim(e.clientX, e.clientY); }, { passive: true });
+  // Squint at the work
+  document.querySelectorAll<HTMLElement>('[data-pf-card], .cap-full .cap').forEach((el) => {
+    el.addEventListener('mouseenter', () => visionEye.classList.add('is-looking'));
+    el.addEventListener('mouseleave', () => visionEye.classList.remove('is-looking'));
+  });
+  // Random blinks, now and then twice
+  const blink = (then?: () => void) => {
+    visionEye.classList.add('is-blinking');
+    setTimeout(() => { visionEye.classList.remove('is-blinking'); then?.(); }, 130);
+  };
+  const next = () => setTimeout(() => {
+    if (!document.hidden) blink(Math.random() < 0.25 ? () => setTimeout(() => blink(), 170) : undefined);
+    next();
+  }, 2500 + Math.random() * 4500);
+  next();
+}

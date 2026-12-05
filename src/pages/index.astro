@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeroDock from '../components/HeroDock.astro';
+import VisionEye from '../components/VisionEye.astro';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import { capabilities, principles } from '../data/site';
 import markEye from '../assets/icons/art-direction-eye.svg';
@@ -41,6 +42,8 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
       {['Vision', 'Beyond', 'the', 'Center.'].map((w, i) => <span class="w" style={`--d: ${i}`} aria-hidden="true">{w}</span>)}
     </h2>
     <p class="st-text st-sub" data-reveal>{subheading}</p>
+    <!-- The 320° eye, lower right under the story; it watches the pointer, blinks and squints at the work -->
+    <div class="st-eye" data-reveal><VisionEye /></div>
   </section>
 
   <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
@@ -114,7 +117,8 @@ const subheading = 'Goats take in nearly 320° of the world at a glance. They’
     font-family: var(--font-display); font-size: clamp(1.2rem, 2.96vw - 0.02rem, 2.98rem); font-weight: var(--weight-sub);   /* Bold */
     line-height: 1.05; letter-spacing: -0.025em; text-wrap: pretty; color: var(--fg);
   }
-  @media (max-width: 800px) { .st-head, .st-text { grid-column: 1 / -1; } }
+  .st-eye { grid-column: 8 / -1; margin-top: clamp(-9rem, -6vw, -2rem); }   /* tucked up beside the last lines of the story */
+  @media (max-width: 800px) { .st-head, .st-text { grid-column: 1 / -1; } .st-eye { grid-column: 2 / span 10; margin-top: 0; } }
   .sec-head { margin-bottom: 2.5rem; }
   .sec-sub { margin-top: 1rem; color: var(--fg-muted); max-width: 40ch; }
 
