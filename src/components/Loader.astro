@@ -145,10 +145,12 @@ const DOTS = 49;
 
   @media (max-width: 800px) {
     /* Phones: headline, meter and PS stacked tight around the middle, all centred on one vertical line */
-    .ld-inner { grid-template-columns: 1fr; grid-template-rows: auto; align-content: center; justify-items: center; row-gap: 2rem; }
+    .ld-inner { grid-template-columns: 1fr; grid-template-rows: auto; align-content: center; justify-items: center; row-gap: 3rem; }
     .ld-left, .ld-ps { justify-self: center; }
     .ld-head { text-align: center; }
     .ld-ps { width: clamp(5rem, 24vw, 7rem); }
+    /* optical centring: centre the "PS" letters, not the ® that hangs off their top right (it's ~9% of the mark's width) */
+    .ld-ps svg { transform: translateX(8.9%); }
     .ld-video { object-position: 46% 50%; }
   }
 </style>
