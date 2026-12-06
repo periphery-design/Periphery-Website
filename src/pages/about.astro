@@ -6,6 +6,12 @@ import portraitAlt from '../assets/about/portrait.jpg';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import ExpandList from '../components/ExpandList.astro';
 import { capabilities, principles, faqs } from '../data/site';
+import markEye from '../assets/icons/art-direction-eye.svg';
+import markBolt from '../assets/icons/strategy-bolt.svg';
+import markBadge from '../assets/icons/branding-badge.svg';
+import markNib from '../assets/icons/illustration-nib.svg';
+// One mark per principle, the same as the homepage's yellow cards: look wide (eye), stand out (nib), one idea (badge), speed (bolt)
+const howMarks = [markEye, markNib, markBadge, markBolt];
 ---
 <Base title="About">
   <!-- Who we are: the positioning line across the page, then the portrait beside the person behind it -->
@@ -36,8 +42,9 @@ import { capabilities, principles, faqs } from '../data/site';
       <h2 id="how-h" class="statement how-h" data-reveal>How we work.</h2>
     </div>
     <ol class="grid principles">
-      {principles.map((p) => (
+      {principles.map((p, i) => (
         <li class="principle" data-reveal>
+          <span class="pr-mark" aria-hidden="true"><img src={howMarks[i].src} alt="" width={howMarks[i].width} height={howMarks[i].height} loading="lazy" decoding="async" /></span>
           <h3 class="pr-title">{p.title}</h3>
           <p class="pr-no">{p.no}</p>
           <p class="pr-body">{p.body}</p>
@@ -52,7 +59,7 @@ import { capabilities, principles, faqs } from '../data/site';
       <h2 id="cap-h" class="statement how-h" data-reveal>What we do.</h2>
       <p class="content sec-sub" data-reveal>We help brands get noticed and stay remembered, through strategy, branding, illustration and art direction, working as one.</p>
     </div>
-    <div class="grid"><div class="full" data-reveal><CapabilityPanel items={capabilities} idPrefix="about-cap" /></div></div>
+    <div class="grid"><div class="full" data-reveal><CapabilityPanel items={capabilities} idPrefix="about-cap" marks={false} /></div></div>
   </section>
 
   <!-- Expanding panels, after Nonstop's FAQs -->
@@ -74,7 +81,11 @@ import { capabilities, principles, faqs } from '../data/site';
   .sec-sub { color: var(--fg-muted); max-width: 44ch; }
   /* Principles: two by two on desktop, a hairline rule above each; stacked on phones */
   .principles { row-gap: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
-  .principle { grid-column: span 6; border-top: 1px solid var(--line); padding-top: 1rem; display: grid; gap: 0.4rem; align-content: start; }
+  /* Each principle: its mark in a column on the left, title, "No ___" line and body beside it */
+  .principle { grid-column: span 6; border-top: 1px solid var(--line); padding-top: 1rem; display: grid; grid-template-columns: auto 1fr; column-gap: clamp(0.9rem, 0.6rem + 0.8vw, 1.4rem); row-gap: 0.4rem; align-content: start; }
+  .principle > :not(.pr-mark) { grid-column: 2; }
+  .pr-mark { grid-column: 1; grid-row: 1 / span 3; width: clamp(2.6rem, 2rem + 1.6vw, 3.6rem); padding-top: 0.1rem; }
+  .pr-mark img { display: block; width: 100%; height: auto; }
   .pr-title { font-size: var(--step-2); font-weight: var(--weight-sub); line-height: 1.1; letter-spacing: -0.01em; }
   .pr-no { font-family: var(--font-display); font-size: var(--step-0); font-weight: var(--weight-sub); color: var(--fg-muted); }
   .pr-body { margin-top: 0.5rem; max-width: 46ch; line-height: var(--leading-body); }

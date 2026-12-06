@@ -75,13 +75,13 @@ const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
     </ol>
   </section>
 
-  <!-- Capabilities, full width: the statement and line on top, then the list. Each discipline opens (click, tap or
-       keyboard; one at a time, the first open to start) onto its line, tags and a wide image of the work. -->
+  <!-- Capabilities, full width: a plain "What we do." heading (matching "How we work." above), then the list. Each
+       discipline opens (click, tap or keyboard; one at a time, the first open to start) onto its line, tags and a
+       wide image of the work. -->
   <section class="section" aria-labelledby="cap-h">
-    <h2 id="cap-h" class="visually-hidden">Capabilities</h2>
-    <div class="grid cap-head">
-      <p class="statement cap-statement" data-reveal>One idea, made to work everywhere the brand shows up.</p>
-      <p class="sec-sub cap-sub" data-reveal>A multidisciplinary studio for brand identity, illustration and campaign design, working with commercial brands that would rather stand out than fit in.</p>
+    <div class="grid how-head">
+      <h2 id="cap-h" class="statement how-h" data-reveal>What we do.</h2>
+      <a class="how-more" href="/work" data-reveal>See the work <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="grid"><div class="cap-full" data-reveal><CapabilityPanel items={capabilities} idPrefix="home-cap" shots={capShots} marks={false} /></div></div>
   </section>
@@ -157,13 +157,9 @@ const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
     }
   }
   .sec-head { margin-bottom: 2.5rem; }
+  .cap-full { grid-column: 1 / -1; }
   .sec-sub { margin-top: 1rem; color: var(--fg-muted); max-width: 40ch; }
 
   /* ---------- Capabilities, full width ---------- */
-  .cap-head { row-gap: 1rem; align-items: end; margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
-  .cap-statement { grid-column: 1 / span 6; }
-  .cap-sub { grid-column: 7 / -1; }
-  .cap-full { grid-column: 1 / -1; }
-  @media (max-width: 800px) { .cap-statement, .cap-sub { grid-column: 1 / -1; } }
   .full { grid-column: 1 / -1; }
 </style>
