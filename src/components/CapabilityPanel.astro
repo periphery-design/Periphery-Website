@@ -9,7 +9,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 interface Cap { name: string; line: string; tags: string[]; image?: ImageMetadata; alt?: string; icon?: ImageMetadata; }
 interface Shot { image: ImageMetadata | null; focus?: string }
-// shots: full-width mode. Each row opens (one at a time, the first open to start) onto its line, tags and a wide image
+// shots: full-width mode. Each row opens (one at a time, all closed to start) onto its line, tags and a wide image
 // that grows in with it. marks: show the illustrated marks beside the names (default on).
 interface Props { items: Cap[]; idPrefix: string; reveal?: boolean; shots?: Shot[]; marks?: boolean; }
 const { items, idPrefix, reveal = false, shots, marks = true } = Astro.props;
@@ -19,9 +19,9 @@ const withImages = reveal && items.every((c) => c.image);
 <div class:list={['cap-panel', wide && 'is-wide']} data-cap-reveal={withImages ? '' : undefined} data-accordion={wide ? '' : undefined}>
   <ol class="caps" data-caps>
     {items.map((c, i) => (
-      <li class:list={['cap', wide && i === 0 && 'is-open']} data-expand-item>
+      <li class="cap" data-expand-item>
         <h3>
-          <button type="button" class="cap-trigger" data-expand aria-expanded={wide && i === 0 ? 'true' : 'false'} aria-controls={`${idPrefix}-${i}`}>
+          <button type="button" class="cap-trigger" data-expand aria-expanded="false" aria-controls={`${idPrefix}-${i}`}>
             <span class="cap-name">{c.name}</span>
             {/* The discipline's illustrated mark (floats gently up and down while the row is hovered or open); the number
                 stands in until a row has a mark. With any marks in the list, a row without one keeps an empty slot. */}
