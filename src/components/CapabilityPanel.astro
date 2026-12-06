@@ -64,18 +64,25 @@ const withImages = reveal && items.every((c) => c.image);
     border-radius: calc(var(--radius) * 1.25);
     padding: clamp(1.5rem, 1rem + 3vw, 3.5rem);
   }
-  .cap { border-bottom: 1px solid var(--line); }
+  /* --cap-fs: the name size (set per mode below); the + is centred on the name's first line from it */
+  .cap { position: relative; border-bottom: 1px solid var(--line); --cap-fs: min(var(--step-3), 7.8vw); --tg: clamp(2.25rem, 1.9rem + 1vw, 2.75rem); }
   .cap:last-child { border-bottom: 0; }
   .cap-trigger {
     width: 100%; display: flex; align-items: center; gap: 1rem;
     padding-block: 0.6rem; text-align: left; cursor: pointer;
   }
   .cap-name { margin-right: auto; }
-  /* The round + : outlined at rest, fills on hover (mouse) or focus; the upright bar turns flat when open, making a − */
+  /* The round + : pinned to the far right of the panel, in the same light grey as the names; turns black with the
+     name when the row opens (or is focused). Its upright bar lies flat when open, making a −. */
   .cap-toggle {
-    flex: none; position: relative; width: clamp(2.25rem, 1.9rem + 1vw, 2.75rem); aspect-ratio: 1; border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px currentColor; color: var(--fg);
+    position: absolute; right: 0; top: calc(0.6rem + var(--cap-fs) / 2);
+    width: var(--tg); aspect-ratio: 1; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    color: color-mix(in srgb, var(--fg) 26%, var(--bg-raised));
+    transform: translateY(-50%);
+    transition: color var(--dur-fast) ease, transform 120ms ease;
   }
+  .cap-trigger { padding-right: calc(var(--tg) + 1rem); }
   .cap-toggle i {
     position: absolute; left: 50%; top: 50%; width: 38%; height: 1.5px; margin: -0.75px 0 0 -19%;
     background: currentColor; border-radius: 1px;
@@ -83,13 +90,11 @@ const withImages = reveal && items.every((c) => c.image);
   }
   .cap-toggle i:last-child { transform: rotate(90deg); }
   .cap.is-open .cap-toggle i:last-child { transform: rotate(0deg); }
-  @media (hover: hover) { .cap-trigger:hover .cap-toggle { background: var(--fg); color: var(--bg-raised); } }
-  .cap-trigger:focus-visible .cap-toggle { background: var(--fg); color: var(--bg-raised); }
-  .cap-trigger:active .cap-toggle { transform: scale(0.94); }
-  .cap-toggle { transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform 120ms ease; }
-  /* Light grey at rest, black when hovered / open / focused: a colour change only */
+  .cap.is-open .cap-toggle, .cap-trigger:focus-visible .cap-toggle { color: var(--fg); }
+  .cap-trigger:active .cap-toggle { transform: translateY(-50%) scale(0.94); }
+
   .cap-name {
-    font-family: var(--font-display); font-size: min(var(--step-3), 7.8vw);  /* longest word ("Illustration") fits a phone */
+    font-family: var(--font-display); font-size: var(--cap-fs);  /* longest word ("Illustration") fits a phone */
     font-weight: var(--weight-headline); letter-spacing: -0.03em; line-height: 1;
     color: color-mix(in srgb, var(--fg) 26%, var(--bg-raised));
     transition: color var(--dur-fast) ease;
@@ -168,11 +173,11 @@ const withImages = reveal && items.every((c) => c.image);
   /* ---------- Full-width mode: one row open at a time; the open row shows its line and tags under the name,
      and a small image in the right column, top-aligned with the name. Opens on
      click / tap / keyboard. ---------- */
-  .is-wide .cap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }   /* the image's extra height goes to the second row, so the text stays tucked under the name */
+  .is-wide .cap { --cap-fs: min(3.5vw, 3.75rem); padding-right: calc(var(--tg) + clamp(1rem, 0.5rem + 1.5vw, 2rem)); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }   /* the image's extra height goes to the second row, so the text stays tucked under the name */
   .is-wide .cap > h3, .is-wide .cap-body { grid-column: 1; }
   .is-wide .cap-inner { grid-template-columns: 1fr; align-content: end; }   /* line and tags sit at the bottom of the open row, level with the foot of the image */
   .is-wide .tags { justify-content: flex-start; }
-  .is-wide .cap-name { font-size: min(3.5vw, 3.75rem); letter-spacing: -0.03em; }
+  .is-wide .cap-trigger { padding-right: 0; }   /* the row's own right padding keeps the + clear of the image */
   .cap-shot-wrap {
     grid-column: 2; grid-row: 1 / span 2; align-self: start; padding-top: 0.6rem;
     display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-med) var(--ease-inout);
@@ -191,7 +196,8 @@ const withImages = reveal && items.every((c) => c.image);
     .is-wide .cap { grid-template-columns: 1fr; grid-template-rows: auto; }
     .is-wide .cap > h3, .is-wide .cap-body, .cap-shot-wrap { grid-column: 1; grid-row: auto; }
     .cap-shot-wrap { padding-top: 0; }
-    .is-wide .cap-name { font-size: 7.8vw; }
+    .is-wide .cap { --cap-fs: 7.8vw; padding-right: 0; }
+    .is-wide .cap-trigger { padding-right: calc(var(--tg) + 1rem); }
   }
   @media (prefers-reduced-motion: reduce) { .cap-toggle i { transition: none; } .cap-shot { transition: opacity 150ms ease; transform: none; } .cap-shot-wrap { transition: none; } }
 </style>
