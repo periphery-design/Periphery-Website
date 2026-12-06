@@ -464,31 +464,6 @@ if (workList) {
   apply(new URL(location.href).searchParams.get('filter') ?? 'all', false);
 }
 
-/* ---------- Roll-over accordions (homepage capabilities) ----------
-   With a mouse, moving onto a row and resting a moment opens it and closes the others; the last one stays open when the pointer
-   leaves, so the list doesn't jump. A short delay stops rows flicking open as the pointer passes over them. */
-if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  document.querySelectorAll<HTMLElement>('[data-hover-open]').forEach((panel) => {
-    const items = [...panel.querySelectorAll<HTMLElement>('[data-expand-item]')];
-    let t = 0, pending: HTMLElement | null = null;
-    const open = (item: HTMLElement) => items.forEach((it) => {
-      const on = it === item;
-      it.classList.toggle('is-open', on);
-      it.querySelector('[data-expand]')?.setAttribute('aria-expanded', String(on));
-    });
-    items.forEach((item) => {
-      // mousemove rather than mouseenter: when a row opens and the list shifts under a still pointer, nothing fires,
-      // so the next row doesn't open by itself
-      item.addEventListener('mousemove', () => {
-        if (item.classList.contains('is-open') || pending === item) return;
-        clearTimeout(t); pending = item;
-        t = window.setTimeout(() => { pending = null; open(item); }, 140);
-      });
-      item.addEventListener('mouseleave', () => { if (pending === item) { clearTimeout(t); pending = null; } });
-    });
-  });
-}
-
 /* ---------- About portrait: tap / keyboard swaps to the other photo (hover does it with a mouse) ---------- */
 document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
   b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));

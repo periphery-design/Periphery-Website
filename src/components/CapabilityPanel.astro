@@ -1,6 +1,7 @@
 ---
 // Capabilities, after Spiegel: large discipline names stacked tight inside a rounded panel.
-// Names sit in light grey; hovering (or tapping / keyboard) turns one black and opens it to show a line and tags.
+// Names sit in light grey; clicking a row (or its round + button; tap / keyboard too) turns it black and opens it to show a
+// line and tags, and the + turns into a −. No roll-over opening: rows only open when asked.
 // With images (home page), a card trails the mouse over the text, after General Condition: it grows in from
 // nothing when you enter the list, and each new image expands from the centre over the last. Keyboard parks the
 // card beside the row; on touch there is no card, the image sits inside the opened row instead.
@@ -15,7 +16,7 @@ const { items, idPrefix, reveal = false, shots, marks = true } = Astro.props;
 const wide = !!shots;
 const withImages = reveal && items.every((c) => c.image);
 ---
-<div class:list={['cap-panel', wide && 'is-wide']} data-cap-reveal={withImages ? '' : undefined} data-accordion={wide ? '' : undefined} data-hover-open={wide ? '' : undefined}>
+<div class:list={['cap-panel', wide && 'is-wide']} data-cap-reveal={withImages ? '' : undefined} data-accordion={wide ? '' : undefined}>
   <ol class="caps" data-caps>
     {items.map((c, i) => (
       <li class:list={['cap', wide && i === 0 && 'is-open']} data-expand-item>
@@ -27,6 +28,7 @@ const withImages = reveal && items.every((c) => c.image);
             {!marks ? null : c.icon
               ? <span class="cap-icon" aria-hidden="true"><img src={c.icon.src} alt="" width={c.icon.width} height={c.icon.height} loading="lazy" decoding="async" /></span>
               : items.some((x) => x.icon) ? <span class="cap-icon" aria-hidden="true"></span> : <span class="cap-num" aria-hidden="true">{i + 1}</span>}
+            <span class="cap-toggle" aria-hidden="true"><i /><i /></span>
           </button>
         </h3>
         <div class="cap-body" id={`${idPrefix}-${i}`}>
@@ -65,9 +67,26 @@ const withImages = reveal && items.every((c) => c.image);
   .cap { border-bottom: 1px solid var(--line); }
   .cap:last-child { border-bottom: 0; }
   .cap-trigger {
-    width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-    padding-block: 0.6rem; text-align: left;
+    width: 100%; display: flex; align-items: center; gap: 1rem;
+    padding-block: 0.6rem; text-align: left; cursor: pointer;
   }
+  .cap-name { margin-right: auto; }
+  /* The round + : outlined at rest, fills on hover (mouse) or focus; the upright bar turns flat when open, making a − */
+  .cap-toggle {
+    flex: none; position: relative; width: clamp(2.25rem, 1.9rem + 1vw, 2.75rem); aspect-ratio: 1; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px currentColor; color: var(--fg);
+  }
+  .cap-toggle i {
+    position: absolute; left: 50%; top: 50%; width: 38%; height: 1.5px; margin: -0.75px 0 0 -19%;
+    background: currentColor; border-radius: 1px;
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+  .cap-toggle i:last-child { transform: rotate(90deg); }
+  .cap.is-open .cap-toggle i:last-child { transform: rotate(0deg); }
+  @media (hover: hover) { .cap-trigger:hover .cap-toggle { background: var(--fg); color: var(--bg-raised); } }
+  .cap-trigger:focus-visible .cap-toggle { background: var(--fg); color: var(--bg-raised); }
+  .cap-trigger:active .cap-toggle { transform: scale(0.94); }
+  .cap-toggle { transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform 120ms ease; }
   /* Light grey at rest, black when hovered / open / focused: a colour change only */
   .cap-name {
     font-family: var(--font-display); font-size: min(var(--step-3), 7.8vw);  /* longest word ("Illustration") fits a phone */
@@ -109,14 +128,9 @@ const withImages = reveal && items.every((c) => c.image);
   .cap-media { grid-column: 1 / -1; margin-bottom: 1.25rem; border-radius: var(--radius); overflow: hidden; aspect-ratio: 3 / 2; }
   .cap-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
 
-  /* Open state: clicked/tapped/keyboard (.is-open) or hovered on devices with a mouse */
+  /* Open state: clicked / tapped / keyboard only */
   .cap.is-open .cap-body { grid-template-rows: 1fr; }
   .cap.is-open :is(.cap-line, .tags, .cap-media) { opacity: 1; transform: none; transition-delay: 80ms; }
-  @media (hover: hover) {
-    .cap:hover .cap-body { grid-template-rows: 1fr; }
-    .cap:hover :is(.cap-line, .tags) { opacity: 1; transform: none; transition-delay: 80ms; }
-    .cap:hover .cap-name { color: var(--fg); }
-  }
 
   /* Cursor card: floats over the text, positioned from JS with transform (on .rv-card). Mouse only.
      .rv-inner grows in from nothing when the list is entered and shrinks away on leave. */
@@ -152,7 +166,7 @@ const withImages = reveal && items.every((c) => c.image);
   }
 
   /* ---------- Full-width mode: one row open at a time; the open row shows its line and tags under the name,
-     and a small image in the right column, top-aligned with the name. Opens on roll-over (mouse), or on
+     and a small image in the right column, top-aligned with the name. Opens on
      click / tap / keyboard. ---------- */
   .is-wide .cap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 1rem + 3vw, 4rem); }   /* the image's extra height goes to the second row, so the text stays tucked under the name */
   .is-wide .cap > h3, .is-wide .cap-body { grid-column: 1; }
@@ -173,17 +187,11 @@ const withImages = reveal && items.every((c) => c.image);
   .cap-shot :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
   .cap-shot.is-empty { aspect-ratio: 3 / 2; }
   .cap.is-open .cap-shot { opacity: 1; transform: none; transition-delay: 80ms; }
-  /* Only the row marked open is open (the roll-over script sets it), so rows don't double-open under the pointer */
-  @media (hover: hover) {
-    .is-wide .cap:hover .cap-body { grid-template-rows: 0fr; }
-    .is-wide .cap.is-open .cap-body, .is-wide .cap.is-open:hover .cap-body { grid-template-rows: 1fr; }
-    .is-wide .cap:not(.is-open):hover :is(.cap-line, .tags) { opacity: 0; }
-  }
   @media (max-width: 800px) {
     .is-wide .cap { grid-template-columns: 1fr; grid-template-rows: auto; }
     .is-wide .cap > h3, .is-wide .cap-body, .cap-shot-wrap { grid-column: 1; grid-row: auto; }
     .cap-shot-wrap { padding-top: 0; }
     .is-wide .cap-name { font-size: 7.8vw; }
   }
-  @media (prefers-reduced-motion: reduce) { .cap-shot { transition: opacity 150ms ease; transform: none; } .cap-shot-wrap { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .cap-toggle i { transition: none; } .cap-shot { transition: opacity 150ms ease; transform: none; } .cap-shot-wrap { transition: none; } }
 </style>
