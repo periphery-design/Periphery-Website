@@ -393,8 +393,12 @@ if (logo && pupil && !reduceMotion) {
     anims.push(el.animate(frames, { delay: base + delay, duration, easing: EASE, fill: 'backwards' }));
   };
   const look = (x: number, speed: number) => { lerp = speed; tx = x; ty = 0; if (!running) { running = true; requestAnimationFrame(tick); } };
+  let raf = 0;
+  const focusEls = eyeEl ? [...letterEls, eyeEl] : [...letterEls];
   const reset = () => {
     timers.forEach(clearTimeout); timers = []; anims.forEach((a) => a.cancel()); anims = [];
+    cancelAnimationFrame(raf);
+    focusEls.forEach((el) => { el.removeAttribute('filter'); el.style.removeProperty('transform'); el.style.removeProperty('opacity'); });
     logo.classList.remove('no-clip', 'is-blinking'); tx = ty = cx = cy = 0; lerp = 0.12;
     pupil.removeAttribute('transform'); glint?.removeAttribute('transform');
   };
@@ -441,7 +445,51 @@ if (logo && pupil && !reduceMotion) {
     reelIn(last - 100);
   };
 
-  const OPTIONS: Record<string, () => void> = { '1': optionEyeOpens, '2': optionEdgesIn };
+  // 3 "Focus pull": every letter fades up out of the white, shrinking from 115% as it comes into focus from a heavy
+  //   blur. The edges of the wordmark resolve first and the focus works inward to the "o", which sharpens last, shut,
+  //   then opens. Blur is an SVG filter per letter (CSS blur on SVG shapes isn't supported everywhere), driven from
+  //   one rAF loop together with the scale and fade so all three stay in step. Filters are removed when it ends.
+  const optionFocusPull = () => {
+    logo.classList.add('no-clip', 'is-blinking');
+    const NS = 'http://www.w3.org/2000/svg';
+    let defs = logo.querySelector('defs')!;
+    const ex = EYE.x, ey = EYE.y;
+    const items = letterEls.map((el) => { const b = el.getBBox(); return { el, d: Math.hypot(b.x + b.width / 2 - ex, b.y + b.height / 2 - ey) }; })
+      .sort((a, b) => b.d - a.d) as { el: SVGGraphicsElement; d: number }[];
+    if (eyeEl) items.push({ el: eyeEl, d: 0 });
+    const STEP = 75, DUR = 1100, BLUR = 16;
+    const blurs = items.map(({ el }, i) => {
+      let f = defs.querySelector<SVGFilterElement>(`#lg-focus-${i}`);
+      if (!f) {
+        f = document.createElementNS(NS, 'filter') as SVGFilterElement;
+        f.id = `lg-focus-${i}`; f.setAttribute('x', '-60%'); f.setAttribute('y', '-60%'); f.setAttribute('width', '220%'); f.setAttribute('height', '220%');
+        f.appendChild(document.createElementNS(NS, 'feGaussianBlur')); defs.appendChild(f);
+      }
+      el.setAttribute('filter', `url(#lg-focus-${i})`);
+      return f.firstElementChild as SVGFEGaussianBlurElement;
+    });
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
+    const t0 = performance.now() + base;
+    const end = (items.length - 1) * STEP + DUR;
+    const frame = (now: number) => {
+      const el0 = now - t0;
+      items.forEach(({ el }, i) => {
+        const t = Math.min(1, Math.max(0, (el0 - i * STEP) / DUR)), e = easeOut(t);
+        el.style.opacity = String(Math.min(1, t * 2.2));
+        el.style.transform = e >= 1 ? '' : `scale(${(1.15 - 0.15 * e).toFixed(4)})`;
+        blurs[i].setAttribute('stdDeviation', (BLUR * (1 - e)).toFixed(2));
+      });
+      if (el0 < end) raf = requestAnimationFrame(frame);
+      else focusEls.forEach((el) => { el.removeAttribute('filter'); el.style.removeProperty('transform'); el.style.removeProperty('opacity'); });
+    };
+    frame(performance.now());                                     // set the first (hidden) frame before the page shows
+    raf = requestAnimationFrame(frame);
+    at(end - 250, () => logo.classList.remove('is-blinking'));    // the eye opens as it locks into focus
+    at(end + 600, () => { intro = false; });
+    reelIn(end - 700);
+  };
+
+  const OPTIONS: Record<string, () => void> = { '1': optionEyeOpens, '2': optionEdgesIn, '3': optionFocusPull };
   const pick = () => { try { return localStorage.getItem('pp-logo-intro') ?? '1'; } catch { return '1'; } };
   const runIntro = (afterLoader = false) => {
     reset(); intro = true; base = afterLoader ? 320 : 0;
