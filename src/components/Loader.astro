@@ -2,8 +2,9 @@
 // The loading screen, every time the homepage loads (including refreshes). After the owner's mock:
 // the goat-eye clip in the studio yellow with heavy grain, "Vision Beyond the Center." and the four capability pills
 // on the left, the PS® mark on the right, and in the middle a 7 × 7 dot-matrix meter that lights its dots in random
-// order while "Loading" blinks beside it. When every dot is lit it says "Ready" and the screen closes like an eye
-// (top and bottom closing to a line in the middle) onto the page underneath.
+// order while "Loading" blinks beside it. When every dot is lit it says "Ready", a sheet in the page colour swipes up
+// from the bottom (rounded top flattening as it lands, the loader drifting up behind it), then the sheet fades away to
+// reveal the homepage underneath.
 // - Timing: at least ~2.6 s so the intro reads; holds at ~70% until the page has actually loaded; gives up at 7 s.
 // - Click, tap or any key skips it. With reduced motion: never shown.
 // - No JS: never shown (it only displays under html.js).
@@ -26,6 +27,7 @@ const DOTS = 49;
     </div>
     <div class="ld-ps" aria-hidden="true" set:html={ps} />
   </div>
+  <span class="ld-sheet" aria-hidden="true"></span>
 </div>
 <script is:inline>
   (function () {
@@ -57,8 +59,12 @@ const DOTS = 49;
       dots.forEach(function (d) { d.classList.add('on'); });
       word.textContent = 'Ready'; word.classList.add('is-ready');
       setTimeout(function () {
-        el.classList.add('is-closing');                       // closes like an eye onto the page
-        setTimeout(function () { root.classList.remove('is-loading'); el.remove(); window.dispatchEvent(new Event('intro:done')); }, 700);
+        el.classList.add('is-leaving');                       // the page-coloured sheet swipes up over it
+        setTimeout(function () {
+          root.classList.remove('is-loading');
+          el.classList.add('is-gone');                        // then the sheet fades, revealing the page beneath
+          setTimeout(function () { el.remove(); window.dispatchEvent(new Event('intro:done')); }, 520);
+        }, 900);
       }, 380);
     }
     function frame(now) {
@@ -80,11 +86,21 @@ const DOTS = 49;
   html.js .ld {
     position: fixed; inset: 0; z-index: 1000; display: block; overflow: hidden; cursor: pointer;
     background: #6a6413; color: #fff;   /* the video's poster frame shows until it plays */
-    clip-path: inset(0 0 0 0);
-    transition: clip-path 650ms cubic-bezier(0.7, 0, 0.3, 1);
+    transition: opacity 500ms ease;
   }
   html.is-loading { overflow: hidden; }
-  .ld.is-closing { clip-path: inset(50% 0 50% 0); }
+  /* Exit: a sheet in the page colour rises from the bottom, its rounded top flattening as it lands; the loader drifts
+     up and dims behind it; then the whole thing fades to show the page */
+  .ld-sheet {
+    position: absolute; inset: 0; z-index: 2; background: var(--bg);
+    border-radius: 36px 36px 0 0; transform: translateY(102%);
+    transition: transform 880ms cubic-bezier(0.76, 0, 0.24, 1), border-radius 880ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  .ld.is-leaving .ld-sheet { transform: none; border-radius: 0; }
+  .ld-inner, .ld-video { transition: transform 880ms cubic-bezier(0.76, 0, 0.24, 1), opacity 880ms ease; }
+  .ld.is-leaving .ld-inner { transform: translateY(-14vh); opacity: 0.4; }
+  .ld.is-leaving .ld-video { transform: translateY(-8vh); }
+  .ld.is-gone { opacity: 0; pointer-events: none; }
   .ld-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
   /* Coarse, flickering grain over the footage */
   .ld-grain {
