@@ -336,7 +336,7 @@ if (logo && pupil && !reduceMotion) {
   const d = logo.dataset;
   const EYE = { x: Number(d.eyeX ?? 1505), y: Number(d.eyeY ?? 842) };
   const MAX_X = Number(d.eyeMaxX ?? 18), MAX_Y = Number(d.eyeMaxY ?? 11);
-  let tx = 0, ty = 0, cx = 0, cy = 0, running = false, locked: HTMLElement | null = null;
+  let tx = 0, ty = 0, cx = 0, cy = 0, lerp = 0.12, running = false, locked: HTMLElement | null = null, intro = false;
   const toScreen = () => {
     const r = logo.getBoundingClientRect(), vb = logo.viewBox.baseVal, k = r.width / vb.width;
     return { x: r.left + (EYE.x - vb.x) * k, y: r.top + (EYE.y - vb.y) * k };
@@ -349,7 +349,7 @@ if (logo && pupil && !reduceMotion) {
     if (!running) { running = true; requestAnimationFrame(tick); }
   };
   const tick = () => {
-    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+    cx += (tx - cx) * lerp; cy += (ty - cy) * lerp;
     pupil.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)})`);
     // The highlight is a reflection of a fixed light, so it travels the same way but only about a third as far
     glint?.setAttribute('transform', `translate(${(cx * 0.35).toFixed(2)} ${(cy * 0.3).toFixed(2)})`);
@@ -357,7 +357,7 @@ if (logo && pupil && !reduceMotion) {
   };
   const aimAtCard = (c: HTMLElement) => { const r = c.getBoundingClientRect(); aimAt(r.left + r.width / 2, r.top + r.height / 2); };
   function follow() { if (locked) { aimAtCard(locked); requestAnimationFrame(follow); } }
-  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !locked) aimAt(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !locked && !intro) aimAt(e.clientX, e.clientY); }, { passive: true });
   pf?.querySelectorAll<HTMLElement>('[data-pf-card]').forEach((c) => {
     const lock = () => { const was = locked; locked = c; pf.classList.add('is-looking'); aimAtCard(c); if (!was) requestAnimationFrame(follow); };
     const unlock = () => { if (locked === c) { locked = null; pf.classList.remove('is-looking'); } };
@@ -370,10 +370,100 @@ if (logo && pupil && !reduceMotion) {
     setTimeout(() => { logo.classList.remove('is-blinking'); then?.(); }, 130);
   };
   const schedule = () => setTimeout(() => {
-    if (!document.hidden) blink(Math.random() < 0.2 ? () => setTimeout(() => blink(), 180) : undefined);
+    if (!document.hidden && !intro) blink(Math.random() < 0.2 ? () => setTimeout(() => blink(), 180) : undefined);
     schedule();
   }, 2500 + Math.random() * 4500);
   schedule();
+
+  /* ---------- Logo intro, as the loader lifts (two options to compare; the switcher picks one) ----------
+     1 "The eye opens": each line's letters rise into place behind a mask, left to right; the "o" arrives shut,
+       opens, glances slowly to one edge, darts to the other, and settles in the middle. Picks up the goat's blink
+       that ends the loader.
+     2 "From the edges in": the letters arrive from the far ends first, closing in on the "o", which lands last
+       and blinks once.
+     Then the campaign reel rises in under it. First load only (it runs off the loader). transform + opacity only. */
+  const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-entrance').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const letterEls = [...logo.querySelectorAll<SVGPathElement>('[data-intro-l]')];
+  const eyeEl = logo.querySelector<SVGGElement>('[data-intro-eye]');
+  const reel = document.querySelector<HTMLElement>('.hd-reel');
+  // base: after the loader, wait until its sheet has mostly faded so the entrance is actually seen
+  let timers: number[] = [], anims: Animation[] = [], base = 0;
+  const at = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, base + ms)); };
+  const play = (el: Element, frames: Keyframe[], delay: number, duration: number) => {
+    anims.push(el.animate(frames, { delay: base + delay, duration, easing: EASE, fill: 'backwards' }));
+  };
+  const look = (x: number, speed: number) => { lerp = speed; tx = x; ty = 0; if (!running) { running = true; requestAnimationFrame(tick); } };
+  const reset = () => {
+    timers.forEach(clearTimeout); timers = []; anims.forEach((a) => a.cancel()); anims = [];
+    logo.classList.remove('no-clip', 'is-blinking'); tx = ty = cx = cy = 0; lerp = 0.12;
+    pupil.removeAttribute('transform'); glint?.removeAttribute('transform');
+  };
+  const reelIn = (delay: number) => { if (reel) play(reel, [{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], delay, 900); };
+
+  const optionEyeOpens = () => {
+    // Masked rise: each letter starts just below its line's window
+    const lineBottom = { '1': 197, '2': 310 } as Record<string, number>;
+    let n1 = 0, n2 = 0;
+    letterEls.forEach((el) => {
+      const line = el.dataset.introL!, b = el.getBBox();
+      const isReg = el.classList.contains('lg-reg');
+      const i = line === '1' ? n1++ : n2++;
+      const delay = line === '1' ? i * 45 : 140 + (isReg ? 6 : i) * 45;
+      const from = isReg ? 'translateY(30px)' : `translateY(${(lineBottom[line] - b.y + 2).toFixed(1)}px)`;
+      play(el, [{ transform: from, opacity: isReg ? 0 : 1 }, { transform: 'none', opacity: 1 }], delay, isReg ? 600 : 800);
+    });
+    // The "o" rides up with "Studi", shut
+    logo.classList.add('is-blinking');
+    if (eyeEl) play(eyeEl, [{ transform: `translateY(${(310 - 216 + 2)}px)` }, { transform: 'none' }], 140 + 5 * 45, 800);
+    at(1050, () => logo.classList.remove('is-blinking'));        // opens
+    at(1350, () => look(-MAX_X, 0.07));                           // a slow look off to one edge
+    at(1900, () => look(MAX_X, 0.22));                            // a quick dart to the other
+    at(2350, () => look(0, 0.1));                                 // and settles in the middle
+    at(2900, () => { lerp = 0.12; intro = false; });
+    reelIn(950);
+  };
+
+  const optionEdgesIn = () => {
+    logo.classList.add('no-clip');
+    const ex = EYE.x, ey = EYE.y;
+    const items = letterEls.map((el) => {
+      const b = el.getBBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+      const dx = x - ex, dy = y - ey, d = Math.hypot(dx, dy) || 1;
+      return { el, d, ux: dx / d, uy: dy / d };
+    }).sort((a, b) => b.d - a.d);                                  // farthest from the "o" first
+    items.forEach(({ el, ux, uy }, i) => {
+      play(el, [{ transform: `translate(${(ux * 36).toFixed(1)}px, ${(uy * 36).toFixed(1)}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], i * 40, 700);
+    });
+    const last = items.length * 40 + 60;
+    if (eyeEl) play(eyeEl, [{ transform: 'scale(0.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], last, 550);
+    at(last + 750, () => blink());                                // lands, then one blink
+    at(last + 1000, () => { intro = false; });
+    reelIn(last - 100);
+  };
+
+  const OPTIONS: Record<string, () => void> = { '1': optionEyeOpens, '2': optionEdgesIn };
+  const pick = () => { try { return localStorage.getItem('pp-logo-intro') ?? '1'; } catch { return '1'; } };
+  const runIntro = (afterLoader = false) => {
+    reset(); intro = true; base = afterLoader ? 320 : 0;
+    (OPTIONS[pick()] ?? optionEyeOpens)();
+    document.documentElement.classList.remove('intro-pending');   // the animations hold their first frames from here
+  };
+  if (document.documentElement.classList.contains('intro-pending')) {
+    if ((window as unknown as { __introReady?: boolean }).__introReady) runIntro(true);
+    else window.addEventListener('intro:reveal', () => runIntro(true), { once: true });
+  }
+
+  // Temporary switcher for comparing the two options (remove once one is chosen)
+  const sw = document.querySelector<HTMLElement>('[data-intro-switch]');
+  if (sw) {
+    const sync = () => sw.querySelectorAll<HTMLButtonElement>('[data-intro-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.introPick === pick())));
+    sw.querySelectorAll<HTMLButtonElement>('[data-intro-pick]').forEach((b) => b.addEventListener('click', () => {
+      try { localStorage.setItem('pp-logo-intro', b.dataset.introPick!); } catch { /* private mode: still replays */ }
+      sync(); window.scrollTo({ top: 0 }); runIntro();
+    }));
+    sw.querySelector('[data-intro-replay]')?.addEventListener('click', () => { window.scrollTo({ top: 0 }); runIntro(); });
+    sync();
+  }
 }
 
 /* ---------- Wireframe 4: the header logo drops in once the big wordmark has gone ----------

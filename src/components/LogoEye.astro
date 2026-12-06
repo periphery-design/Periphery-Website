@@ -7,14 +7,23 @@
 import { letters, o, counter, wordViewBox } from '../lib/logo';
 interface Props { label?: string; }
 const { label = 'Periphery Studio' } = Astro.props;
+// "Periphery" is the first nine shapes, "Studi" the next five; the last is the ®
+const line1 = letters.slice(0, 9), line2 = letters.slice(9, 14), reg = letters[14];
 ---
 <svg class="logo-eye" viewBox={wordViewBox} role="img" aria-label={label} data-logo-eye
   data-eye-x="692.9" data-eye-y="250.1" data-eye-max-x="7.5" data-eye-max-y="3">
   <defs>
     <clipPath id="lg-eye-clip"><path d={counter} /></clipPath>
+    {/* One window per line, for the intro's masked rise: letters slide up into them from just below */}
+    <clipPath id="lg-line-1"><rect x="100" y="40" width="1020" height="157" /></clipPath>
+    <clipPath id="lg-line-2"><rect x="100" y="190" width="1020" height="120" /></clipPath>
   </defs>
-  <g class="lg-letters">{letters.map((d) => <path d={d} />)}</g>
-  <g class="lg-eye">
+  <g class="lg-letters">
+    <g class="lg-line" clip-path="url(#lg-line-1)">{line1.map((d) => <path d={d} data-intro-l="1" />)}</g>
+    <g class="lg-line" clip-path="url(#lg-line-2)">{line2.map((d) => <path d={d} data-intro-l="2" />)}</g>
+    <path class="lg-reg" d={reg} data-intro-l="2" />
+  </g>
+  <g class="lg-line" clip-path="url(#lg-line-2)"><g class="lg-eye" data-intro-eye>
     <path class="lg-iris" d={counter} />
     <g clip-path="url(#lg-eye-clip)">
       <g class="lg-pupil" data-eye-pupil><rect x="676" y="247" width="34" height="6.2" rx="3.1" /></g>
@@ -23,12 +32,17 @@ const { label = 'Periphery Studio' } = Astro.props;
     </g>
     <path class="lg-ring" d={o} />
     <circle class="lg-glint" cx="677.6" cy="243.6" r="5.6" data-eye-glint />
-  </g>
+  </g></g>
 </svg>
 
 <style>
   .logo-eye { display: block; width: 100%; height: auto; color: var(--fg); overflow: visible; }
   .lg-letters path, .lg-ring, .lg-lid { fill: currentColor; }
+  /* Intro (site.ts): everything moves on its own box. Hidden until it starts, so nothing flashes as the loader lifts.
+     Option 2 moves letters sideways too, so it switches the line windows off. */
+  [data-intro-l], [data-intro-eye] { transform-box: fill-box; transform-origin: 50% 50%; }
+  :global(html.intro-pending) .logo-eye { visibility: hidden; }
+  .logo-eye:global(.no-clip) .lg-line { clip-path: none; }
   .lg-pupil rect { fill: #111; }   /* the pupil stays black in both themes */
   /* A hairline stroke in the letter colour seals the join between the o and the iris and lids
      (browsers anti-alias abutting shapes separately, which leaves a faint light seam) */

@@ -57,6 +57,7 @@
   /* Motion */
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);   /* easeOutCubic, used for hovers */
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-entrance: cubic-bezier(0.23, 1, 0.32, 1);   /* strong ease-out for things arriving (logo intro) */
   --dur-fast: 250ms;
   --dur-med: 450ms;
 }

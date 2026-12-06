@@ -34,6 +34,9 @@ const DOTS = 49;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
     var root = document.documentElement;
     root.classList.add('is-loading');
+    // The homepage wordmark waits, hidden, and animates in as the loader lifts (site.ts listens for intro:reveal).
+    // If that never happens, it's shown anyway a moment later. (The wordmark isn't parsed yet at this point, so no check.)
+    root.classList.add('intro-pending');
 
     // PS mark: trim its artboard to the letters, so its middle sits exactly on the centre line
     var psSvg = el.querySelector('.ld-ps svg');
@@ -56,6 +59,9 @@ const DOTS = 49;
         setTimeout(function () {
           root.classList.remove('is-loading');
           el.classList.add('is-gone');                        // then the sheet fades, revealing the page beneath
+          window.__introReady = true;
+          window.dispatchEvent(new Event('intro:reveal'));     // the wordmark starts its entrance as the sheet fades
+          setTimeout(function () { root.classList.remove('intro-pending'); }, 1500);
           setTimeout(function () { el.remove(); window.dispatchEvent(new Event('intro:done')); }, 520);
         }, 900);
       }, 220);
