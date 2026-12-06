@@ -5,7 +5,8 @@
 // order while "Loading" blinks beside it. When every dot is lit it says "Ready", a sheet in the page colour swipes up
 // from the bottom (rounded top flattening as it lands, the loader drifting up behind it), then the sheet fades away to
 // reveal the homepage underneath.
-// - Timing: at least ~2.6 s so the intro reads; holds at ~70% until the page has actually loaded; gives up at 7 s.
+// - Timing: the dots fill over ~3.6 s, then it waits for the clip's blink (~3.9 s into the video) so "Ready" lands as the
+//   eye shuts and the swipe hides the cut that follows. Holds at ~70% until the page has loaded; gives up at 8 s.
 // - Click, tap or any key skips it. With reduced motion: never shown.
 // - No JS: never shown (it only displays under html.js).
 // Media: public/media/loader-eye.mp4 (stock clip, duotone done in ffmpeg; grain is CSS) + its poster frame.
@@ -51,7 +52,8 @@ const DOTS = 49;
     var order = dots.map(function (_, i) { return i; });
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
     var word = el.querySelector('.ld-word');
-    var MIN = 2600, MAX = 7000, start = performance.now(), loaded = document.readyState === 'complete', lit = 0, done = false;
+    var MIN = 3600, MAX = 8000, BLINK = 3.9, start = performance.now(), loaded = document.readyState === 'complete', lit = 0, done = false;
+    var video = el.querySelector('.ld-video');
     window.addEventListener('load', function () { loaded = true; });
 
     function finish() {
@@ -65,7 +67,7 @@ const DOTS = 49;
           el.classList.add('is-gone');                        // then the sheet fades, revealing the page beneath
           setTimeout(function () { el.remove(); window.dispatchEvent(new Event('intro:done')); }, 520);
         }, 900);
-      }, 380);
+      }, 220);
     }
     function frame(now) {
       if (done) return;
@@ -73,7 +75,9 @@ const DOTS = 49;
       var p = Math.min(t / MIN, loaded ? 1 : 0.7);
       var n = Math.floor(p * dots.length);
       while (lit < n) { dots[order[lit]].classList.add('on'); lit++; }
-      if ((p >= 1 && lit >= dots.length) || t > MAX) finish(); else requestAnimationFrame(frame);
+      // full, and the clip has reached its blink (or isn't playing / is running late)
+      var atBlink = !video || video.paused || video.currentTime >= BLINK || t > MIN + 1200;
+      if ((p >= 1 && lit >= dots.length && atBlink) || t > MAX) finish(); else requestAnimationFrame(frame);
     }
     requestAnimationFrame(function () { el.classList.add('is-in'); requestAnimationFrame(frame); });
     el.addEventListener('click', finish);
