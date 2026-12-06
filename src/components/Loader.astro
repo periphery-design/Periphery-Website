@@ -1,11 +1,11 @@
 ---
-// The loading screen, first visit per browser session (homepage). After the owner's mock:
+// The loading screen, every time the homepage loads (including refreshes). After the owner's mock:
 // the goat-eye clip in the studio yellow with heavy grain, "Vision Beyond the Center." and the four capability pills
 // on the left, the PS® mark on the right, and in the middle a 7 × 7 dot-matrix meter that lights its dots in random
 // order while "Loading" blinks beside it. When every dot is lit it says "Ready" and the screen closes like an eye
 // (top and bottom closing to a line in the middle) onto the page underneath.
 // - Timing: at least ~2.6 s so the intro reads; holds at ~70% until the page has actually loaded; gives up at 7 s.
-// - Click, tap or any key skips it. Returning in the same session, or with reduced motion: never shown.
+// - Click, tap or any key skips it. With reduced motion: never shown.
 // - No JS: never shown (it only displays under html.js).
 // Media: public/media/loader-eye.mp4 (stock clip, duotone done in ffmpeg; grain is CSS) + its poster frame.
 import pills from '../assets/loader/pills.svg?raw';
@@ -30,9 +30,7 @@ const DOTS = 49;
 <script is:inline>
   (function () {
     var el = document.getElementById('loader');
-    var seen = false;
-    try { seen = sessionStorage.getItem('ps-intro') === '1'; } catch (e) {}
-    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
     var root = document.documentElement;
     root.classList.add('is-loading');
 
@@ -60,7 +58,6 @@ const DOTS = 49;
       word.textContent = 'Ready'; word.classList.add('is-ready');
       setTimeout(function () {
         el.classList.add('is-closing');                       // closes like an eye onto the page
-        try { sessionStorage.setItem('ps-intro', '1'); } catch (e) {}
         setTimeout(function () { root.classList.remove('is-loading'); el.remove(); window.dispatchEvent(new Event('intro:done')); }, 700);
       }, 380);
     }

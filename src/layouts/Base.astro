@@ -5,7 +5,7 @@ import interUrl from '../assets/fonts/inter-variable.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-import Loader from '../components/Loader.astro';   // first-visit loading screen (pages that pass intro)
+import Loader from '../components/Loader.astro';   // loading screen on every load of pages that pass intro (the homepage)
 interface Props { title?: string; description?: string; forceTheme?: 'dark' | 'light'; dock?: boolean; intro?: boolean; }
 const { title, description = 'Periphery Studio — campaigns and ideas for brands.', forceTheme, dock = false, intro = false } = Astro.props;
 const fullTitle = title ? `${title} — Periphery Studio` : 'Periphery Studio';
