@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import portrait from '../assets/about/portrait-main.jpg';
 import portraitAlt from '../assets/about/portrait.jpg';
-import derek from '../assets/about/derek-band.jpg';   // Derek, one of the studio's own goats (owner's edit: duotone, feathered top)
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import ExpandList from '../components/ExpandList.astro';
 import { capabilities, principles, faqs } from '../data/site';
@@ -15,16 +14,9 @@ import markNib from '../assets/icons/illustration-nib.svg';
 const howMarks = [markEye, markNib, markBadge, markBolt];
 ---
 <Base title="About">
-  <!-- Who we are: the positioning line over Derek (one of our goats), in a rounded panel like the other images.
-       The photo is the owner's own duotone edit (top feathered into the yellow, both ears in frame); only the grain
-       is added here. Desktop: a wide crop across his ears with the headline in the yellow above him. Phones: the
-       headline on the yellow, his face below. -->
-  <section class="a-band" aria-labelledby="a-title">
-    <Image class="a-band-img" src={derek} alt="" widths={[700, 1200, 1800, 2600]} sizes="100vw" loading="eager" fetchpriority="high" />
-    <span class="a-band-grain" aria-hidden="true"></span>
-    <div class="grid a-band-in">
-      <h1 id="a-title" class="a-title" data-reveal>Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
-    </div>
+  <!-- Who we are: the positioning line across the page, then the portrait beside the person behind it -->
+  <section class="grid a-head" data-reveal>
+    <h1 class="a-title">Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
   </section>
 
   <section class="grid bio" data-reveal>
@@ -78,31 +70,10 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
 </Base>
 
 <style>
-  /* ---------- Opening band: Derek, the positioning line in the yellow above him ---------- */
-  .a-band {
-    position: relative; isolation: isolate; overflow: hidden;
-    margin: clamp(0.5rem, 0.25rem + 1vw, 1.25rem) var(--gutter) clamp(3rem, 2rem + 4vw, 6rem);
-    border-radius: var(--radius);
-    background: #e5d738; color: #111;   /* the photo's own top yellow, so the panel and picture are one colour */
-    min-height: clamp(24rem, 58vw, 56rem); display: grid; align-items: start;
-  }
-  .a-band :global(.a-band-img) {
-    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
-    object-fit: cover; object-position: 50% 25%;   /* both ears across the width, the headline in the yellow above */
-  }
-  /* Grain, like a coarse print */
-  .a-band-grain {
-    position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.6; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .a-band-in { position: relative; z-index: 3; width: 100%; padding-inline: clamp(1.25rem, 0.75rem + 2vw, 3rem); padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.75rem); }
-  /* Phones: the headline on the yellow first, then Derek's face (the photo's feathered top meets the yellow seamlessly) */
-  @media (max-width: 800px) {
-    .a-band { display: flex; flex-direction: column; min-height: 0; }
-    .a-band-in { order: 1; padding-block: 1.75rem 0.5rem; }
-    .a-band :global(.a-band-img) { position: relative; order: 2; inset: auto; height: auto; aspect-ratio: 1 / 1; object-position: 50% 62%; }
-  }
-  .a-title { grid-column: 1 / span 11; font-size: calc(var(--step-3) * 0.85); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 30ch; }
+  .a-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  /* Same size and style as the case-study titles */
+  .a-head { row-gap: 1.25rem; }
+  .a-title { grid-column: 1 / span 10; font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 26ch; }
   /* The studio line opens the right column, a step larger than the bio */
   .a-sub { font-size: var(--step-1); line-height: var(--leading-sub); font-weight: var(--weight-medium); color: var(--fg); margin-bottom: 0.75rem; }
   .bio-h { font-size: var(--step-1); font-weight: var(--weight-sub); margin-top: 0.5rem; }
