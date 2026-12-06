@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import portrait from '../assets/about/portrait-main.jpg';
 import portraitAlt from '../assets/about/portrait.jpg';
-import derek from '../assets/about/derek.jpg';   // Derek, one of the studio's own goats
+import derek from '../assets/about/derek-band.jpg';   // Derek, one of the studio's own goats (owner's edit: duotone, feathered top)
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import ExpandList from '../components/ExpandList.astro';
 import { capabilities, principles, faqs } from '../data/site';
@@ -15,9 +15,10 @@ import markNib from '../assets/icons/illustration-nib.svg';
 const howMarks = [markEye, markNib, markBadge, markBolt];
 ---
 <Base title="About">
-  <!-- Who we are: the positioning line over Derek (one of our goats), full width in the studio yellow. The photo is
-       turned into a yellow duotone with grain in CSS (deepest shadows held at a dark olive so his fur keeps its detail);
-       cropped wide across his ears on desktop, taller round his face on phones. -->
+  <!-- Who we are: the positioning line over Derek (one of our goats), in a rounded panel like the other images.
+       The photo is the owner's own duotone edit (top feathered into the yellow, both ears in frame); only the grain
+       is added here. Desktop: a wide crop across his ears with the headline in the yellow above him. Phones: the
+       headline on the yellow, his face below. -->
   <section class="a-band" aria-labelledby="a-title">
     <Image class="a-band-img" src={derek} alt="" widths={[700, 1200, 1800, 2600]} sizes="100vw" loading="eager" fetchpriority="high" />
     <span class="a-band-grain" aria-hidden="true"></span>
@@ -77,34 +78,30 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
 </Base>
 
 <style>
-  /* ---------- Opening band: Derek in yellow duotone, the positioning line over him ---------- */
+  /* ---------- Opening band: Derek, the positioning line in the yellow above him ---------- */
   .a-band {
     position: relative; isolation: isolate; overflow: hidden;
-    background: #e5d838; color: #111;
-    min-height: clamp(24rem, 48vw, 50rem); display: grid; align-items: start;
-    margin-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+    margin: clamp(0.5rem, 0.25rem + 1vw, 1.25rem) var(--gutter) clamp(3rem, 2rem + 4vw, 6rem);
+    border-radius: var(--radius);
+    background: #e5d738; color: #111;   /* the photo's own top yellow, so the panel and picture are one colour */
+    min-height: clamp(24rem, 58vw, 56rem); display: grid; align-items: start;
   }
-  /* Black-and-white photo multiplied onto the yellow: light sky turns yellow, Derek turns dark olive */
   .a-band :global(.a-band-img) {
     position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
-    object-fit: cover; object-position: 50% 34%;   /* the headline in the space above him; ears, eyes and nose below */
-    filter: grayscale(1) contrast(1.4) brightness(1.32); mix-blend-mode: multiply;   /* field goes yellow, Derek stays dark */
+    object-fit: cover; object-position: 50% 25%;   /* both ears across the width, the headline in the yellow above */
   }
-  /* Hold the deepest shadows at a dark olive, so it reads as a two-tone print rather than black */
-  .a-band::after { content: ''; position: absolute; inset: 0; z-index: 1; background: #4a450e; mix-blend-mode: lighten; }
   /* Grain, like a coarse print */
   .a-band-grain {
     position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.6; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .a-band-in { position: relative; z-index: 3; width: 100%; padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.75rem); }
-  /* Phones: the headline on the yellow first, then a square crop of Derek's face (ears and all) underneath */
+  .a-band-in { position: relative; z-index: 3; width: 100%; padding-inline: clamp(1.25rem, 0.75rem + 2vw, 3rem); padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.75rem); }
+  /* Phones: the headline on the yellow first, then Derek's face (the photo's feathered top meets the yellow seamlessly) */
   @media (max-width: 800px) {
     .a-band { display: flex; flex-direction: column; min-height: 0; }
-    .a-band-in { order: 1; padding-block: 2rem 1.25rem; }
-    .a-band :global(.a-band-img) { position: relative; order: 2; inset: auto; height: auto; aspect-ratio: 1 / 1; object-position: 50% 56%; }
+    .a-band-in { order: 1; padding-block: 1.75rem 0.5rem; }
+    .a-band :global(.a-band-img) { position: relative; order: 2; inset: auto; height: auto; aspect-ratio: 1 / 1; object-position: 50% 62%; }
   }
-  /* Same size and style as the case-study titles */
   .a-title { grid-column: 1 / span 11; font-size: calc(var(--step-3) * 0.85); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 30ch; }
   /* The studio line opens the right column, a step larger than the bio */
   .a-sub { font-size: var(--step-1); line-height: var(--leading-sub); font-weight: var(--weight-medium); color: var(--fg); margin-bottom: 0.75rem; }
