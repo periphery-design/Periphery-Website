@@ -1,7 +1,7 @@
 ---
 // The loading screen, every time the homepage loads (including refreshes). After the owner's mock:
-// the goat-eye clip in the studio yellow with heavy grain, "Vision Beyond the Center." and the four capability pills
-// on the left, the PS® mark on the right, and in the middle a 7 × 7 dot-matrix meter that lights its dots in random
+// the goat-eye clip in the studio yellow with heavy grain, "Vision Beyond the Center." on the left, the PS® mark on
+// the right, all three on one centre line with the meter; and in the middle a 7 × 7 dot-matrix meter that lights its dots in random
 // order while "Loading" blinks beside it. When every dot is lit it says "Ready", a sheet in the page colour swipes up
 // from the bottom (rounded top flattening as it lands, the loader drifting up behind it), then the sheet fades away to
 // reveal the homepage underneath.
@@ -10,7 +10,6 @@
 // - Click, tap or any key skips it. With reduced motion: never shown.
 // - No JS: never shown (it only displays under html.js).
 // Media: public/media/loader-eye.mp4 (stock clip, duotone done in ffmpeg; grain is CSS) + its poster frame.
-import pills from '../assets/loader/pills.svg?raw';
 import ps from '../assets/loader/ps.svg?raw';
 const DOTS = 49;
 ---
@@ -20,7 +19,6 @@ const DOTS = 49;
   <div class="ld-inner">
     <div class="ld-left" aria-hidden="true">
       <p class="ld-head"><span class="ld-line"><span>Vision Beyond</span></span><span class="ld-line"><span>the Center.</span></span></p>
-      <div class="ld-pills" set:html={pills} />
     </div>
     <div class="ld-meter">
       <div class="ld-dots" aria-hidden="true">{Array.from({ length: DOTS }).map(() => <i />)}</div>
@@ -37,16 +35,9 @@ const DOTS = 49;
     var root = document.documentElement;
     root.classList.add('is-loading');
 
-    // Pills: each line draws itself in, pill by pill, left to right
-    var svg = el.querySelector('.ld-pills svg');
-    if (svg) {
-      var w = svg.viewBox.baseVal.width || 1;
-      svg.querySelectorAll('path, rect, ellipse, circle, line, polyline, polygon').forEach(function (p) {
-        p.setAttribute('pathLength', '1');
-        var b = p.getBBox();
-        p.style.setProperty('--pill', String(Math.min(3, Math.floor(((b.x + b.width / 2) / w) * 4))));
-      });
-    }
+    // PS mark: trim its artboard to the letters, so its middle sits exactly on the centre line
+    var psSvg = el.querySelector('.ld-ps svg');
+    if (psSvg) { var bb = psSvg.getBBox(); psSvg.setAttribute('viewBox', [bb.x, bb.y, bb.width, bb.height].join(' ')); }
 
     var dots = [].slice.call(el.querySelectorAll('.ld-dots i'));
     var order = dots.map(function (_, i) { return i; });
@@ -123,7 +114,7 @@ const DOTS = 49;
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
     padding-inline: clamp(1.5rem, 9vw, 11rem);
   }
-  .ld-left { justify-self: start; display: grid; gap: clamp(1rem, 0.6rem + 1vw, 1.6rem); }
+  .ld-left { justify-self: start; }
   .ld-head {
     font-family: var(--font-display); font-weight: var(--weight-headline);
     font-size: clamp(1.4rem, 0.8rem + 1.6vw, 2.6rem); line-height: 1; letter-spacing: -0.02em;
@@ -133,12 +124,8 @@ const DOTS = 49;
   .ld-line:nth-child(2) > span { transition-delay: 110ms; }
   .ld.is-in .ld-line > span { transform: none; }
 
-  .ld-pills { width: clamp(13rem, 9rem + 12vw, 22rem); }
-  .ld-pills svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .ld-pills svg * { stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms cubic-bezier(0.45, 0, 0.2, 1); transition-delay: calc(380ms + var(--pill, 0) * 140ms); }
-  .ld.is-in .ld-pills svg * { stroke-dashoffset: 0; }
 
-  .ld-ps { justify-self: end; width: clamp(5.5rem, 3rem + 9vw, 12rem); opacity: 0; transform: translateY(14px); transition: opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: 520ms; }
+  .ld-ps { justify-self: end; width: clamp(5.5rem, 3rem + 9vw, 12rem); opacity: 0; transform: translateY(14px); transition: opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: 380ms; }
   .ld-ps svg { display: block; width: 100%; height: auto; }
   .ld.is-in .ld-ps { opacity: 1; transform: none; }
 
