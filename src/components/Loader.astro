@@ -1,0 +1,148 @@
+---
+// The loading screen, first visit per browser session (homepage). After the owner's mock:
+// the goat-eye clip in the studio yellow with heavy grain, "Vision Beyond the Center." and the four capability pills
+// on the left, the PS® mark on the right, and in the middle a 7 × 7 dot-matrix meter that lights its dots in random
+// order while "Loading" blinks beside it. When every dot is lit it says "Ready" and the screen closes like an eye
+// (top and bottom closing to a line in the middle) onto the page underneath.
+// - Timing: at least ~2.6 s so the intro reads; holds at ~70% until the page has actually loaded; gives up at 7 s.
+// - Click, tap or any key skips it. Returning in the same session, or with reduced motion: never shown.
+// - No JS: never shown (it only displays under html.js).
+// Media: public/media/loader-eye.mp4 (stock clip, duotone done in ffmpeg; grain is CSS) + its poster frame.
+import pills from '../assets/loader/pills.svg?raw';
+import ps from '../assets/loader/ps.svg?raw';
+const DOTS = 49;
+---
+<div class="ld" id="loader" role="status" aria-live="polite">
+  <video class="ld-video" src="/media/loader-eye.mp4" poster="/media/loader-eye-poster.jpg" autoplay muted playsinline loop preload="auto" aria-hidden="true"></video>
+  <span class="ld-grain" aria-hidden="true"></span>
+  <div class="ld-inner">
+    <div class="ld-left" aria-hidden="true">
+      <p class="ld-head"><span class="ld-line"><span>Vision Beyond</span></span><span class="ld-line"><span>the Center.</span></span></p>
+      <div class="ld-pills" set:html={pills} />
+    </div>
+    <div class="ld-meter">
+      <div class="ld-dots" aria-hidden="true">{Array.from({ length: DOTS }).map(() => <i />)}</div>
+      <span class="ld-word">Loading</span>
+    </div>
+    <div class="ld-ps" aria-hidden="true" set:html={ps} />
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var el = document.getElementById('loader');
+    var seen = false;
+    try { seen = sessionStorage.getItem('ps-intro') === '1'; } catch (e) {}
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+    var root = document.documentElement;
+    root.classList.add('is-loading');
+
+    // Pills: each line draws itself in, pill by pill, left to right
+    var svg = el.querySelector('.ld-pills svg');
+    if (svg) {
+      var w = svg.viewBox.baseVal.width || 1;
+      svg.querySelectorAll('path, rect, ellipse, circle, line, polyline, polygon').forEach(function (p) {
+        p.setAttribute('pathLength', '1');
+        var b = p.getBBox();
+        p.style.setProperty('--pill', String(Math.min(3, Math.floor(((b.x + b.width / 2) / w) * 4))));
+      });
+    }
+
+    var dots = [].slice.call(el.querySelectorAll('.ld-dots i'));
+    var order = dots.map(function (_, i) { return i; });
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    var word = el.querySelector('.ld-word');
+    var MIN = 2600, MAX = 7000, start = performance.now(), loaded = document.readyState === 'complete', lit = 0, done = false;
+    window.addEventListener('load', function () { loaded = true; });
+
+    function finish() {
+      if (done) return; done = true;
+      dots.forEach(function (d) { d.classList.add('on'); });
+      word.textContent = 'Ready'; word.classList.add('is-ready');
+      setTimeout(function () {
+        el.classList.add('is-closing');                       // closes like an eye onto the page
+        try { sessionStorage.setItem('ps-intro', '1'); } catch (e) {}
+        setTimeout(function () { root.classList.remove('is-loading'); el.remove(); window.dispatchEvent(new Event('intro:done')); }, 700);
+      }, 380);
+    }
+    function frame(now) {
+      if (done) return;
+      var t = now - start;
+      var p = Math.min(t / MIN, loaded ? 1 : 0.7);
+      var n = Math.floor(p * dots.length);
+      while (lit < n) { dots[order[lit]].classList.add('on'); lit++; }
+      if ((p >= 1 && lit >= dots.length) || t > MAX) finish(); else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(function () { el.classList.add('is-in'); requestAnimationFrame(frame); });
+    el.addEventListener('click', finish);
+    window.addEventListener('keydown', function k() { finish(); window.removeEventListener('keydown', k); });
+  })();
+</script>
+
+<style is:global>
+  .ld { display: none; }
+  html.js .ld {
+    position: fixed; inset: 0; z-index: 1000; display: block; overflow: hidden; cursor: pointer;
+    background: #6a6413 url('/media/loader-eye-poster.jpg') center / cover no-repeat; color: #fff;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 650ms cubic-bezier(0.7, 0, 0.3, 1);
+  }
+  html.is-loading { overflow: hidden; }
+  .ld.is-closing { clip-path: inset(50% 0 50% 0); }
+  .ld-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
+  /* Coarse, flickering grain over the footage */
+  .ld-grain {
+    position: absolute; inset: -60px; pointer-events: none; opacity: 0.7; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.8 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: ld-grain 0.5s steps(1) infinite;
+  }
+  @keyframes ld-grain {
+    0% { transform: translate(0, 0); } 20% { transform: translate(-31px, 17px); } 40% { transform: translate(23px, -29px); }
+    60% { transform: translate(-13px, -41px); } 80% { transform: translate(37px, 11px); }
+  }
+
+  /* Layout: copy left, meter centre, PS right (stacked on phones) */
+  .ld-inner {
+    position: relative; z-index: 1; height: 100%;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding-inline: clamp(1.5rem, 9vw, 11rem);
+  }
+  .ld-left { justify-self: start; display: grid; gap: clamp(1rem, 0.6rem + 1vw, 1.6rem); }
+  .ld-head {
+    font-family: var(--font-display); font-weight: var(--weight-headline);
+    font-size: clamp(1.4rem, 0.8rem + 1.6vw, 2.6rem); line-height: 1; letter-spacing: -0.02em;
+  }
+  .ld-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .ld-line > span { display: inline-block; transform: translateY(110%); transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ld-line:nth-child(2) > span { transition-delay: 110ms; }
+  .ld.is-in .ld-line > span { transform: none; }
+
+  .ld-pills { width: clamp(13rem, 9rem + 12vw, 22rem); }
+  .ld-pills svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ld-pills svg * { stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms cubic-bezier(0.45, 0, 0.2, 1); transition-delay: calc(380ms + var(--pill, 0) * 140ms); }
+  .ld.is-in .ld-pills svg * { stroke-dashoffset: 0; }
+
+  .ld-ps { justify-self: end; width: clamp(5.5rem, 3rem + 9vw, 12rem); opacity: 0; transform: translateY(14px); transition: opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: 520ms; }
+  .ld-ps svg { display: block; width: 100%; height: auto; }
+  .ld.is-in .ld-ps { opacity: 1; transform: none; }
+
+  /* The meter: a 7 × 7 dot matrix on a dark panel; dots switch on at random; the word blinks */
+  .ld-meter {
+    display: flex; align-items: center; gap: 1.1rem; padding: 1rem 1.4rem 1rem 1.1rem;
+    border-radius: 14px; background: rgba(18, 17, 3, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity 400ms ease 150ms;
+  }
+  .ld.is-in .ld-meter { opacity: 1; }
+  .ld-dots { display: grid; grid-template-columns: repeat(7, 7px); gap: 5px; }
+  .ld-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); transition: background-color 120ms ease, transform 160ms ease; }
+  .ld-dots i.on { background: #fff; }
+  .ld-word { font-family: var(--font-body); font-weight: 500; font-size: 1.05rem; min-width: 4.6em; animation: ld-blink 1s steps(1) infinite; }
+  .ld-word.is-ready { animation: none; }
+  @keyframes ld-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+  @media (max-width: 800px) {
+    .ld-inner { grid-template-columns: 1fr; grid-template-rows: 1fr auto 1fr; align-items: center; justify-items: center; padding-block: 5.5rem 3rem; }
+    .ld-left { align-self: start; justify-self: start; }
+    .ld-ps { align-self: end; }
+    .ld-video { object-position: 46% 50%; }
+  }
+</style>

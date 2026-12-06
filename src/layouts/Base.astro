@@ -5,8 +5,9 @@ import interUrl from '../assets/fonts/inter-variable.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-interface Props { title?: string; description?: string; forceTheme?: 'dark' | 'light'; dock?: boolean; }
-const { title, description = 'Periphery Studio — campaigns and ideas for brands.', forceTheme, dock = false } = Astro.props;
+import Loader from '../components/Loader.astro';   // first-visit loading screen (pages that pass intro)
+interface Props { title?: string; description?: string; forceTheme?: 'dark' | 'light'; dock?: boolean; intro?: boolean; }
+const { title, description = 'Periphery Studio — campaigns and ideas for brands.', forceTheme, dock = false, intro = false } = Astro.props;
 const fullTitle = title ? `${title} — Periphery Studio` : 'Periphery Studio';
 ---
 <!doctype html>
@@ -43,6 +44,7 @@ const fullTitle = title ? `${title} — Periphery Studio` : 'Periphery Studio';
     </script>
   </head>
   <body>
+    {intro && <Loader />}
     <a class="skip-link" href="#main">Skip to content</a>
     <Header themeLocked={!!forceTheme} />
     <main id="main">

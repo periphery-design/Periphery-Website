@@ -40,7 +40,7 @@ const story: (string | { hl: string })[] = [
 ];
 const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('');
 ---
-<Base description={subheading} dock>
+<Base description={subheading} dock intro>
   <!-- Wireframe 4: the wordmark under the nav, the campaigns in a sideways reel below it; on scroll the
        wordmark docks into the header as the logo -->
   <HeroDock projects={projects} />
