@@ -117,7 +117,7 @@ const DOTS = 49;
   .ld-left { justify-self: start; }
   .ld-head {
     font-family: var(--font-display); font-weight: var(--weight-headline);
-    font-size: clamp(1.4rem, 0.8rem + 1.6vw, 2.6rem); line-height: 1; letter-spacing: -0.02em;
+    font-size: clamp(1.05rem, 0.6rem + 1.2vw, 1.95rem); line-height: 1; letter-spacing: -0.02em;
   }
   .ld-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
   .ld-line > span { display: inline-block; transform: translateY(110%); transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -131,15 +131,15 @@ const DOTS = 49;
 
   /* The meter: a 7 × 7 dot matrix on a dark panel; dots switch on at random; the word blinks */
   .ld-meter {
-    display: flex; align-items: center; gap: 1.1rem; padding: 1rem 1.4rem 1rem 1.1rem;
-    border-radius: 14px; background: rgba(18, 17, 3, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; gap: 0.825rem; padding: 0.75rem 1.05rem 0.75rem 0.825rem;
+    border-radius: 10.5px; background: rgba(18, 17, 3, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     opacity: 0; transition: opacity 400ms ease 150ms;
   }
   .ld.is-in .ld-meter { opacity: 1; }
-  .ld-dots { display: grid; grid-template-columns: repeat(7, 7px); gap: 5px; }
-  .ld-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); transition: background-color 120ms ease, transform 160ms ease; }
+  .ld-dots { display: grid; grid-template-columns: repeat(7, 5.25px); gap: 3.75px; }
+  .ld-dots i { width: 5.25px; height: 5.25px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); transition: background-color 120ms ease, transform 160ms ease; }
   .ld-dots i.on { background: #fff; }
-  .ld-word { font-family: var(--font-body); font-weight: 500; font-size: 1.05rem; min-width: 4.6em; animation: ld-blink 1s steps(1) infinite; }
+  .ld-word { font-family: var(--font-body); font-weight: 500; font-size: 0.79rem; min-width: 4.6em; animation: ld-blink 1s steps(1) infinite; }
   .ld-word.is-ready { animation: none; }
   @keyframes ld-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
