@@ -325,7 +325,7 @@ if (cardVideos.length && !reduceMotion) {
 
 /* ---------- Wireframe 3: the wordmark's eye ----------
    The pupil eases toward the pointer inside the iris (the loop sleeps once it settles). Hovering or focusing a
-   project aims it at that card and the lids close a little into a squint (CSS). It blinks every 2.5–7s on its
+   project aims it at that card and, at random, the lids close a little into a squint or the pupil opens wide (CSS). It blinks every 2.5–7s on its
    own, now and then twice. Positions are in the logo's own SVG units. Reduced motion: still, no blinks. */
 const pf = document.querySelector<HTMLElement>('[data-pf]');
 const logo = document.querySelector<SVGSVGElement>('[data-logo-eye]');
@@ -359,8 +359,14 @@ if (logo && pupil && !reduceMotion) {
   function follow() { if (locked) { aimAtCard(locked); requestAnimationFrame(follow); } }
   window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !locked && !intro) aimAt(e.clientX, e.clientY); }, { passive: true });
   pf?.querySelectorAll<HTMLElement>('[data-pf-card]').forEach((c) => {
-    const lock = () => { const was = locked; locked = c; pf.classList.add('is-looking'); aimAtCard(c); if (!was) requestAnimationFrame(follow); };
-    const unlock = () => { if (locked === c) { locked = null; pf.classList.remove('is-looking'); } };
+    // Each card gets a fresh reaction, at random: a squint (sizing it up) or wide-eyed (the pupil opens right up)
+    const lock = () => {
+      const was = locked; locked = c;
+      pf.classList.remove('is-looking', 'is-wide');
+      pf.classList.add(Math.random() < 0.5 ? 'is-looking' : 'is-wide');
+      aimAtCard(c); if (!was) requestAnimationFrame(follow);
+    };
+    const unlock = () => { if (locked === c) { locked = null; pf.classList.remove('is-looking', 'is-wide'); } };
     c.addEventListener('mouseenter', lock); c.addEventListener('mouseleave', unlock);
     c.addEventListener('focus', lock); c.addEventListener('blur', unlock);
   });
@@ -375,128 +381,26 @@ if (logo && pupil && !reduceMotion) {
   }, 2500 + Math.random() * 4500);
   schedule();
 
-  /* ---------- Logo intro, as the loader lifts (two options to compare; the switcher picks one) ----------
-     1 "The eye opens": each line's letters rise into place behind a mask, left to right; the "o" arrives shut,
-       opens, glances slowly to one edge, darts to the other, and settles in the middle. Picks up the goat's blink
-       that ends the loader.
-     2 "From the edges in": the letters arrive from the far ends first, closing in on the "o", which lands last
-       and blinks once.
-     Then the campaign reel rises in under it. First load only (it runs off the loader). transform + opacity only. */
+  /* ---------- Logo intro, as the loader lifts: "soft focus" ----------
+     The whole wordmark fades up out of the white heavily blurred and grainy, holds soft for a beat, then pulls into
+     focus; the grain (film-like, flickering) fades with the blur, so it lands sharp and clean. It also settles from
+     106%. The "o" is shut through the blur and opens once it's in focus. Then the campaign reel rises in under it.
+     One SVG filter on the wordmark, added for the intro and removed when it ends. First load only (it runs off the
+     loader); reduced motion has no loader, so no intro. */
   const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-entrance').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
-  const letterEls = [...logo.querySelectorAll<SVGPathElement>('[data-intro-l]')];
-  const eyeEl = logo.querySelector<SVGGElement>('[data-intro-eye]');
   const reel = document.querySelector<HTMLElement>('.hd-reel');
   // base: after the loader, wait until its sheet has mostly faded so the entrance is actually seen
-  let timers: number[] = [], anims: Animation[] = [], base = 0;
-  const at = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, base + ms)); };
-  const play = (el: Element, frames: Keyframe[], delay: number, duration: number) => {
-    anims.push(el.animate(frames, { delay: base + delay, duration, easing: EASE, fill: 'backwards' }));
-  };
-  const look = (x: number, speed: number) => { lerp = speed; tx = x; ty = 0; if (!running) { running = true; requestAnimationFrame(tick); } };
+  const base = 320;
   let raf = 0;
   let cleanupSoft = () => {};
-  const focusEls = eyeEl ? [...letterEls, eyeEl] : [...letterEls];
-  const reset = () => {
-    timers.forEach(clearTimeout); timers = []; anims.forEach((a) => a.cancel()); anims = [];
-    cancelAnimationFrame(raf); cleanupSoft();
-    focusEls.forEach((el) => { el.removeAttribute('filter'); el.style.removeProperty('transform'); el.style.removeProperty('opacity'); });
-    logo.classList.remove('no-clip', 'is-blinking'); tx = ty = cx = cy = 0; lerp = 0.12;
-    pupil.removeAttribute('transform'); glint?.removeAttribute('transform');
-  };
-  const reelIn = (delay: number) => { if (reel) play(reel, [{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], delay, 900); };
-
-  const optionEyeOpens = () => {
-    // Masked rise: each letter starts just below its line's window
-    const lineBottom = { '1': 197, '2': 310 } as Record<string, number>;
-    let n1 = 0, n2 = 0;
-    letterEls.forEach((el) => {
-      const line = el.dataset.introL!, b = el.getBBox();
-      const isReg = el.classList.contains('lg-reg');
-      const i = line === '1' ? n1++ : n2++;
-      const delay = line === '1' ? i * 45 : 140 + (isReg ? 6 : i) * 45;
-      const from = isReg ? 'translateY(30px)' : `translateY(${(lineBottom[line] - b.y + 2).toFixed(1)}px)`;
-      play(el, [{ transform: from, opacity: isReg ? 0 : 1 }, { transform: 'none', opacity: 1 }], delay, isReg ? 600 : 800);
-    });
-    // The "o" rides up with "Studi", shut
-    logo.classList.add('is-blinking');
-    if (eyeEl) play(eyeEl, [{ transform: `translateY(${(310 - 216 + 2)}px)` }, { transform: 'none' }], 140 + 5 * 45, 800);
-    at(1050, () => logo.classList.remove('is-blinking'));        // opens
-    at(1350, () => look(-MAX_X, 0.07));                           // a slow look off to one edge
-    at(1900, () => look(MAX_X, 0.22));                            // a quick dart to the other
-    at(2350, () => look(0, 0.1));                                 // and settles in the middle
-    at(2900, () => { lerp = 0.12; intro = false; });
-    reelIn(950);
+  const at = (ms: number, fn: () => void) => { window.setTimeout(fn, base + ms); };
+  const reelIn = (delay: number) => {
+    reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + delay, duration: 900, easing: EASE, fill: 'backwards' });
   };
 
-  const optionEdgesIn = () => {
-    logo.classList.add('no-clip');
-    const ex = EYE.x, ey = EYE.y;
-    const items = letterEls.map((el) => {
-      const b = el.getBBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-      const dx = x - ex, dy = y - ey, d = Math.hypot(dx, dy) || 1;
-      return { el, d, ux: dx / d, uy: dy / d };
-    }).sort((a, b) => b.d - a.d);                                  // farthest from the "o" first
-    items.forEach(({ el, ux, uy }, i) => {
-      play(el, [{ transform: `translate(${(ux * 36).toFixed(1)}px, ${(uy * 36).toFixed(1)}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], i * 40, 700);
-    });
-    const last = items.length * 40 + 60;
-    if (eyeEl) play(eyeEl, [{ transform: 'scale(0.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], last, 550);
-    at(last + 750, () => blink());                                // lands, then one blink
-    at(last + 1000, () => { intro = false; });
-    reelIn(last - 100);
-  };
-
-  // 3 "Focus pull": every letter fades up out of the white, shrinking from 115% as it comes into focus from a heavy
-  //   blur. The edges of the wordmark resolve first and the focus works inward to the "o", which sharpens last, shut,
-  //   then opens. Blur is an SVG filter per letter (CSS blur on SVG shapes isn't supported everywhere), driven from
-  //   one rAF loop together with the scale and fade so all three stay in step. Filters are removed when it ends.
-  const optionFocusPull = () => {
-    logo.classList.add('no-clip', 'is-blinking');
-    const NS = 'http://www.w3.org/2000/svg';
-    let defs = logo.querySelector('defs')!;
-    const ex = EYE.x, ey = EYE.y;
-    const items = letterEls.map((el) => { const b = el.getBBox(); return { el, d: Math.hypot(b.x + b.width / 2 - ex, b.y + b.height / 2 - ey) }; })
-      .sort((a, b) => b.d - a.d) as { el: SVGGraphicsElement; d: number }[];
-    if (eyeEl) items.push({ el: eyeEl, d: 0 });
-    const STEP = 75, DUR = 1100, BLUR = 16;
-    const blurs = items.map(({ el }, i) => {
-      let f = defs.querySelector<SVGFilterElement>(`#lg-focus-${i}`);
-      if (!f) {
-        f = document.createElementNS(NS, 'filter') as SVGFilterElement;
-        f.id = `lg-focus-${i}`; f.setAttribute('x', '-60%'); f.setAttribute('y', '-60%'); f.setAttribute('width', '220%'); f.setAttribute('height', '220%');
-        f.appendChild(document.createElementNS(NS, 'feGaussianBlur')); defs.appendChild(f);
-      }
-      el.setAttribute('filter', `url(#lg-focus-${i})`);
-      return f.firstElementChild as SVGFEGaussianBlurElement;
-    });
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-    const t0 = performance.now() + base;
-    const end = (items.length - 1) * STEP + DUR;
-    const frame = (now: number) => {
-      const el0 = now - t0;
-      items.forEach(({ el }, i) => {
-        const t = Math.min(1, Math.max(0, (el0 - i * STEP) / DUR)), e = easeOut(t);
-        el.style.opacity = String(Math.min(1, t * 2.2));
-        el.style.transform = e >= 1 ? '' : `scale(${(1.15 - 0.15 * e).toFixed(4)})`;
-        blurs[i].setAttribute('stdDeviation', (BLUR * (1 - e)).toFixed(2));
-      });
-      if (el0 < end) raf = requestAnimationFrame(frame);
-      else focusEls.forEach((el) => { el.removeAttribute('filter'); el.style.removeProperty('transform'); el.style.removeProperty('opacity'); });
-    };
-    frame(performance.now());                                     // set the first (hidden) frame before the page shows
-    raf = requestAnimationFrame(frame);
-    at(end - 250, () => logo.classList.remove('is-blinking'));    // the eye opens as it locks into focus
-    at(end + 600, () => { intro = false; });
-    reelIn(end - 700);
-  };
-
-  // 4 "Soft focus": the whole wordmark comes into focus as one: it fades up out of the white heavily blurred and
-  //   grainy, then the blur eases off and the grain (film-like, flickering) fades with it, so it lands sharp and clean
-  //   at the end. It also settles from 106%. The "o" is shut through the blur and opens (lids, top and bottom) once
-  //   it's in focus. One SVG filter on the wordmark itself, removed when it ends.
-  const optionSoftFocus = () => {
+  const softFocus = () => {
     const art = logo.querySelector<SVGGElement>('[data-intro-art]');
-    if (!art) return optionFocusPull();
+    if (!art) return;
     const NS = 'http://www.w3.org/2000/svg';
     const defs = logo.querySelector('defs')!;
     const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
@@ -512,14 +416,10 @@ if (logo && pupil && !reduceMotion) {
     const grainFe = el('feColorMatrix', { in: 'n', type: 'matrix', values: '', result: 'g' }, filter);
     el('feComposite', { in: 'b', in2: 'g', operator: 'in' }, filter);
     const setGrain = (g: number) => grainFe.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${(3.2 * g).toFixed(3)} 0 0 0 ${(1 - 1.6 * g).toFixed(3)}`);
-    // The line windows would cut the blur off flat, so they're lifted for the intro
-    const lines = [...logo.querySelectorAll<SVGGElement>('.lg-line')].map((g) => [g, g.getAttribute('clip-path')] as const);
-    lines.forEach(([g]) => g.removeAttribute('clip-path'));
     art.setAttribute('filter', 'url(#lg-soft)');
     logo.classList.add('is-blinking');
     cleanupSoft = () => {
       art.removeAttribute('filter'); filter.remove();
-      lines.forEach(([g, c]) => c && g.setAttribute('clip-path', c));
       logo.style.removeProperty('transform'); logo.style.removeProperty('opacity');
       cleanupSoft = () => {};
     };
@@ -544,28 +444,14 @@ if (logo && pupil && !reduceMotion) {
     reelIn(DUR - 800);
   };
 
-  const OPTIONS: Record<string, () => void> = { '1': optionEyeOpens, '2': optionEdgesIn, '3': optionFocusPull, '4': optionSoftFocus };
-  const pick = () => { try { return localStorage.getItem('pp-logo-intro') ?? '1'; } catch { return '1'; } };
-  const runIntro = (afterLoader = false) => {
-    reset(); intro = true; base = afterLoader ? 320 : 0;
-    (OPTIONS[pick()] ?? optionEyeOpens)();
-    document.documentElement.classList.remove('intro-pending');   // the animations hold their first frames from here
+  const runIntro = () => {
+    intro = true;
+    softFocus();
+    document.documentElement.classList.remove('intro-pending');   // the first (hidden) frame is already set
   };
   if (document.documentElement.classList.contains('intro-pending')) {
-    if ((window as unknown as { __introReady?: boolean }).__introReady) runIntro(true);
-    else window.addEventListener('intro:reveal', () => runIntro(true), { once: true });
-  }
-
-  // Temporary switcher for comparing the two options (remove once one is chosen)
-  const sw = document.querySelector<HTMLElement>('[data-intro-switch]');
-  if (sw) {
-    const sync = () => sw.querySelectorAll<HTMLButtonElement>('[data-intro-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.introPick === pick())));
-    sw.querySelectorAll<HTMLButtonElement>('[data-intro-pick]').forEach((b) => b.addEventListener('click', () => {
-      try { localStorage.setItem('pp-logo-intro', b.dataset.introPick!); } catch { /* private mode: still replays */ }
-      sync(); window.scrollTo({ top: 0 }); runIntro();
-    }));
-    sw.querySelector('[data-intro-replay]')?.addEventListener('click', () => { window.scrollTo({ top: 0 }); runIntro(); });
-    sync();
+    if ((window as unknown as { __introReady?: boolean }).__introReady) runIntro();
+    else window.addEventListener('intro:reveal', runIntro, { once: true });
   }
 }
 
