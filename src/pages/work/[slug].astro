@@ -304,7 +304,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   .full { grid-column: 1 / -1; }
 
 
-  .gallery { margin-top: 2rem; row-gap: var(--gutter); }
+  .gallery { margin-top: 2rem; row-gap: var(--img-gap); }
   .g-wide { grid-column: 1 / -1; }
   .g-half { grid-column: span 6; }
   .g-third { grid-column: span 4; }
@@ -336,6 +336,12 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   .frame :global(img) { width: 100%; height: auto; border-radius: 0; }
   .frame-tall :global(img) { max-height: 90svh; object-fit: contain; }
   .blocks { display: grid; gap: var(--flow); margin-top: 2rem; }
+  /* Image spacing: half the gutter, both between images side by side and between image blocks stacked one under
+     another (text keeps the full --flow around it). Rounded corners unchanged. */
+  .blocks, .gallery { --img-gap: calc(var(--gutter) / 2); }
+  .blocks > :is(.img-block, .img-grid, .trio, .seq, .film, :has(> .trio-row), :has(> .mosaic))
+    + :is(.img-block, .img-grid, .trio, .seq, .film, :has(> .trio-row), :has(> .mosaic)) { margin-top: calc(var(--img-gap) - var(--flow)); }
+  :is(.gallery, .img-grid, .trio, .seq) { column-gap: var(--img-gap); }
   .story { display: grid; gap: var(--flow); }
   /* Real projects: the story starts close under the intro, matching the tighter text/image rhythm */
   .work-sec { padding-top: var(--flow); }
@@ -378,12 +384,12 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   /* Overview + insight */
   .prose { display: grid; gap: 1.1em; max-width: 58ch; }
   .lead { font-size: var(--step-1); line-height: var(--leading-body); }
-  .img-grid { row-gap: var(--gutter); }
+  .img-grid { row-gap: var(--img-gap); }
 
   /* Bento: large | tall | two stacked small. Tile shapes match the export sizes (5:6, 5:12, 5:7, 15:14).
      Columns are weighted 2 : 1 : 1 and the large tile's 5:6 shape sets the height; the small tiles split it 3 : 2. */
   .bento {
-    grid-column: 1 / -1; display: grid; gap: var(--gutter);
+    grid-column: 1 / -1; display: grid; gap: var(--img-gap);
     grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 3fr 2fr;
   }
   .tile { position: relative; overflow: hidden; border-radius: var(--radius); background: #000; }
@@ -458,11 +464,11 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
   /* Trio: main card (8 cols) beside a stacked pair (4 cols). The pair's natural heights set the row;
      the main image sits centred on its own card colour, so the extra height reads as card, not gap. */
-  .trio { row-gap: var(--gutter); }
+  .trio { row-gap: var(--img-gap); }
   /* Trio as a row: flex-grow = aspect ratio with a zero basis, so all three end up the same height */
-  .trio-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--gutter); }
+  .trio-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--img-gap); }
   .trio-cell { flex: var(--r) 1 0; min-width: 0; }
-  .mosaic { grid-column: 1 / -1; display: grid; gap: var(--gutter); }
+  .mosaic { grid-column: 1 / -1; display: grid; gap: var(--img-gap); }
   .trio-cell :global(img) { width: 100%; height: auto; border-radius: var(--radius); display: block; }
   /* Tablet: main card on its own line, the other two share the next line at equal height */
   @media (max-width: 900px) { .trio-cell-main { flex-basis: 100%; } }
@@ -470,7 +476,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   @media (max-width: 560px) { .trio-cell { flex-basis: 100%; } }
   .trio-main { grid-column: 1 / span 8; position: relative; overflow: hidden; border-radius: var(--radius); background: var(--trio-bg, var(--bg-raised)); }
   .trio-main :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .trio-side { grid-column: 9 / -1; display: grid; gap: var(--gutter); align-content: start; }
+  .trio-side { grid-column: 9 / -1; display: grid; gap: var(--img-gap); align-content: start; }
   .trio-side :global(img) { width: 100%; height: auto; border-radius: var(--radius); }
   @media (max-width: 800px) {
     .trio-main { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
@@ -493,7 +499,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   .ss-toggle { justify-self: start; }
   .ss-prose :global(strong) { font-weight: var(--weight-sub); color: var(--fg); }
   @media (max-width: 800px) { .ss-media, .ss-text, .story-split.media-right .ss-media, .story-split.media-right .ss-text { grid-column: 1 / -1; order: 0; } }
-  .seq { row-gap: var(--gutter); }
+  .seq { row-gap: var(--img-gap); }
   .seq-side { grid-column: span 6; }
   .seq-frames { position: relative; aspect-ratio: var(--seq-ratio, 4 / 3); border-radius: var(--radius); overflow: hidden; background: #fff; }
   .seq-frames :global(.seq-frame) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
