@@ -490,11 +490,10 @@ if (logo && pupil && !reduceMotion) {
     reelIn(end - 700);
   };
 
-  // 4 "Soft focus": the same idea as 3, but the whole wordmark is one smooth field of blur rather than letter by
-  //   letter. A blurred, grainy copy sits behind the sharp one; the sharp one is revealed through a soft-edged ring
-  //   that closes in from the outer edges to the "o". The blur eases off and the grain (film-like, flickering) fades
-  //   with it, gone by the time it's in focus. The whole mark also settles from 106% and fades up from the white.
-  //   Everything extra (the copy, filter, mask) is added for the intro and removed when it ends.
+  // 4 "Soft focus": the whole wordmark comes into focus as one: it fades up out of the white heavily blurred and
+  //   grainy, then the blur eases off and the grain (film-like, flickering) fades with it, so it lands sharp and clean
+  //   at the end. It also settles from 106%. The "o" is shut through the blur and opens (lids, top and bottom) once
+  //   it's in focus. One SVG filter on the wordmark itself, removed when it ends.
   const optionSoftFocus = () => {
     const art = logo.querySelector<SVGGElement>('[data-intro-art]');
     if (!art) return optionFocusPull();
@@ -509,46 +508,39 @@ if (logo && pupil && !reduceMotion) {
     const filter = el('filter', { id: 'lg-soft', filterUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1300, height: 420, 'color-interpolation-filters': 'sRGB' }, defs);
     const blurFe = el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 18, result: 'b' }, filter);
     const noise = el('feTurbulence', { type: 'fractalNoise', baseFrequency: freq, numOctaves: 2, seed: 1, result: 'n' }, filter);
-    el('feColorMatrix', { in: 'n', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -0.3', result: 'na' }, filter);
-    const grainFe = el('feComposite', { in: 'b', in2: 'na', operator: 'arithmetic', k1: 1.8, k2: 0.1, k3: 0, k4: 0 }, filter);
-    const mask = el('mask', { id: 'lg-soft-mask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1300, height: 420 }, defs);
-    const grad = el('radialGradient', { id: 'lg-soft-grad', gradientUnits: 'userSpaceOnUse', cx: EYE.x, cy: EYE.y, r: 1100 }, defs);
-    el('stop', { offset: 0.55, 'stop-color': '#000' }, grad); el('stop', { offset: 1, 'stop-color': '#fff' }, grad);
-    el('rect', { x: 0, y: 0, width: 1300, height: 420, fill: 'url(#lg-soft-grad)' }, mask);
+    // Grain as a speckled alpha: averages 1 (no change in tone), spread set by g; g = 0 is no grain at all
+    const grainFe = el('feColorMatrix', { in: 'n', type: 'matrix', values: '', result: 'g' }, filter);
+    el('feComposite', { in: 'b', in2: 'g', operator: 'in' }, filter);
+    const setGrain = (g: number) => grainFe.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${(3.2 * g).toFixed(3)} 0 0 0 ${(1 - 1.6 * g).toFixed(3)}`);
     // The line windows would cut the blur off flat, so they're lifted for the intro
     const lines = [...logo.querySelectorAll<SVGGElement>('.lg-line')].map((g) => [g, g.getAttribute('clip-path')] as const);
     lines.forEach(([g]) => g.removeAttribute('clip-path'));
-    // The mask goes on a wrapper, not on the art itself, or the copy (a clone of the art) would inherit it
-    const copy = el('use', { href: '#lg-art', filter: 'url(#lg-soft)' });
-    const sharp = el('g', { mask: 'url(#lg-soft-mask)' });
-    logo.insertBefore(copy, art); logo.insertBefore(sharp, art); sharp.appendChild(art);
+    art.setAttribute('filter', 'url(#lg-soft)');
     logo.classList.add('is-blinking');
     cleanupSoft = () => {
-      logo.insertBefore(art, sharp); sharp.remove(); copy.remove(); filter.remove(); mask.remove(); grad.remove();
+      art.removeAttribute('filter'); filter.remove();
       lines.forEach(([g, c]) => c && g.setAttribute('clip-path', c));
       logo.style.removeProperty('transform'); logo.style.removeProperty('opacity');
       cleanupSoft = () => {};
     };
-    const DUR = 2200, R0 = 1100;
+    const DUR = 2100;
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
     const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const t0 = performance.now() + base;
     let f = 0;
     const frame = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - t0) / DUR));
-      logo.style.opacity = String(Math.min(1, t * 3.5));
+      const t = Math.min(1, Math.max(0, (now - t0) / DUR)), e = inOut(t);
+      logo.style.opacity = String(Math.min(1, t * 3));
       logo.style.transform = t >= 1 ? '' : `scale(${(1.06 - 0.06 * easeOut(t)).toFixed(4)})`;
-      grad.setAttribute('r', (R0 * (1 - inOut(t))).toFixed(1));            // the sharp ring closes in
-      blurFe.setAttribute('stdDeviation', (18 * Math.pow(1 - t, 1.4)).toFixed(2));
-      const g = 0.9 * Math.pow(1 - t, 1.2);                                  // grain strength, fading with the blur
-      grainFe.setAttribute('k1', (2 * g).toFixed(3)); grainFe.setAttribute('k2', (1 - g).toFixed(3));
-      if (++f % 3 === 0) noise.setAttribute('seed', String((f / 3) % 97));  // the grain flickers like film
+      blurFe.setAttribute('stdDeviation', (18 * (1 - e)).toFixed(2));        // holds soft, then pulls into focus
+      setGrain(0.85 * Math.pow(1 - e, 0.8));                                  // grain goes with the blur
+      if (++f % 3 === 0) noise.setAttribute('seed', String((f / 3) % 97));   // the grain flickers like film
       if (t < 1) raf = requestAnimationFrame(frame); else cleanupSoft();
     };
     frame(performance.now());
     raf = requestAnimationFrame(frame);
-    at(DUR - 250, () => logo.classList.remove('is-blinking'));
-    at(DUR + 600, () => { intro = false; });
+    at(DUR + 150, () => logo.classList.remove('is-blinking'));    // in focus, then the eye opens
+    at(DUR + 700, () => { intro = false; });
     reelIn(DUR - 800);
   };
 
