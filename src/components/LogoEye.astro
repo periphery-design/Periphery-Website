@@ -18,6 +18,7 @@ const line1 = letters.slice(0, 9), line2 = letters.slice(9, 14), reg = letters[1
     <clipPath id="lg-line-1"><rect x="100" y="40" width="1020" height="157" /></clipPath>
     <clipPath id="lg-line-2"><rect x="100" y="190" width="1020" height="120" /></clipPath>
   </defs>
+  <g id="lg-art" data-intro-art>
   <g class="lg-letters">
     <g class="lg-line" clip-path="url(#lg-line-1)">{line1.map((d) => <path d={d} data-intro-l="1" />)}</g>
     <g class="lg-line" clip-path="url(#lg-line-2)">{line2.map((d) => <path d={d} data-intro-l="2" />)}</g>
@@ -33,6 +34,7 @@ const line1 = letters.slice(0, 9), line2 = letters.slice(9, 14), reg = letters[1
     <path class="lg-ring" d={o} />
     <circle class="lg-glint" cx="677.6" cy="243.6" r="5.6" data-eye-glint />
   </g></g>
+  </g>
 </svg>
 
 <style>
