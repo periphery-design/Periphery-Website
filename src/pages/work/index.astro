@@ -1,22 +1,15 @@
 ---
 // All work (wireframe 4). After wireframe 1's project cards: a rotating set of images on one side (bars fill in the
 // project's colour), title, summary, client/personal label and capability chips on the other, alternating sides.
-// No stacking, so the list can grow. Filter pills at the top narrow it by capability or by client/personal
-// (site.ts, [data-work-filter]); without JS every project shows and the pills are hidden.
+// No stacking, so the list can grow. Top right: the 320° eye (VisionEye): it looks the length of its visor when
+// it comes into view, then settles facing the intro, and squints when a project is hovered.
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import VisionEye from '../../components/VisionEye.astro';
 import { capabilityById } from '../../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const capIds = ['branding', 'illustration', 'art-direction', 'strategy'] as const;   // same order as the capabilities list
-const count = (f: (p: (typeof projects)[number]) => boolean) => projects.filter(f).length;
-const filters = [
-  { id: 'all', label: 'All work', n: projects.length },
-  ...capIds.map((id) => ({ id, label: capabilityById[id].name, n: count((p) => p.data.capabilities.includes(id)) })),
-  { id: 'client', label: 'Client work', n: count((p) => p.data.kind === 'client') },
-  { id: 'personal', label: 'Personal projects', n: count((p) => p.data.kind === 'personal') },
-].filter((f) => f.n > 0);
 ---
 <Base title="Work">
   <section class="grid w-head">
@@ -25,26 +18,15 @@ const filters = [
       <p class="w-sub">Every project starts the same way: by looking where nobody else is looking. The people a brand serves, the places it lives, the odd detail everyone else walks past. That’s usually where the idea is hiding.</p>
       <p class="w-sub">From science campaigns to hot sauce, here’s what we found.</p>
     </div>
-    <div class="w-filters" data-reveal>
-      <p class="visually-hidden" id="filter-label">Filter projects</p>
-      <ul class="w-pills" role="group" aria-labelledby="filter-label">
-        {filters.map((f, i) => (
-          <li><button type="button" class="w-pill" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {f.label} <span class="w-n">{f.n}</span>
-          </button></li>
-        ))}
-      </ul>
-    </div>
+    <div class="w-eye" data-reveal><VisionEye /></div>
   </section>
 
-  <p class="visually-hidden" aria-live="polite" data-work-status></p>
-  <ol class="w-list" data-work-filter>
+  <ol class="w-list">
     {projects.map((p, i) => {
       const d = p.data;
       const imgs = d.carousel.length ? d.carousel : d.cover ? [d.cover] : [];
-      const tags = [...d.capabilities, d.kind ?? ''].join(' ');
       return (
-        <li class:list={['w-card', i % 2 === 1 && 'flip']} data-tags={tags}>
+        <li class:list={['w-card', i % 2 === 1 && 'flip']}>
           <a href={`/work/${p.id}/`} class="grid w-link" data-roll-once>
             {/* Images are decorative here: the link is named by the title; full alt text is on the project page */}
             <div class="w-media" data-carousel style={`--accent: ${d.accent ?? 'var(--fg)'}`}>
@@ -78,42 +60,25 @@ const filters = [
       );
     })}
   </ol>
-  <p class="w-empty" data-work-empty hidden>Nothing here yet. <button type="button" class="w-reset" data-filter="all">Show all work</button></p>
 </Base>
 
 <style>
-  /* ---------- Header: words on the left, filter pills on the right ---------- */
+  /* ---------- Header: words on the left, the 320° eye on the right ---------- */
   .w-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); row-gap: 2rem; align-items: end; }
   .w-intro { grid-column: 1 / span 6; display: grid; gap: 1rem; }
   .w-intro .w-title-main + .w-sub { margin-top: 0.25rem; }
   /* Same size and style as a case-study title */
   .w-title-main { font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch; }
   .w-sub { color: var(--fg-muted); max-width: 42ch; }
-  .w-filters { grid-column: 8 / -1; display: grid; gap: 0.75rem; justify-items: end; }
-  .w-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
-  /* Real buttons, so they look like the nav pills (outline, fill when chosen), not like the soft capability chips */
-  .w-pill {
-    font-size: var(--step--1); font-weight: var(--weight-medium);
-    padding: 0.5em 1em; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px var(--fg);
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-  .w-n { opacity: 0.55; margin-left: 0.15em; font-variant-numeric: tabular-nums; }
-  @media (hover: hover) { .w-pill:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); } }
-  .w-pill[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
-  .w-pill:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-  :global(html:not(.js)) .w-filters { display: none; }
+  .w-eye { grid-column: 8 / -1; align-self: center; }
   @media (max-width: 800px) {
-    .w-intro, .w-filters { grid-column: 1 / -1; }
-    .w-filters { justify-items: start; }
-    .w-pills { justify-content: flex-start; }
+    .w-intro { grid-column: 1 / -1; }
+    .w-eye { grid-column: 4 / span 6; grid-row: 1; }   /* phones: the eye above the intro, a bit smaller */
   }
 
   /* ---------- Cards ---------- */
   .w-list { display: grid; }
   .w-card { border-top: 1px solid var(--line); }
-  .w-card[hidden] { display: none; }
-  .w-card.is-entering { animation: w-in 450ms var(--ease-out) both; }
-  @keyframes w-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .w-link { padding-block: clamp(1.25rem, 1rem + 1vw, 2rem); row-gap: 1.25rem; align-items: stretch; }
   .w-media { grid-column: 1 / span 6; position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 16 / 11; isolation: isolate; background: var(--bg-raised); }
   .w-text { grid-column: 7 / -1; display: flex; flex-direction: column; gap: 0.6rem; }
@@ -155,13 +120,10 @@ const filters = [
   .arrow { transition: transform var(--dur-fast) var(--ease-out); }
   @media (hover: hover) { .w-link:hover .arrow { transform: translate(3px, -3px); } }
 
-  .w-empty { padding-block: 3rem; text-align: center; color: var(--fg-muted); }
-  .w-reset { text-decoration: underline; color: var(--fg); }
 
   @media (prefers-reduced-motion: reduce) {
     .bar.is-active .fill { animation: none; transform: scaleX(1); }
     .slide, .w-media :global(img) { transition: none; }
-    .w-card.is-entering { animation: none; }
   }
   @media (max-width: 800px) {
     .w-media, .w-text, .flip .w-media, .flip .w-text { grid-column: 1 / -1; order: 0; }

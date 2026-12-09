@@ -512,43 +512,12 @@ document.querySelectorAll<HTMLElement>('[data-cap-show]').forEach((sec) => {
   });
 });
 
-/* ---------- Work page filters ----------
-   One pill at a time: All, a capability, or client/personal. Matching cards stay, the rest hide; the ones that remain
-   fade up gently. The choice goes in the address (?filter=illustration) so a filtered view can be shared. */
-const workList = document.querySelector<HTMLElement>('[data-work-filter]');
-if (workList) {
-  const cards = [...workList.querySelectorAll<HTMLElement>('.w-card')];
-  const pills = [...document.querySelectorAll<HTMLButtonElement>('.w-pill')];
-  const empty = document.querySelector<HTMLElement>('[data-work-empty]');
-  const status = document.querySelector<HTMLElement>('[data-work-status]');
-  const apply = (id: string, fromUser: boolean) => {
-    if (!pills.some((p) => p.dataset.filter === id)) id = 'all';
-    pills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.filter === id)));
-    let shown = 0;
-    cards.forEach((c) => {
-      const match = id === 'all' || (c.dataset.tags ?? '').split(' ').includes(id);
-      c.hidden = !match;
-      c.classList.remove('is-entering');
-      if (match) { shown++; if (fromUser && !reduceMotion) { void c.offsetWidth; c.classList.add('is-entering'); } }
-    });
-    if (empty) empty.hidden = shown > 0;
-    if (status && fromUser) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
-    if (fromUser) {
-      const url = new URL(location.href);
-      if (id === 'all') url.searchParams.delete('filter'); else url.searchParams.set('filter', id);
-      history.replaceState(null, '', url);
-    }
-  };
-  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!, true)));
-  apply(new URL(location.href).searchParams.get('filter') ?? 'all', false);
-}
-
 /* ---------- About portrait: tap / keyboard swaps to the other photo (hover does it with a mouse) ---------- */
 document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
   b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
 });
 
-/* ---------- The 320° eye + the statement it reads (homepage) ----------
+/* ---------- The 320° eye (Work page; reads a statement if the page has one) ----------
    1. Look-around: when the eye is mostly in view, the iris glances back and forth inside the black head at varying
       pace (drift, pause, quick glance, dart), the pupil leading the way it moves, then settles facing the statement. It plays again if the eye has dropped back below the fold.
    2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
@@ -678,7 +647,7 @@ if (visionEye) {
     if (story) new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); run(); }).observe(story);
 
     // Squint at the work
-    document.querySelectorAll<HTMLElement>('[data-pf-card], .cap-full .cap').forEach((el) => {
+    document.querySelectorAll<HTMLElement>('[data-pf-card], .cap-full .cap, .w-link').forEach((el) => {
       el.addEventListener('mouseenter', () => visionEye.classList.add('is-looking'));
       el.addEventListener('mouseleave', () => visionEye.classList.remove('is-looking'));
     });

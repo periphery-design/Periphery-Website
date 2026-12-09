@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeroDock from '../components/HeroDock.astro';
-import VisionEye from '../components/VisionEye.astro';
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import { capabilities, principles } from '../data/site';
 import markEye from '../assets/icons/art-direction-eye.svg';
@@ -27,7 +26,7 @@ const capShots = [
   { image: capArtDirection, focus: '49% 45%' },    // Multiomics vertical LED in the underground
   { image: capStrategy, focus: '55% 50%' },        // Immunology phone montage
 ];
-// The statement under the headline. The { hl } parts are the phrases the eye reads: they're highlighted in its yellow
+// The statement under the headline. The { hl } parts are highlighted in the eye's yellow
 // one after another as the page scrolls. The 40° gap is the ring's blind spot at the front of the eye.
 const story: (string | { hl: string })[] = [
   'We see nearly 320° around a brand: ',
@@ -52,10 +51,8 @@ const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
     <h2 id="st-h" class="st-head" aria-label="Vision Beyond the Center." data-reveal>
       {['Vision', 'Beyond', 'the', 'Center.'].map((w, i) => <span class="w" style={`--d: ${i}`} aria-hidden="true">{w}</span>)}
     </h2>
-    <!-- The 320° eye beside the statement (above it on phones): it looks all the way round, then reads the
-         highlighted phrases as they're marked -->
-    <div class="st-eye" data-reveal><VisionEye /></div>
-    <p class="st-text st-sub" data-read data-reveal>{story.map((s) => (typeof s === 'string' ? s : <mark class="hl" data-hl><span>{s.hl}</span></mark>))}</p>
+    <!-- Right of the statement is left open for now (owner has another idea for it) -->
+    <p class="st-text st-sub" data-reveal>{story.map((s) => (typeof s === 'string' ? s : <mark class="hl" data-hl><span>{s.hl}</span></mark>))}</p>
   </section>
 
   <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
@@ -129,24 +126,18 @@ const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
     font-family: var(--font-display); font-size: clamp(1.2rem, 2.96vw - 0.02rem, 2.98rem); font-weight: var(--weight-sub);   /* Bold */
     line-height: 1.05; letter-spacing: -0.025em; text-wrap: pretty; color: var(--fg);
   }
-  /* Statement left, eye right on the same row, so the eye is in view the whole time it reads; on phones the eye
-     sits between the headline and the statement */
   .st-text { grid-row: 2; grid-column: 1 / span 7; align-self: center; }
-  .st-eye { grid-row: 2; grid-column: 8 / -1; align-self: center; }
   @media (max-width: 800px) {
     .st-head { grid-column: 1 / -1; }
-    .st-eye { grid-row: 2; grid-column: 3 / span 8; }
-    .st-text { grid-row: 3; grid-column: 1 / -1; }
+    .st-text { grid-row: 2; grid-column: 1 / -1; }
   }
-  /* The highlighted phrases: a highlighter sweep in the eye's yellow (--p, 0–1, set on scroll by site.ts). The words
-     under the yellow turn near-black so they read in dark mode too. Reduced motion or no JS: fully highlighted. */
+  /* The highlighted phrases, in the eye's yellow (static now the eye has moved to Work; --p could drive a sweep
+     again). The words under the yellow turn near-black so they read in dark mode too. */
   .hl {
     --p: 1;
     color: inherit;
     background: linear-gradient(#e7d600, #e7d600) no-repeat 0 100% / calc(var(--p) * 100%) 92%;
   }
-  :global(.js) .hl { --p: 0; }
-  @media (prefers-reduced-motion: reduce) { :global(.js) .hl { --p: 1; } }
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .hl span {
       color: transparent;
