@@ -395,39 +395,46 @@ if (logo && pupil && !reduceMotion) {
     reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + delay, duration: 900, easing: EASE, fill: 'backwards' });
   };
 
-  /* Reverse fisheye: the wordmark arrives squeezed small in the middle and stretched tall at both ends, as if
-     pulled out toward the edges of the screen, then the lens relaxes and it lands flat. One SVG displacement filter on the wordmark,
-     driven by a lens map drawn once on a canvas; animating the filter's scale relaxes the lens. The filter is
-     removed at the end, so the final logo is the crisp vector. */
+  /* Lens edges: the wordmark arrives as if seen through a wide lens whose rims sit at the left and right edges.
+     The middle stays clean and true to size; toward each end the letters are magnified (much wider, taller),
+     smeared and fringed blue/orange like chromatic aberration. Then the lens relaxes and it lands flat and sharp.
+     One SVG filter on the wordmark: a displacement map drawn once on a canvas (strength = the filter's scale),
+     three offset copies multiplied together for the colour fringes, and a blur faded in toward the ends by a
+     second canvas mask. Removed at the end, so the final logo is the crisp vector. */
   const VB = logo.viewBox.baseVal;
-  // Filter region: a little past the art sideways, well past it vertically (the ends stretch tall)
+  // Filter region: a little past the art sideways, well past it vertically (the ends grow tall)
   const LX = VB.x - 40, LY = VB.y - VB.height, LW = VB.width + 80, LH = VB.height * 3;
   const CX = VB.x + VB.width / 2, CY = VB.y + VB.height / 2, RX = VB.width / 2;
-  const SQ_X = 0.48, SQ_Y = 0.75; // full-strength lens: how hard the middle squeezes / the ends stretch
-  const MAP_S = 520;            // displacement range the map is encoded for (user units)
-  let lensMap = '';
-  const drawLens = () => {
-    if (lensMap) return lensMap;
+  const MAG_X = 0.46, MAG_Y = 0.55;   // full-strength lens: horizontal / vertical magnification toward the ends
+  const MAP_S = 360;                  // displacement range the map is encoded for (user units)
+  const CA = 0.1;                     // colour fringe: the blue and orange copies are warped this much more / less
+  const EDGE_BLUR = [16, 5];          // smear at the ends (wider than tall, like the lens drags it sideways)
+  let maps: [string, string] | null = null;
+  const drawMaps = () => {
+    if (maps) return maps;
     const W = 1000, H = Math.round(W * LH / LW);
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const cv = mk(), mv = mk();
     const g = cv.getContext('2d')!, img = g.createImageData(W, H);
+    const gm = mv.getContext('2d')!, mimg = gm.createImageData(W, H);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const x = LX + (i + 0.5) / W * LW, y = LY + (j + 0.5) / H * LH;
-      const n2 = Math.min(1, ((x - CX) / RX) ** 2);
-      // Reverse fisheye (pincushion): the middle samples a wider, taller patch, so it's squeezed small; the ends
-      // sample a thinner band round the centre line, so they're stretched tall (and a little wide)
-      const dx = (x - CX) * SQ_X * (1 - n2);
-      const dy = (y - CY) * SQ_Y * (1 - 2 * n2);
+      const n2 = Math.min(1, ((x - CX) / RX) ** 2), n4 = n2 * n2;
+      // Sample nearer the middle toward the ends (magnify), unchanged in the middle and at the very rim
+      const dx = -(x - CX) * MAG_X * (n2 - n4) * 2.2;
+      const dy = -(y - CY) * MAG_Y * n4;
       const o = (j * W + i) * 4;
       img.data[o] = Math.max(0, Math.min(255, Math.round((0.5 + dx / MAP_S) * 255)));
       img.data[o + 1] = Math.max(0, Math.min(255, Math.round((0.5 + dy / MAP_S) * 255)));
-      img.data[o + 2] = 0; img.data[o + 3] = 255;
+      img.data[o + 3] = 255;
+      const n = Math.sqrt(n2), m = Math.max(0, Math.min(1, (n - 0.4) / 0.5));
+      mimg.data[o + 3] = Math.round(m * m * (3 - 2 * m) * 255);   // blur mask: none in the middle, full at the ends
     }
-    g.putImageData(img, 0, 0);
-    return (lensMap = cv.toDataURL());
+    g.putImageData(img, 0, 0); gm.putImageData(mimg, 0, 0);
+    return (maps = [cv.toDataURL(), mv.toDataURL()]);
   };
   let cleanupLens = () => {};
-  type LensOpts = { k: number; dur: number; ease: (t: number) => number; blur: number };
+  type LensOpts = { dur: number; ease: (t: number) => number };
   const fisheye = (o: LensOpts) => {
     const art = logo.querySelector<SVGGElement>('[data-intro-art]');
     if (!art) return;
@@ -437,24 +444,34 @@ if (logo && pupil && !reduceMotion) {
     const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
       const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k2, v]) => n.setAttribute(k2, String(v))); parent?.appendChild(n); return n;
     };
+    const [mapUrl, maskUrl] = drawMaps();
     const filter = el('filter', { id: 'lg-lens', filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: LX, y: LY, width: LW, height: LH, 'color-interpolation-filters': 'sRGB' }, defs);
-    const fi = el('feImage', { x: LX, y: LY, width: LW, height: LH, preserveAspectRatio: 'none', result: 'map' }, filter);
-    fi.setAttribute('href', drawLens());
-    const blurFe = o.blur ? el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: o.blur, result: 'src' }, filter) : null;
-    const disp = el('feDisplacementMap', { in: blurFe ? 'src' : 'SourceGraphic', in2: 'map', scale: MAP_S * o.k, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, filter);
-    // The displacement samples without anti-aliasing, so a hair of blur smooths the warped edges (gone by the end)
-    const aa = el('feGaussianBlur', { in: 'd', stdDeviation: 1.4 }, filter);
+    const box = { x: LX, y: LY, width: LW, height: LH, preserveAspectRatio: 'none' };
+    el('feImage', { ...box, result: 'map' }, filter).setAttribute('href', mapUrl);
+    el('feImage', { ...box, result: 'mask' }, filter).setAttribute('href', maskUrl);
+    const disp = (k: number, r: string) => el('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: MAP_S * k, xChannelSelector: 'R', yChannelSelector: 'G', result: r }, filter);
+    const dBlue = disp(1 + CA, 'db'), dOrange = disp(1 - CA, 'do'), dMain = disp(1, 'dm');
+    el('feColorMatrix', { in: 'db', type: 'matrix', values: '0 0 0 0 0.08  0 0 0 0 0.38  0 0 0 0 1  0 0 0 1 0', result: 'blue' }, filter);
+    el('feColorMatrix', { in: 'do', type: 'matrix', values: '0 0 0 0 1  0 0 0 0 0.58  0 0 0 0 0.1  0 0 0 1 0', result: 'orange' }, filter);
+    el('feBlend', { in: 'blue', in2: 'orange', mode: 'multiply', result: 'fringe' }, filter);
+    el('feBlend', { in: 'dm', in2: 'fringe', mode: 'multiply', result: 'ca' }, filter);
+    const smear = el('feGaussianBlur', { in: 'ca', stdDeviation: EDGE_BLUR.join(' '), result: 'soft' }, filter);
+    el('feComposite', { in: 'soft', in2: 'mask', operator: 'in', result: 'softEnds' }, filter);
+    el('feComposite', { in: 'ca', in2: 'mask', operator: 'out', result: 'sharpMid' }, filter);
+    // Add (not layer) the two halves of the mask, so the crossfade keeps full ink with no grey band
+    el('feComposite', { in: 'sharpMid', in2: 'softEnds', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0 }, filter);
     art.setAttribute('filter', 'url(#lg-lens)');
     logo.classList.add('is-blinking');
-    logo.style.overflow = 'visible';    // the swollen middle can push past the wordmark's box
+    logo.style.overflow = 'visible';    // the magnified ends grow past the wordmark's box
     cleanupLens = () => { art.removeAttribute('filter'); filter.remove(); logo.style.removeProperty('opacity'); logo.style.removeProperty('overflow'); cleanupLens = () => {}; };
     const t0 = performance.now() + base;
     const frame = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - t0) / o.dur)), e = o.ease(t);
-      logo.style.opacity = String(Math.min(1, t * 7));   // in quickly, so the warp is seen at full strength
-      disp.setAttribute('scale', (MAP_S * o.k * (1 - e)).toFixed(2));        // the lens relaxes
-      blurFe?.setAttribute('stdDeviation', (o.blur * (1 - e)).toFixed(2));
-      aa.setAttribute('stdDeviation', (1.4 * (1 - e)).toFixed(2));
+      const t = Math.min(1, Math.max(0, (now - t0) / o.dur)), e = o.ease(t), k = 1 - e;
+      logo.style.opacity = String(Math.min(1, t * 7));   // in quickly, so the lens is seen at full strength
+      dMain.setAttribute('scale', (MAP_S * k).toFixed(2));
+      dBlue.setAttribute('scale', (MAP_S * k * (1 + CA)).toFixed(2));
+      dOrange.setAttribute('scale', (MAP_S * k * (1 - CA)).toFixed(2));
+      smear.setAttribute('stdDeviation', `${(EDGE_BLUR[0] * k).toFixed(2)} ${(EDGE_BLUR[1] * k).toFixed(2)}`);
       if (t < 1) raf = requestAnimationFrame(frame); else cleanupLens();
     };
     frame(performance.now());
@@ -466,8 +483,8 @@ if (logo && pupil && !reduceMotion) {
   const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
   const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const LENSES: Record<string, LensOpts> = {
-    a: { k: 1, dur: 1700, ease: easeOutQuart, blur: 0 },     // A: lens relaxes straight away, settles gently
-    b: { k: 1, dur: 2100, ease: inOut, blur: 6 },            // B: holds the warp a beat, slightly soft, then flattens
+    a: { dur: 1800, ease: easeOutQuart },   // A: the lens relaxes straight away and settles gently
+    b: { dur: 2200, ease: inOut },          // B: holds at full strength a beat, then flattens
   };
   // TEMP switcher (wireframe only) to compare A and B; remove once one is chosen
   let pick = 'a';
