@@ -64,16 +64,16 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
 <style>
   /* ---------- Header: words on the left, the 320° eye on the right ---------- */
-  .w-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); row-gap: 2rem; align-items: end; }
+  .w-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); row-gap: 2rem; align-items: start; }
   .w-intro { grid-column: 1 / span 6; display: grid; gap: 1rem; }
   .w-intro .w-title-main + .w-sub { margin-top: 0.25rem; }
   /* Same size and style as a case-study title */
   .w-title-main { font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch; }
   .w-sub { color: var(--fg-muted); max-width: 42ch; }
-  .w-eye { grid-column: 8 / -1; align-self: center; }
+  .w-eye { grid-column: 8 / -1; margin-top: -12%; }   /* the drawing sits ~150 of 1000 units below the SVG top: lift it so the visor lines up with the headline */
   @media (max-width: 800px) {
     .w-intro { grid-column: 1 / -1; }
-    .w-eye { grid-column: 4 / span 6; grid-row: 1; }   /* phones: the eye above the intro, a bit smaller */
+    .w-eye { grid-column: 4 / span 6; grid-row: 1; margin-top: 0; }   /* phones: the eye above the intro, a bit smaller */
   }
 
   /* ---------- Cards ---------- */

@@ -522,6 +522,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-portrait]').forEach((b) => {
       pace (drift, pause, quick glance, dart), the pupil leading the way it moves, then settles facing the statement. It plays again if the eye has dropped back below the fold.
    2. Reading: after that, scrolling sweeps a yellow highlight across the statement's key phrases ([data-hl], in
       order, timed by length); the pupil follows the head of the highlight and the face turns a touch toward it.
+   3. Then it follows the cursor (mouse only): the pupil aims at it and the face slides along the head toward it;
+      when the pointer leaves the window it settles back facing the text.
    The page scrolls normally: nothing is pinned. Positions are in the drawing's own units (1200 × 1000).
    Reduced motion: the eye faces the text and the phrases are fully highlighted (CSS); nothing moves. */
 const visionEye = document.querySelector<SVGSVGElement>('[data-vision-eye]');
@@ -573,6 +575,9 @@ if (visionEye) {
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     let phi = REST, lastPhi = REST, spinning = false, spun = false, armed = true, t0 = 0, blinked = false;
     let hv = 0, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    let ptr: [number, number] | null = null;
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { ptr = [e.clientX, e.clientY]; run(); } }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => { ptr = null; run(); });
     const seen = new Set<Element>();
     const shown = marks.map(() => -1);
 
@@ -620,7 +625,14 @@ if (visionEye) {
       const at = spun ? headPoint() : null;
       if (at) aim(at[0], at[1]);
       else if (spinning) { tx = Math.max(-1, Math.min(1, (phi - lastPhi) / 6)); ty = 0; }   // pupil leads the way it's moving
-      else { tx = 0; ty = 0; }
+      else if (spun && ptr) {
+        // Follow the cursor: the pupil aims at it, and the face slides along the head toward its side of the eye
+        aim(ptr[0], ptr[1]);
+        const r = visionEye.getBoundingClientRect(), ex = r.left + (IRIS_X / 1200) * r.width;
+        const nx = Math.max(-1, Math.min(1, (ptr[0] - ex) / (r.width * 0.9)));
+        phi += ((nx < 0 ? nx * -MIN_DX : nx * MAX_DX * 0.85) - phi) * 0.08;
+      }
+      else { tx = 0; ty = 0; if (spun) phi += (READ - phi) * 0.08; }
       cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
       setFace(phi + (spun ? cx * 12 : 0));
       // Pupil travel, measured so a yellow rim of at least 16 units always shows round it: 20 either side, 12 up,
