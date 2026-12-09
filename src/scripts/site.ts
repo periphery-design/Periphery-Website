@@ -381,72 +381,112 @@ if (logo && pupil && !reduceMotion) {
   }, 2500 + Math.random() * 4500);
   schedule();
 
-  /* ---------- Logo intro, as the loader lifts: "soft focus" ----------
-     The whole wordmark fades up out of the white heavily blurred and grainy, holds soft for a beat, then pulls into
-     focus; the grain (film-like, flickering) fades with the blur, so it lands sharp and clean. It also settles from
-     106%. The "o" is shut through the blur and opens once it's in focus. Then the campaign reel rises in under it.
-     One SVG filter on the wordmark, added for the intro and removed when it ends. First load only (it runs off the
+  /* ---------- Logo intro, as the loader lifts: "fisheye" ----------
+     The wordmark arrives through a fisheye lens and relaxes flat (see fisheye below); the "o" is shut while it
+     warps and opens once it's flat. Then the campaign reel rises in under it. First load only (it runs off the
      loader); reduced motion has no loader, so no intro. */
   const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-entrance').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
   const reel = document.querySelector<HTMLElement>('.hd-reel');
   // base: after the loader, wait until its sheet has mostly faded so the entrance is actually seen
   const base = 320;
   let raf = 0;
-  let cleanupSoft = () => {};
   const at = (ms: number, fn: () => void) => { window.setTimeout(fn, base + ms); };
   const reelIn = (delay: number) => {
     reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + delay, duration: 900, easing: EASE, fill: 'backwards' });
   };
 
-  const softFocus = () => {
+  /* Fisheye: the wordmark arrives as if seen through a wide-angle lens (the middle swells toward you, the ends
+     bend round the curve), then the lens relaxes and it lands flat. One SVG displacement filter on the wordmark,
+     driven by a lens map drawn once on a canvas; animating the filter's scale relaxes the lens. The filter is
+     removed at the end, so the final logo is the crisp vector. */
+  const VB = logo.viewBox.baseVal;
+  const LX = VB.x - 40, LY = VB.y - 40, LW = VB.width + 80, LH = VB.height + 80;   // filter region, a little past the art
+  const CX = VB.x + VB.width / 2, CY = VB.y + VB.height / 2, RX = VB.width / 2, RY = VB.height / 2 * 1.35;
+  const MAP_S = 600;            // displacement range the map is encoded for (user units)
+  let lensMap = '';
+  const drawLens = () => {
+    if (lensMap) return lensMap;
+    const W = 1000, H = Math.round(W * LH / LW);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d')!, img = g.createImageData(W, H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = LX + (i + 0.5) / W * LW, y = LY + (j + 0.5) / H * LH;
+      const nx = (x - CX) / RX, ny = (y - CY) / RY, r2 = nx * nx + ny * ny;
+      // Barrel lens at full strength (k = 1): sample nearer the centre in the middle (magnify), unchanged at the rim
+      const m = 1 - (1 - r2);                           // source = p · m; the filter's scale sets how much of it is used
+      const dx = (x - CX) * (m - 1), dy = (y - CY) * (m - 1);
+      const o = (j * W + i) * 4;
+      img.data[o] = Math.max(0, Math.min(255, Math.round((0.5 + dx / MAP_S) * 255)));
+      img.data[o + 1] = Math.max(0, Math.min(255, Math.round((0.5 + dy / MAP_S) * 255)));
+      img.data[o + 2] = 0; img.data[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return (lensMap = cv.toDataURL());
+  };
+  let cleanupLens = () => {};
+  type LensOpts = { k: number; dur: number; ease: (t: number) => number; blur: number };
+  const fisheye = (o: LensOpts) => {
     const art = logo.querySelector<SVGGElement>('[data-intro-art]');
     if (!art) return;
+    cleanupLens(); cancelAnimationFrame(raf);
     const NS = 'http://www.w3.org/2000/svg';
     const defs = logo.querySelector('defs')!;
     const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
       const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k2, v]) => n.setAttribute(k2, String(v))); parent?.appendChild(n); return n;
     };
-    // Grain size in screen pixels stays about the same at any width
-    const pxPerUnit = logo.getBoundingClientRect().width / logo.viewBox.baseVal.width;
-    const freq = Math.min(1.1, 0.6 * pxPerUnit).toFixed(3);
-    const filter = el('filter', { id: 'lg-soft', filterUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1300, height: 420, 'color-interpolation-filters': 'sRGB' }, defs);
-    const blurFe = el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 18, result: 'b' }, filter);
-    const noise = el('feTurbulence', { type: 'fractalNoise', baseFrequency: freq, numOctaves: 2, seed: 1, result: 'n' }, filter);
-    // Grain as a speckled alpha: averages 1 (no change in tone), spread set by g; g = 0 is no grain at all
-    const grainFe = el('feColorMatrix', { in: 'n', type: 'matrix', values: '', result: 'g' }, filter);
-    el('feComposite', { in: 'b', in2: 'g', operator: 'in' }, filter);
-    const setGrain = (g: number) => grainFe.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${(3.2 * g).toFixed(3)} 0 0 0 ${(1 - 1.6 * g).toFixed(3)}`);
-    art.setAttribute('filter', 'url(#lg-soft)');
+    const filter = el('filter', { id: 'lg-lens', filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: LX, y: LY, width: LW, height: LH, 'color-interpolation-filters': 'sRGB' }, defs);
+    const fi = el('feImage', { x: LX, y: LY, width: LW, height: LH, preserveAspectRatio: 'none', result: 'map' }, filter);
+    fi.setAttribute('href', drawLens());
+    const blurFe = o.blur ? el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: o.blur, result: 'src' }, filter) : null;
+    const disp = el('feDisplacementMap', { in: blurFe ? 'src' : 'SourceGraphic', in2: 'map', scale: MAP_S * o.k, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, filter);
+    // The displacement samples without anti-aliasing, so a hair of blur smooths the warped edges (gone by the end)
+    const aa = el('feGaussianBlur', { in: 'd', stdDeviation: 1.4 }, filter);
+    art.setAttribute('filter', 'url(#lg-lens)');
     logo.classList.add('is-blinking');
-    cleanupSoft = () => {
-      art.removeAttribute('filter'); filter.remove();
-      logo.style.removeProperty('transform'); logo.style.removeProperty('opacity');
-      cleanupSoft = () => {};
-    };
-    const DUR = 2100;
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-    const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    logo.style.overflow = 'visible';    // the swollen middle can push past the wordmark's box
+    cleanupLens = () => { art.removeAttribute('filter'); filter.remove(); logo.style.removeProperty('opacity'); logo.style.removeProperty('overflow'); cleanupLens = () => {}; };
     const t0 = performance.now() + base;
-    let f = 0;
     const frame = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - t0) / DUR)), e = inOut(t);
-      logo.style.opacity = String(Math.min(1, t * 3));
-      logo.style.transform = t >= 1 ? '' : `scale(${(1.06 - 0.06 * easeOut(t)).toFixed(4)})`;
-      blurFe.setAttribute('stdDeviation', (18 * (1 - e)).toFixed(2));        // holds soft, then pulls into focus
-      setGrain(0.85 * Math.pow(1 - e, 0.8));                                  // grain goes with the blur
-      if (++f % 3 === 0) noise.setAttribute('seed', String((f / 3) % 97));   // the grain flickers like film
-      if (t < 1) raf = requestAnimationFrame(frame); else cleanupSoft();
+      const t = Math.min(1, Math.max(0, (now - t0) / o.dur)), e = o.ease(t);
+      logo.style.opacity = String(Math.min(1, t * 4));
+      disp.setAttribute('scale', (MAP_S * o.k * (1 - e)).toFixed(2));        // the lens relaxes
+      blurFe?.setAttribute('stdDeviation', (o.blur * (1 - e)).toFixed(2));
+      aa.setAttribute('stdDeviation', (1.4 * (1 - e)).toFixed(2));
+      if (t < 1) raf = requestAnimationFrame(frame); else cleanupLens();
     };
     frame(performance.now());
     raf = requestAnimationFrame(frame);
-    at(DUR + 150, () => logo.classList.remove('is-blinking'));    // in focus, then the eye opens
-    at(DUR + 700, () => { intro = false; });
-    reelIn(DUR - 800);
+    at(o.dur + 120, () => logo.classList.remove('is-blinking'));   // flat, then the eye opens
+    at(o.dur + 650, () => { intro = false; });
+    reelIn(o.dur - 700);
   };
+  const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+  const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const LENSES: Record<string, LensOpts> = {
+    a: { k: 0.55, dur: 1600, ease: easeOutQuart, blur: 0 },     // A: lens relaxes straight away, settles gently
+    b: { k: 0.55, dur: 2000, ease: inOut, blur: 6 },            // B: holds the warp a beat, slightly soft, then flattens
+  };
+  // TEMP switcher (wireframe only) to compare A and B; remove once one is chosen
+  let pick = 'a';
+  try { pick = sessionStorage.getItem('lens') === 'b' ? 'b' : 'a'; } catch { /* storage blocked */ }
+  const switcher = document.createElement('div');
+  switcher.setAttribute('style', 'position:fixed;left:1rem;bottom:1rem;z-index:50;display:flex;gap:.25rem;padding:.3rem;border-radius:999px;background:var(--fg);font:500 .75rem/1 var(--font-body)');
+  const btn = (label: string, fn: () => void) => {
+    const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = label;
+    b2.setAttribute('style', 'border:0;border-radius:999px;padding:.5rem .8rem;cursor:pointer;font:inherit');
+    b2.addEventListener('click', fn); switcher.appendChild(b2); return b2;
+  };
+  const paint = () => switcher.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((x) => {
+    const on = x.dataset.k === pick; x.style.background = on ? 'var(--bg)' : 'transparent'; x.style.color = on ? 'var(--fg)' : 'var(--bg)';
+  });
+  const replay = () => { scrollTo({ top: 0 }); intro = true; fisheye(LENSES[pick]); };
+  (['a', 'b'] as const).forEach((k2) => { const b2 = btn(k2 === 'a' ? 'Lens A' : 'Lens B', () => { pick = k2; try { sessionStorage.setItem('lens', k2); } catch { /* */ } paint(); replay(); }); b2.dataset.k = k2; });
+  const rp = btn('Replay', replay); rp.style.background = 'transparent'; rp.style.color = 'var(--bg)';
+  paint(); document.body.appendChild(switcher);
 
   const runIntro = () => {
     intro = true;
-    softFocus();
+    fisheye(LENSES[pick]);
     document.documentElement.classList.remove('intro-pending');   // the first (hidden) frame is already set
   };
   if (document.documentElement.classList.contains('intro-pending')) {
