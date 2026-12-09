@@ -381,227 +381,41 @@ if (logo && pupil && !reduceMotion) {
   }, 2500 + Math.random() * 4500);
   schedule();
 
-  /* ---------- Logo intro, as the loader lifts: "fisheye" ----------
-     The wordmark arrives through a fisheye lens and relaxes flat (see fisheye below); the "o" is shut while it
-     warps and opens once it's flat. Then the campaign reel rises in under it. First load only (it runs off the
+  /* ---------- Logo intro, as the loader lifts: "the glance" ----------
+     Quiet on purpose: the wordmark settles in (a short fade and a small rise), then the eye opens, glances to the
+     left edge, then the right, and comes back to the centre. "Vision beyond the center" in about two seconds,
+     using only what's already in the logo. The campaign reel rises in under it. First load only (it runs off the
      loader); reduced motion has no loader, so no intro. */
   const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-entrance').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
   const reel = document.querySelector<HTMLElement>('.hd-reel');
   // base: after the loader, wait until its sheet has mostly faded so the entrance is actually seen
   const base = 320;
-  let raf = 0;
-  const at = (ms: number, fn: () => void) => { window.setTimeout(fn, base + ms); };
-  const reelIn = (delay: number) => {
-    reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + delay, duration: 900, easing: EASE, fill: 'backwards' });
-  };
-
-  /* Lens edges: the wordmark arrives as if seen through a wide lens whose rims sit at the left and right edges.
-     The middle stays clean and true to size; toward each end the letters are magnified (much wider, taller),
-     smeared and fringed blue/orange like chromatic aberration. Then the lens relaxes and it lands flat and sharp.
-     One SVG filter on the wordmark: a displacement map drawn once on a canvas (strength = the filter's scale),
-     three offset copies multiplied together for the colour fringes, and a blur faded in toward the ends by a
-     second canvas mask. Removed at the end, so the final logo is the crisp vector. */
-  const VB = logo.viewBox.baseVal;
-  // Filter region: a little past the art sideways, well past it vertically (the ends grow tall)
-  const LX = VB.x - 40, LY = VB.y - VB.height, LW = VB.width + 80, LH = VB.height * 3;
-  const CX = VB.x + VB.width / 2, CY = VB.y + VB.height / 2, RX = VB.width / 2;
-  const MAG_X = 0.46, MAG_Y = 0.55;   // full-strength lens: horizontal / vertical magnification toward the ends
-  const MAP_S = 360;                  // displacement range the map is encoded for (user units)
-  const CA = 0.15;                    // colour fringe: the blue and orange copies are warped this much more / less
-  const EDGE_BLUR = [16, 5];          // smear at the ends (wider than tall, like the lens drags it sideways)
-  let maps: [string, string] | null = null;
-  const drawMaps = () => {
-    if (maps) return maps;
-    const W = 1000, H = Math.round(W * LH / LW);
-    const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-    const cv = mk(), mv = mk();
-    const g = cv.getContext('2d')!, img = g.createImageData(W, H);
-    const gm = mv.getContext('2d')!, mimg = gm.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = LX + (i + 0.5) / W * LW, y = LY + (j + 0.5) / H * LH;
-      const n2 = Math.min(1, ((x - CX) / RX) ** 2), n4 = n2 * n2;
-      // Sample nearer the middle toward the ends (magnify), unchanged in the middle and at the very rim
-      const dx = -(x - CX) * MAG_X * (n2 - n4) * 2.2;
-      const dy = -(y - CY) * MAG_Y * n4;
-      const o = (j * W + i) * 4;
-      img.data[o] = Math.max(0, Math.min(255, Math.round((0.5 + dx / MAP_S) * 255)));
-      img.data[o + 1] = Math.max(0, Math.min(255, Math.round((0.5 + dy / MAP_S) * 255)));
-      img.data[o + 3] = 255;
-      const n = Math.sqrt(n2), m = Math.max(0, Math.min(1, (n - 0.4) / 0.5));
-      mimg.data[o + 3] = Math.round(m * m * (3 - 2 * m) * 255);   // blur mask: none in the middle, full at the ends
-    }
-    g.putImageData(img, 0, 0); gm.putImageData(mimg, 0, 0);
-    return (maps = [cv.toDataURL(), mv.toDataURL()]);
-  };
-  let cleanupLens = () => {};
-  type LensOpts = { dur: number; ease: (t: number) => number };
-  const lensSvg = (o: LensOpts) => {   // fallback where WebGL isn't available
-    const art = logo.querySelector<SVGGElement>('[data-intro-art]');
-    if (!art) return;
-    cleanupLens(); cancelAnimationFrame(raf);
-    const NS = 'http://www.w3.org/2000/svg';
-    const defs = logo.querySelector('defs')!;
-    const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
-      const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k2, v]) => n.setAttribute(k2, String(v))); parent?.appendChild(n); return n;
-    };
-    const [mapUrl, maskUrl] = drawMaps();
-    const filter = el('filter', { id: 'lg-lens', filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: LX, y: LY, width: LW, height: LH, 'color-interpolation-filters': 'sRGB' }, defs);
-    const box = { x: LX, y: LY, width: LW, height: LH, preserveAspectRatio: 'none' };
-    el('feImage', { ...box, result: 'map' }, filter).setAttribute('href', mapUrl);
-    el('feImage', { ...box, result: 'mask' }, filter).setAttribute('href', maskUrl);
-    const disp = (k: number, r: string) => el('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: MAP_S * k, xChannelSelector: 'R', yChannelSelector: 'G', result: r }, filter);
-    const dBlue = disp(1 + CA, 'db'), dOrange = disp(1 - CA, 'do'), dMain = disp(1, 'dm');
-    el('feColorMatrix', { in: 'db', type: 'matrix', values: '0 0 0 0 0.08  0 0 0 0 0.38  0 0 0 0 1  0 0 0 1 0', result: 'blue' }, filter);
-    el('feColorMatrix', { in: 'do', type: 'matrix', values: '0 0 0 0 1  0 0 0 0 0.58  0 0 0 0 0.1  0 0 0 1 0', result: 'orange' }, filter);
-    el('feBlend', { in: 'blue', in2: 'orange', mode: 'multiply', result: 'fringe' }, filter);
-    el('feBlend', { in: 'dm', in2: 'fringe', mode: 'multiply', result: 'ca' }, filter);
-    const smear = el('feGaussianBlur', { in: 'ca', stdDeviation: EDGE_BLUR.join(' '), result: 'soft' }, filter);
-    el('feComposite', { in: 'soft', in2: 'mask', operator: 'in', result: 'softEnds' }, filter);
-    el('feComposite', { in: 'ca', in2: 'mask', operator: 'out', result: 'sharpMid' }, filter);
-    // Add (not layer) the two halves of the mask, so the crossfade keeps full ink with no grey band
-    el('feComposite', { in: 'sharpMid', in2: 'softEnds', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0 }, filter);
-    art.setAttribute('filter', 'url(#lg-lens)');
+  let timers: number[] = [];
+  const at = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, base + ms)); };
+  const look = (x: number) => { tx = x; ty = 0; if (!running) { running = true; requestAnimationFrame(tick); } };
+  const glance = () => {
+    timers.forEach(clearTimeout); timers = [];
     logo.classList.add('is-blinking');
-    logo.style.overflow = 'visible';    // the magnified ends grow past the wordmark's box
-    cleanupLens = () => { art.removeAttribute('filter'); filter.remove(); logo.style.removeProperty('opacity'); logo.style.removeProperty('overflow'); cleanupLens = () => {}; };
-    const t0 = performance.now() + base;
-    const frame = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - t0) / o.dur)), e = o.ease(t), k = 1 - e;
-      logo.style.opacity = String(Math.min(1, t * 7));   // in quickly, so the lens is seen at full strength
-      dMain.setAttribute('scale', (MAP_S * k).toFixed(2));
-      dBlue.setAttribute('scale', (MAP_S * k * (1 + CA)).toFixed(2));
-      dOrange.setAttribute('scale', (MAP_S * k * (1 - CA)).toFixed(2));
-      smear.setAttribute('stdDeviation', `${(EDGE_BLUR[0] * k).toFixed(2)} ${(EDGE_BLUR[1] * k).toFixed(2)}`);
-      if (t < 1) raf = requestAnimationFrame(frame); else cleanupLens();
-    };
-    frame(performance.now());
-    raf = requestAnimationFrame(frame);
-    at(o.dur + 120, () => logo.classList.remove('is-blinking'));   // flat, then the eye opens
-    at(o.dur + 650, () => { intro = false; });
-    reelIn(o.dur - 700);
+    look(0); cx = 0; cy = 0;
+    logo.animate([{ opacity: 0, transform: 'translateY(0.75rem)' }, { opacity: 1, transform: 'none' }], { delay: base, duration: 650, easing: EASE, fill: 'backwards' });
+    reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + 450, duration: 900, easing: EASE, fill: 'backwards' });
+    at(700, () => logo.classList.remove('is-blinking'));            // settled: the eye opens
+    at(1050, () => { lerp = 0.22; look(-MAX_X); });                  // quick glance to the left edge…
+    at(1650, () => look(MAX_X));                                     // …across to the right…
+    at(2250, () => look(0));                                         // …and back to the centre
+    at(2550, () => blink());                                         // a blink to close the thought
+    at(2800, () => { lerp = 0.12; intro = false; });
   };
-  /* The same lens on the GPU (WebGL): smooth sampling between pixels, so no stair-stepped edges, and cheap enough to
-     hold 60fps. The wordmark is drawn once into a texture as a silhouette (the eye is shut during the intro, so it's
-     all one colour); a shader warps, fringes and smears it on a canvas laid exactly over the logo and multiplied
-     onto the page. When the lens is flat the canvas goes and the real vector logo is shown. */
-  const VERT = 'attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
-  const FRAG = `precision highp float;
-varying vec2 uv;
-uniform sampler2D tex;uniform vec4 region;uniform vec3 lens;uniform vec2 mag;uniform float k;uniform float ca;uniform vec2 blur;uniform vec3 fg;
-float A(vec2 p){vec2 t=(p-region.xy)/region.zw;if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)return 0.;return texture2D(tex,t).a;}
-void main(){
-  vec2 p=region.xy+vec2(uv.x,1.-uv.y)*region.zw;
-  float nx=(p.x-lens.x)/lens.z;float n2=min(1.,nx*nx);float n4=n2*n2;
-  vec2 d=vec2(-(p.x-lens.x)*mag.x*(n2-n4)*2.2,-(p.y-lens.y)*mag.y*n4)*k;
-  float m=smoothstep(.4,.9,sqrt(n2));vec2 b=blur*k*m;
-  float aM=0.,aB=0.,aO=0.,wt=0.;
-  for(int i=0;i<15;i++){
-    float f=float(i)/14.*2.-1.;float w=exp(-f*f*2.);
-    vec2 o=vec2(f*b.x*2.,(fract(float(i)*.618)*2.-1.)*b.y*2.);
-    aM+=w*A(p+d+o);aB+=w*A(p+d*(1.+ca)+o);aO+=w*A(p+d*(1.-ca)+o);wt+=w;
-  }
-  aM/=wt;aB/=wt;aO/=wt;
-  vec3 c=mix(vec3(1.),fg,aM)*mix(vec3(1.),vec3(.08,.38,1.),max(aB-aM,0.))*mix(vec3(1.),vec3(1.,.58,.1),max(aO-aM,0.));
-  gl_FragColor=vec4(c,1.);
-}`;
-  const fisheye = (o: LensOpts) => {
-    cleanupLens(); cancelAnimationFrame(raf);
-    const rect = logo.getBoundingClientRect();
-    const ppu = rect.width / VB.width, dpr = Math.min(2, window.devicePixelRatio || 1);
-    const cv = document.createElement('canvas');
-    const gl = cv.getContext('webgl', { premultipliedAlpha: false, antialias: false });
-    if (!gl) { lensSvg(o); return; }
-    const W = Math.round(LW * ppu * dpr), H = Math.round(LH * ppu * dpr);
-    cv.width = W; cv.height = H;
-    cv.setAttribute('aria-hidden', 'true');
-    Object.assign(cv.style, {
-      position: 'absolute', left: `${rect.left + scrollX + (LX - VB.x) * ppu}px`, top: `${rect.top + scrollY + (LY - VB.y) * ppu}px`,
-      width: `${LW * ppu}px`, height: `${LH * ppu}px`, pointerEvents: 'none', zIndex: '5', mixBlendMode: 'multiply', opacity: '0',
-    });
-    logo.style.opacity = '0';
-    logo.classList.add('is-blinking');
-    // Silhouette of the wordmark (eye shut) at canvas resolution
-    // Ink colour divided by the page colour, so multiplying onto the page gives exactly the logo's colour
-    const rgb = (c: string, d: string) => (c.match(/[\d.]+/g) || d.split(',')).slice(0, 3).map((v) => Number(v) / 255);
-    const ink = rgb(getComputedStyle(logo).color, '17,17,17'), page = rgb(getComputedStyle(document.body).backgroundColor, '255,255,255');
-    const fgc = ink.map((v, i) => Math.min(1, v / Math.max(0.01, page[i])));
-    const body = logo.innerHTML;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LX} ${LY} ${LW} ${LH}" width="${W}" height="${H}"><style>*{fill:#000;stroke:none}.lg-ring{stroke:#000;stroke-width:.8}.lg-glint,.lg-pupil{display:none}</style>${body}</svg>`;
-    const img = new Image();
-    let done = false;
-    cleanupLens = () => { done = true; cv.remove(); logo.style.removeProperty('opacity'); cleanupLens = () => {}; };
-    img.onerror = () => { if (!done) { cleanupLens(); lensSvg(o); } };
-    img.onload = () => {
-      if (done) return;
-      const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
-      c2.getContext('2d')!.drawImage(img, 0, 0, W, H);
-      const sh = (type: number, src: string) => { const x = gl.createShader(type)!; gl.shaderSource(x, src); gl.compileShader(x); return x; };
-      const prog = gl.createProgram()!;
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { cleanupLens(); lensSvg(o); return; }
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
-      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p2) => gl.texParameteri(gl.TEXTURE_2D, p2, gl.CLAMP_TO_EDGE));
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      const u = (n: string) => gl.getUniformLocation(prog, n);
-      gl.uniform4f(u('region'), LX, LY, LW, LH);
-      gl.uniform3f(u('lens'), CX, CY, RX);
-      gl.uniform2f(u('mag'), MAG_X, MAG_Y);
-      gl.uniform1f(u('ca'), CA);
-      gl.uniform3f(u('fg'), fgc[0], fgc[1], fgc[2]);
-      const uK = u('k'), uBlur = u('blur');
-      gl.viewport(0, 0, W, H);
-      document.body.appendChild(cv);
-      const t0 = performance.now() + base;
-      const frame = (now: number) => {
-        if (done) return;
-        const t = Math.min(1, Math.max(0, (now - t0) / o.dur)), k = 1 - o.ease(t);
-        cv.style.opacity = String(Math.min(1, t * 7));
-        gl.uniform1f(uK, k);
-        gl.uniform2f(uBlur, EDGE_BLUR[0] * k, EDGE_BLUR[1] * k);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        if (t < 1) raf = requestAnimationFrame(frame); else cleanupLens();   // flat: hand back to the vector logo
-      };
-      frame(performance.now());
-      raf = requestAnimationFrame(frame);
-      at(o.dur + 120, () => logo.classList.remove('is-blinking'));   // flat, then the eye opens
-      at(o.dur + 650, () => { intro = false; });
-      reelIn(o.dur - 700);
-    };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  };
-  const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
-  const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const LENSES: Record<string, LensOpts> = {
-    a: { dur: 1800, ease: easeOutQuart },   // A: the lens relaxes straight away and settles gently
-    b: { dur: 2200, ease: inOut },          // B: holds at full strength a beat, then flattens
-  };
-  // TEMP switcher (wireframe only) to compare A and B; remove once one is chosen
-  let pick = 'a';
-  try { pick = sessionStorage.getItem('lens') === 'b' ? 'b' : 'a'; } catch { /* storage blocked */ }
-  const switcher = document.createElement('div');
-  switcher.setAttribute('style', 'position:fixed;left:1rem;bottom:1rem;z-index:50;display:flex;gap:.25rem;padding:.3rem;border-radius:999px;background:var(--fg);font:500 .75rem/1 var(--font-body)');
-  const btn = (label: string, fn: () => void) => {
-    const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = label;
-    b2.setAttribute('style', 'border:0;border-radius:999px;padding:.5rem .8rem;cursor:pointer;font:inherit');
-    b2.addEventListener('click', fn); switcher.appendChild(b2); return b2;
-  };
-  const paint = () => switcher.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((x) => {
-    const on = x.dataset.k === pick; x.style.background = on ? 'var(--bg)' : 'transparent'; x.style.color = on ? 'var(--fg)' : 'var(--bg)';
-  });
-  const replay = () => { scrollTo({ top: 0 }); intro = true; fisheye(LENSES[pick]); };
-  (['a', 'b'] as const).forEach((k2) => { const b2 = btn(k2 === 'a' ? 'Lens A' : 'Lens B', () => { pick = k2; try { sessionStorage.setItem('lens', k2); } catch { /* */ } paint(); replay(); }); b2.dataset.k = k2; });
-  const rp = btn('Replay', replay); rp.style.background = 'transparent'; rp.style.color = 'var(--bg)';
-  paint(); document.body.appendChild(switcher);
+  // TEMP (wireframe only): replay the intro without reloading
+  const rp = document.createElement('button');
+  rp.type = 'button'; rp.textContent = 'Replay intro';
+  rp.setAttribute('style', 'position:fixed;left:1rem;bottom:1rem;z-index:50;border:0;border-radius:999px;padding:.6rem .9rem;cursor:pointer;background:var(--fg);color:var(--bg);font:500 .75rem/1 var(--font-body)');
+  rp.addEventListener('click', () => { scrollTo({ top: 0 }); intro = true; glance(); });
+  document.body.appendChild(rp);
 
   const runIntro = () => {
     intro = true;
-    fisheye(LENSES[pick]);
+    glance();
     document.documentElement.classList.remove('intro-pending');   // the first (hidden) frame is already set
   };
   if (document.documentElement.classList.contains('intro-pending')) {
