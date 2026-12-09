@@ -395,14 +395,16 @@ if (logo && pupil && !reduceMotion) {
     reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + delay, duration: 900, easing: EASE, fill: 'backwards' });
   };
 
-  /* Fisheye: the wordmark arrives as if seen through a wide-angle lens (the middle swells toward you, the ends
-     bend round the curve), then the lens relaxes and it lands flat. One SVG displacement filter on the wordmark,
+  /* Reverse fisheye: the wordmark arrives squeezed small in the middle and stretched tall at both ends, as if
+     pulled out toward the edges of the screen, then the lens relaxes and it lands flat. One SVG displacement filter on the wordmark,
      driven by a lens map drawn once on a canvas; animating the filter's scale relaxes the lens. The filter is
      removed at the end, so the final logo is the crisp vector. */
   const VB = logo.viewBox.baseVal;
-  const LX = VB.x - 40, LY = VB.y - 40, LW = VB.width + 80, LH = VB.height + 80;   // filter region, a little past the art
-  const CX = VB.x + VB.width / 2, CY = VB.y + VB.height / 2, RX = VB.width / 2, RY = VB.height / 2 * 1.35;
-  const MAP_S = 600;            // displacement range the map is encoded for (user units)
+  // Filter region: a little past the art sideways, well past it vertically (the ends stretch tall)
+  const LX = VB.x - 40, LY = VB.y - VB.height, LW = VB.width + 80, LH = VB.height * 3;
+  const CX = VB.x + VB.width / 2, CY = VB.y + VB.height / 2, RX = VB.width / 2;
+  const SQ_X = 0.48, SQ_Y = 0.75; // full-strength lens: how hard the middle squeezes / the ends stretch
+  const MAP_S = 520;            // displacement range the map is encoded for (user units)
   let lensMap = '';
   const drawLens = () => {
     if (lensMap) return lensMap;
@@ -411,10 +413,11 @@ if (logo && pupil && !reduceMotion) {
     const g = cv.getContext('2d')!, img = g.createImageData(W, H);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const x = LX + (i + 0.5) / W * LW, y = LY + (j + 0.5) / H * LH;
-      const nx = (x - CX) / RX, ny = (y - CY) / RY, r2 = nx * nx + ny * ny;
-      // Barrel lens at full strength (k = 1): sample nearer the centre in the middle (magnify), unchanged at the rim
-      const m = 1 - (1 - r2);                           // source = p · m; the filter's scale sets how much of it is used
-      const dx = (x - CX) * (m - 1), dy = (y - CY) * (m - 1);
+      const n2 = Math.min(1, ((x - CX) / RX) ** 2);
+      // Reverse fisheye (pincushion): the middle samples a wider, taller patch, so it's squeezed small; the ends
+      // sample a thinner band round the centre line, so they're stretched tall (and a little wide)
+      const dx = (x - CX) * SQ_X * (1 - n2);
+      const dy = (y - CY) * SQ_Y * (1 - 2 * n2);
       const o = (j * W + i) * 4;
       img.data[o] = Math.max(0, Math.min(255, Math.round((0.5 + dx / MAP_S) * 255)));
       img.data[o + 1] = Math.max(0, Math.min(255, Math.round((0.5 + dy / MAP_S) * 255)));
@@ -448,7 +451,7 @@ if (logo && pupil && !reduceMotion) {
     const t0 = performance.now() + base;
     const frame = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - t0) / o.dur)), e = o.ease(t);
-      logo.style.opacity = String(Math.min(1, t * 4));
+      logo.style.opacity = String(Math.min(1, t * 7));   // in quickly, so the warp is seen at full strength
       disp.setAttribute('scale', (MAP_S * o.k * (1 - e)).toFixed(2));        // the lens relaxes
       blurFe?.setAttribute('stdDeviation', (o.blur * (1 - e)).toFixed(2));
       aa.setAttribute('stdDeviation', (1.4 * (1 - e)).toFixed(2));
@@ -463,8 +466,8 @@ if (logo && pupil && !reduceMotion) {
   const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
   const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const LENSES: Record<string, LensOpts> = {
-    a: { k: 0.55, dur: 1600, ease: easeOutQuart, blur: 0 },     // A: lens relaxes straight away, settles gently
-    b: { k: 0.55, dur: 2000, ease: inOut, blur: 6 },            // B: holds the warp a beat, slightly soft, then flattens
+    a: { k: 1, dur: 1700, ease: easeOutQuart, blur: 0 },     // A: lens relaxes straight away, settles gently
+    b: { k: 1, dur: 2100, ease: inOut, blur: 6 },            // B: holds the warp a beat, slightly soft, then flattens
   };
   // TEMP switcher (wireframe only) to compare A and B; remove once one is chosen
   let pick = 'a';
