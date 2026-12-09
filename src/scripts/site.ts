@@ -384,7 +384,7 @@ if (logo && pupil && !reduceMotion) {
   /* ---------- Logo intro, as the loader lifts: "the glance" ----------
      Quiet on purpose: the wordmark settles in (a short fade and a small rise), then the eye opens, glances to the
      left edge, then the right, and comes back to the centre. "Vision beyond the center" in about two seconds,
-     using only what's already in the logo. The campaign reel rises in under it. First load only (it runs off the
+     using only what's already in the logo. Meanwhile the case-study cards slide up in close sequence under it. First load only (it runs off the
      loader); reduced motion has no loader, so no intro. */
   const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-entrance').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
   const reel = document.querySelector<HTMLElement>('.hd-reel');
@@ -398,7 +398,15 @@ if (logo && pupil && !reduceMotion) {
     logo.classList.add('is-blinking');
     look(0); cx = 0; cy = 0;
     logo.animate([{ opacity: 0, transform: 'translateY(0.75rem)' }, { opacity: 1, transform: 'none' }], { delay: base, duration: 650, easing: EASE, fill: 'backwards' });
-    reel?.animate([{ opacity: 0, transform: 'translateY(2rem)' }, { opacity: 1, transform: 'none' }], { delay: base + 450, duration: 900, easing: EASE, fill: 'backwards' });
+    // The case-study cards slide up one after another in quick succession (only those on screen; the rest are
+    // already in place for when the reel is scrolled), then the progress bar and arrows fade in under them
+    const vw = window.innerWidth;
+    const cards = [...(reel?.querySelectorAll<HTMLElement>('.card') ?? [])].filter((c) => c.getBoundingClientRect().left < vw);
+    cards.forEach((c, i) => {
+      c.animate([{ transform: 'translateY(7rem)' }, { transform: 'none' }], { delay: base + 450 + i * 90, duration: 1100, easing: EASE, fill: 'backwards' });
+      c.animate([{ opacity: 0 }, { opacity: 1 }], { delay: base + 450 + i * 90, duration: 500, easing: 'linear', fill: 'backwards' });
+    });
+    reel?.querySelector<HTMLElement>('.reel-foot')?.animate([{ opacity: 0 }, { opacity: 1 }], { delay: base + 450 + cards.length * 90 + 300, duration: 500, easing: EASE, fill: 'backwards' });
     at(700, () => logo.classList.remove('is-blinking'));            // settled: the eye opens
     at(1050, () => { lerp = 0.22; look(-MAX_X); });                  // quick glance to the left edge…
     at(1650, () => look(MAX_X));                                     // …across to the right…
