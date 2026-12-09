@@ -26,8 +26,7 @@ const capShots = [
   { image: capArtDirection, focus: '49% 45%' },    // Multiomics vertical LED in the underground
   { image: capStrategy, focus: '55% 50%' },        // Immunology phone montage
 ];
-// The statement under the headline. The { hl } parts are highlighted in the eye's yellow
-// one after another as the page scrolls. The 40° gap is the ring's blind spot at the front of the eye.
+// The statement under the headline (plain for now; the { hl } parts were highlighted, kept marked for later)
 const story: (string | { hl: string })[] = [
   'We see nearly 320° around a brand: ',
   { hl: 'who it talks to, what surrounds it, where it gets lost' },
@@ -52,7 +51,7 @@ const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
       {['Vision', 'Beyond', 'the', 'Center.'].map((w, i) => <span class="w" style={`--d: ${i}`} aria-hidden="true">{w}</span>)}
     </h2>
     <!-- Right of the statement is left open for now (owner has another idea for it) -->
-    <p class="st-text st-sub" data-reveal>{story.map((s) => (typeof s === 'string' ? s : <mark class="hl" data-hl><span>{s.hl}</span></mark>))}</p>
+    <p class="st-text st-sub" data-reveal>{subheading}</p>
   </section>
 
   <!-- How we work, in short: four square cards in the eye's yellow, one per principle; the full version is on About -->
@@ -126,26 +125,10 @@ const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('')
     font-family: var(--font-display); font-size: clamp(1.2rem, 2.96vw - 0.02rem, 2.98rem); font-weight: var(--weight-sub);   /* Bold */
     line-height: 1.05; letter-spacing: -0.025em; text-wrap: pretty; color: var(--fg);
   }
-  .st-text { grid-row: 2; grid-column: 1 / span 7; align-self: center; }
+  .st-text { grid-row: 2; grid-column: 1 / span 9; align-self: center; }
   @media (max-width: 800px) {
     .st-head { grid-column: 1 / -1; }
     .st-text { grid-row: 2; grid-column: 1 / -1; }
-  }
-  /* The highlighted phrases, in the eye's yellow (static now the eye has moved to Work; --p could drive a sweep
-     again). The words under the yellow turn near-black so they read in dark mode too. */
-  .hl {
-    --p: 1;
-    color: inherit;
-    background: linear-gradient(#e7d600, #e7d600) no-repeat 0 100% / calc(var(--p) * 100%) 92%;
-  }
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .hl span {
-      color: transparent;
-      background:
-        linear-gradient(#111, #111) no-repeat 0 0 / calc(var(--p) * 100%) 100%,
-        linear-gradient(var(--fg), var(--fg));
-      -webkit-background-clip: text; background-clip: text;
-    }
   }
   .sec-head { margin-bottom: 2.5rem; }
   .cap-full { grid-column: 1 / -1; }
