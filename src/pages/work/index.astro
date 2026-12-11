@@ -39,7 +39,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
             <div class="w-text">
               <div class="w-head-row">
                 <h2 class="w-title roll"><span class="roll-a">{d.title}</span><span class="roll-b" aria-hidden="true">{d.title}</span></h2>
-                <span class="arrow" aria-hidden="true">↗</span>
               </div>
               <p class="w-summary">{d.summary}</p>
             </div>
@@ -96,8 +95,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   .w-link:global(.is-rolled) .roll-a { transform: translateY(-115%); }
   .w-link:global(.is-rolled) .roll-b { transform: none; }
   .roll:global(.no-anim) > span { transition: none; }
-  .arrow { transition: transform var(--dur-fast) var(--ease-out); }
-  @media (hover: hover) { .w-link:hover .arrow { transform: translate(3px, -3px); } }
 
 
   @media (prefers-reduced-motion: reduce) {
