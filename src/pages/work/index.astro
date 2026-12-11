@@ -1,13 +1,12 @@
 ---
-// All work (wireframe 4). After wireframe 1's project cards: a rotating set of images on one side (bars fill in the
-// project's colour), title, summary, client/personal label and capability chips on the other, alternating sides.
-// No stacking, so the list can grow. Top right: the 320° eye (VisionEye): it looks the length of its visor when
+// All work (wireframe 4). Case studies side by side, two to a row (one on phones): a rotating set of images (bars
+// fill in the project's colour), then the title and a one-line summary under it. No categories here; each case
+// study page carries its own. The grid just grows as projects are added. Top right: the 320° eye (VisionEye): it looks the length of its visor when
 // it comes into view, then settles facing the intro, and squints when a project is hovered.
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import VisionEye from '../../components/VisionEye.astro';
-import { capabilityById } from '../../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -26,8 +25,8 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
       const d = p.data;
       const imgs = d.carousel.length ? d.carousel : d.cover ? [d.cover] : [];
       return (
-        <li class:list={['w-card', i % 2 === 1 && 'flip']}>
-          <a href={`/work/${p.id}/`} class="grid w-link" data-roll-once>
+        <li class="w-card">
+          <a href={`/work/${p.id}/`} class="w-link" data-roll-once>
             {/* Images are decorative here: the link is named by the title; full alt text is on the project page */}
             <div class="w-media" data-carousel style={`--accent: ${d.accent ?? 'var(--fg)'}`}>
               {imgs.map((img, n) => (
@@ -43,17 +42,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
                 <span class="arrow" aria-hidden="true">↗</span>
               </div>
               <p class="w-summary">{d.summary}</p>
-              <div class="w-meta">
-                {d.kind && <p class="w-kind">{d.kind === 'personal' ? 'Personal project' : 'Client work'}</p>}
-                {d.capabilities.length > 0 && (
-                  <ul class="w-caps" aria-label="Capabilities">
-                    {[...d.capabilities].sort((a, b) => ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(a) - ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(b)).map((id) => {
-                      const c = capabilityById[id];
-                      return <li class="w-cap">{c.icon && <span class="w-mark" aria-hidden="true"><img src={c.icon.src} alt="" width={c.icon.width} height={c.icon.height} loading="lazy" decoding="async" /></span>}<span>{c.name}</span></li>;
-                    })}
-                  </ul>
-                )}
-              </div>
             </div>
           </a>
         </li>
@@ -76,15 +64,12 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     .w-eye { grid-column: 4 / span 6; grid-row: 1; margin-top: 0; }   /* phones: the eye above the intro, a bit smaller */
   }
 
-  /* ---------- Cards ---------- */
-  .w-list { display: grid; }
-  .w-card { border-top: 1px solid var(--line); }
-  .w-link { padding-block: clamp(1.25rem, 1rem + 1vw, 2rem); row-gap: 1.25rem; align-items: stretch; }
-  .w-media { grid-column: 1 / span 6; position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 16 / 11; isolation: isolate; background: var(--bg-raised); }
-  .w-text { grid-column: 7 / -1; display: flex; flex-direction: column; gap: 0.6rem; }
-  /* Alternate sides so a long list has a rhythm */
-  .flip .w-media { grid-column: 7 / -1; order: 2; }
-  .flip .w-text { grid-column: 1 / span 6; }
+  /* ---------- Cards: two to a row ---------- */
+  .w-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+    padding-inline: var(--gutter); padding-bottom: clamp(3rem, 2rem + 4vw, 6rem); }
+  .w-link { display: grid; gap: 1rem; align-content: start; }
+  .w-media { position: relative; overflow: hidden; border-radius: var(--radius); aspect-ratio: 4 / 3; isolation: isolate; background: var(--bg-raised); }
+  .w-text { display: grid; gap: 0.45rem; }
   .w-media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
   @media (hover: hover) { .w-link:hover .w-media :global(img) { transform: scale(1.03); } }
 
@@ -103,12 +88,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   .w-head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
   .w-title { font-size: var(--step-2); font-weight: var(--weight-sub); line-height: 1.1; letter-spacing: -0.01em; }
   .w-summary { color: var(--fg-muted); max-width: 52ch; }
-  .w-meta { margin-top: auto; padding-top: 1rem; display: grid; gap: 0.6rem; justify-items: start; }
-  .w-kind { font-size: var(--step--1); font-weight: var(--weight-sub); }
-  .w-caps { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .w-cap { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.85rem 0.3rem 0.55rem; border-radius: var(--radius-pill); background: var(--bg-raised); font-size: var(--step--1); font-weight: var(--weight-medium); }
-  .w-mark { width: 1.6rem; aspect-ratio: 268.71 / 230; display: block; }
-  .w-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
   /* Rolling title, as in wireframe 1 */
   .roll { --roll-ease: cubic-bezier(0.76, 0, 0.24, 1); --roll-dur: 550ms; display: grid; overflow: hidden; padding-block: 0.08em 0.14em; margin-block: -0.08em -0.14em; }
@@ -126,7 +105,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     .slide, .w-media :global(img) { transition: none; }
   }
   @media (max-width: 800px) {
-    .w-media, .w-text, .flip .w-media, .flip .w-text { grid-column: 1 / -1; order: 0; }
+    .w-list { grid-template-columns: 1fr; }
     .w-title { font-size: var(--step-1); }
   }
 </style>
