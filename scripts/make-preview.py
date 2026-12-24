@@ -51,6 +51,7 @@ def trim(m):
         d = p.rsplit(' ', 1)[-1]
         return int(d[:-1]) if d.endswith('w') and d[:-1].isdigit() else 0
     keep = [p for p in parts if w(p) <= PREVIEW_MAX_W] or [min(parts, key=w)]
+    keep = [max(keep, key=w)]   # one size per image: the widest under the cap
     return 'srcset="' + ', '.join(keep) + '"'
 texts = {}
 for root, _, files in os.walk(out):
