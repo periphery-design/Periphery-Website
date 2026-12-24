@@ -41,3 +41,40 @@ for root, _, files in os.walk(out):
             for old, new in renames.items(): s = s.replace(old, new)
             open(fp, 'w', encoding='utf-8').write(s)
 print('preview ready:', out)
+
+# The artifact host holds at most 512 files per version. Trim the preview (never the real site): drop srcset
+# candidates wider than PREVIEW_MAX_W (keeping at least one), then delete asset files nothing references.
+PREVIEW_MAX_W = 1400
+def trim(m):
+    parts = [p.strip() for p in m.group(1).split(',') if p.strip()]
+    def w(p):
+        d = p.rsplit(' ', 1)[-1]
+        return int(d[:-1]) if d.endswith('w') and d[:-1].isdigit() else 0
+    keep = [p for p in parts if w(p) <= PREVIEW_MAX_W] or [min(parts, key=w)]
+    return 'srcset="' + ', '.join(keep) + '"'
+texts = {}
+for root, _, files in os.walk(out):
+    for f in files:
+        if f.endswith(('.html', '.js', '.css')):
+            fp = os.path.join(root, f); s = open(fp, encoding='utf-8').read()
+            if f.endswith('.html'):
+                s = re.sub(r'srcset="([^"]*)"', trim, s)
+                # an <img src> pointing at a dropped wide file: swap for the widest kept candidate
+                def fixsrc(m):
+                    tag = m.group(0); ss = re.search(r'srcset="([^"]*)"', tag)
+                    src = re.search(r'\bsrc="([^"]*)"', tag)
+                    if ss and src:
+                        cands = [p.strip().rsplit(' ', 1) for p in ss.group(1).split(',') if p.strip()]
+                        best = max(cands, key=lambda c: int(c[1][:-1]) if len(c) > 1 and c[1].endswith('w') and c[1][:-1].isdigit() else 0)[0]
+                        tag = tag.replace(src.group(0), f'src="{best}"')
+                    return tag
+                s = re.sub(r'<img\b[^>]*>', fixsrc, s)
+                open(fp, 'w', encoding='utf-8').write(s)
+            texts[fp] = s
+blob = '\n'.join(texts.values())
+adir = os.path.join(out, 'assets'); dropped = 0
+for f in os.listdir(adir):
+    if f.endswith(('.webp', '.jpg', '.jpeg', '.png', '.avif')) and f not in blob:
+        os.remove(os.path.join(adir, f)); dropped += 1
+total = sum(len(fs) for _, _, fs in os.walk(out))
+print(f'preview: dropped {dropped} unreferenced images, {total} files')
