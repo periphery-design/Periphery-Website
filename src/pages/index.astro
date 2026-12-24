@@ -26,17 +26,9 @@ const capShots = [
   { image: capArtDirection, focus: '49% 45%' },    // Multiomics vertical LED in the underground
   { image: capStrategy, focus: '55% 50%' },        // Immunology phone montage
 ];
-// The statement under the headline (plain for now; the { hl } parts were highlighted, kept marked for later)
-const story: (string | { hl: string })[] = [
-  'We see nearly 320° around a brand: ',
-  { hl: 'who it talks to, what surrounds it, where it gets lost' },
-  '. The 40° we skip is the safe middle everyone else is aiming for. That’s how a brand gets to ',
-  { hl: 'stand out instead of blending in' },
-  ', with ',
-  { hl: 'one sharp idea that works everywhere it shows up' },
-  '.',
-];
-const subheading = story.map((s) => (typeof s === 'string' ? s : s.hl)).join('');
+// The statement under the headline: what the studio does and why it's different, straight. (The 320° story that sat
+// here now opens the About page.)
+const subheading = 'We build brand identities, shape brand and campaign strategy, and draw the illustration that ties it all together. Where most brands aim for the same safe middle, we find the gap no one else is standing in, and make it yours.';
 ---
 <Base description={subheading} dock intro>
   <!-- Wireframe 4: the wordmark under the nav, the campaigns in a sideways reel below it; on scroll the

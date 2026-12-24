@@ -17,6 +17,7 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
   <!-- Who we are: the positioning line across the page, then the portrait beside the person behind it -->
   <section class="grid a-head" data-reveal>
     <h1 class="a-title">Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
+    <p class="a-lede">We see nearly 320° around a brand: who it talks to, what surrounds it, where it gets lost. The 40° we skip is the safe middle everyone else is aiming for. That’s how a brand gets to stand out instead of blending in, with one sharp idea that works everywhere it shows up.</p>
   </section>
 
   <section class="grid bio" data-reveal>
@@ -72,6 +73,7 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
   .a-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
   /* Same size and style as the case-study titles */
   .a-head { row-gap: 1.25rem; }
+  .a-lede { grid-column: 1 / span 7; font-size: var(--step-1); line-height: var(--leading-sub); color: var(--fg-muted); max-width: 46ch; }
   .a-title { grid-column: 1 / span 10; font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 26ch; }
   /* The studio line opens the right column, a step larger than the bio */
   .bio-h { font-size: var(--step-1); font-weight: var(--weight-sub); margin-top: 0.5rem; }
@@ -98,5 +100,5 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
   .bio-text { grid-column: 7 / -1; display: grid; gap: 1.1rem; align-content: start; max-width: 56ch; }
   .sec-head { margin-bottom: 2.5rem; }
   .full { grid-column: 1 / -1; }
-  @media (max-width: 800px) { .portrait, .a-title, .bio-text, .how-h, .principle { grid-column: 1 / -1; } }
+  @media (max-width: 800px) { .portrait, .a-title, .a-lede, .bio-text, .how-h, .principle { grid-column: 1 / -1; } }
 </style>
