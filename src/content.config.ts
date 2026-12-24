@@ -134,13 +134,25 @@ const projects = defineCollection({
           gradient: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(2).max(3),   // tab chip, from its title board
           type: z.object({ display: z.string(), text: z.string() }).optional(),   // its own type pairing
           related: z.string().optional(),                           // slug of a campaign for this sub-brand
-          boards: z.array(z.object({
-            label: z.string(),
-            image: image().optional(),
-            alt: z.string().optional(),
-            ratio: z.string().regex(/^\d+ \/ \d+$/).default('16 / 9'),
-            size: z.enum(['full', 'half']).default('half'),
-          })).min(1),
+          boards: z.array(z.union([
+            // bento: a board's panels as separate images, laid out like the board on desktop, stacked on phones.
+            //  pair:      two side by side (e.g. the two type cards)
+            //  pair-tall: two stacked on the left, one tall on the right
+            //  quad:      a wide tile and two small ones on top, two wide tiles below
+            z.object({
+              label: z.string(),
+              layout: z.enum(['pair', 'pair-tall', 'quad']),
+              tiles: z.array(z.object({ image: image(), alt: z.string() })).min(2).max(5),
+            }),
+            // a single board (checked after bento, which it would otherwise swallow)
+            z.object({
+              label: z.string(),
+              image: image().optional(),
+              alt: z.string().optional(),
+              ratio: z.string().regex(/^\d+ \/ \d+$/).default('16 / 9'),
+              size: z.enum(['full', 'half']).default('half'),
+            }),
+          ])).min(1),
         })).min(2),
       }),
       // sequence: two frame-by-frame animations side by side, driven by one clock so they change on the same

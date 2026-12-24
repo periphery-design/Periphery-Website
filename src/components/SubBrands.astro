@@ -7,8 +7,12 @@
 // Without JavaScript every panel shows, one after another.
 import type { ImageMetadata } from 'astro';
 import Board from './Board.astro';
+import BoardBento from './BoardBento.astro';
 
-interface B { label: string; image?: ImageMetadata; alt?: string; ratio: string; size: 'full' | 'half'; }
+interface Single { label: string; image?: ImageMetadata; alt?: string; ratio: string; size: 'full' | 'half'; }
+interface Bento { label: string; layout: 'pair' | 'pair-tall' | 'quad'; tiles: { image: ImageMetadata; alt: string }[]; }
+type B = Single | Bento;
+const isBento = (b: B): b is Bento => 'tiles' in b;
 interface Brand {
   id: string; name: string; line: string; gradient: string[];
   type?: { display: string; text: string }; related?: string; boards: B[];
@@ -48,10 +52,9 @@ const grad = (g: string[]) => `linear-gradient(45deg, ${g.join(', ')})`;
           </div>
         </div>
         <div class="grid sb-boards">
-          <div class="sb-b full"><Board {...first} /></div>
-          {rest.map((x) => (
-            <div class:list={['sb-b', x.size]}><Board {...x} sizes={x.size === 'half' ? '(min-width: 800px) 48vw, 100vw' : '96vw'} /></div>
-          ))}
+          {[first, ...rest].map((x, i) => isBento(x)
+            ? <div class="sb-b full"><BoardBento {...x} /></div>
+            : <div class:list={['sb-b', i === 0 ? 'full' : x.size]}><Board {...x} sizes={i > 0 && x.size === 'half' ? '(min-width: 800px) 48vw, 100vw' : '96vw'} /></div>)}
         </div>
         <div class="grid sb-next-row" hidden data-sb-next-row>
           <button type="button" class="pill ghost sb-next" data-sb-go={next.id}>Next: {next.name} <span aria-hidden="true">→</span></button>

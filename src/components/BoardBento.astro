@@ -1,0 +1,45 @@
+---
+// A board's panels as separate tiles, arranged like the original board on desktop and stacked on phones,
+// so each image stays sharp and readable at any width.
+//  pair:      a | b
+//  pair-tall: a | c
+//             b | c
+//  quad:      a | b | c
+//             d |  e
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { layout: 'pair' | 'pair-tall' | 'quad'; tiles: { image: ImageMetadata; alt: string }[]; label: string; }
+const { layout, tiles, label } = Astro.props;
+const areas = ['a', 'b', 'c', 'd', 'e'];
+const sizes = '(min-width: 800px) 48vw, 100vw';
+---
+<div class:list={['bb', `bb-${layout}`]} role="group" aria-label={label}>
+  {tiles.map((t, i) => (
+    <div class="bb-tile" style={`grid-area: ${areas[i]}`}>
+      <Image src={t.image} alt={t.alt} widths={[500, 800, 1200, 1600, 2000]} sizes={sizes} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .bb { display: grid; gap: var(--gutter); }
+  .bb-tile { border-radius: var(--radius); overflow: hidden; min-height: 0; }
+  .bb-tile :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .bb-pair { grid-template-columns: 1fr 1fr; grid-template-areas: 'a b'; }
+  .bb-pair .bb-tile :global(img) { height: auto; }
+  /* The board's own proportions: the row heights follow the left column, the tall tile fills the right */
+  .bb-pair-tall { grid-template-columns: 1fr 1fr; grid-template-areas: 'a c' 'b c'; aspect-ratio: 16 / 9; }
+  .bb-quad { grid-template-columns: 2fr 1fr 1fr; grid-template-areas: 'a b c' 'd e e'; aspect-ratio: 16 / 9; }
+
+  @media (max-width: 800px) {
+    .bb-pair, .bb-pair-tall, .bb-quad { grid-template-columns: 1fr; grid-template-areas: none; aspect-ratio: auto; }
+    .bb-tile { grid-area: auto !important; }
+    .bb-tile :global(img) { height: auto; }
+    /* quad: the two small tiles sit side by side */
+    .bb-quad { grid-template-columns: 1fr 1fr; }
+    .bb-quad .bb-tile:nth-child(1), .bb-quad .bb-tile:nth-child(4), .bb-quad .bb-tile:nth-child(5) { grid-column: 1 / -1 !important; }
+    .bb-quad .bb-tile:nth-child(2) :global(img), .bb-quad .bb-tile:nth-child(3) :global(img) { aspect-ratio: 950 / 1105; height: auto; }
+  }
+</style>
