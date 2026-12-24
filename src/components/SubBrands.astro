@@ -15,7 +15,7 @@ interface Brand {
 }
 interface Props { brands: Brand[]; related: Record<string, { title: string; client: string }>; }
 const { brands, related } = Astro.props;
-const grad = (g: string[]) => `linear-gradient(120deg, ${g.join(', ')})`;
+const grad = (g: string[]) => `linear-gradient(45deg, ${g.join(', ')})`;
 ---
 <section class="sb" data-subbrands aria-labelledby="sb-h">
   <div class="grid sb-bar" data-reveal>
