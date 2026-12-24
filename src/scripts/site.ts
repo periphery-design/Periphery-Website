@@ -381,15 +381,15 @@ if (logo && pupil && !reduceMotion) {
   }, 2500 + Math.random() * 4500);
   schedule();
 
-  /* ---------- Logo intro, as the loader lifts: "the glance" ----------
+  /* ---------- Logo intro, as the homepage opens: "the glance" ----------
      Quiet on purpose: the wordmark settles in (a short fade and a small rise), then the eye opens, glances to the
      left edge, then the right, and comes back to the centre. "Vision beyond the center" in about two seconds,
-     using only what's already in the logo. Meanwhile the case-study cards slide up in close sequence under it. First load only (it runs off the
-     loader); reduced motion has no loader, so no intro. */
+     using only what's already in the logo. Meanwhile the case-study cards slide up in close sequence under it. Every load of the homepage
+     (Base.astro sets intro-pending in the head); none with reduced motion. */
   const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease-entrance').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)';
   const reel = document.querySelector<HTMLElement>('.hd-reel');
-  // base: after the loader, wait until its sheet has mostly faded so the entrance is actually seen
-  const base = 320;
+  // base: a beat after first paint, so the entrance is actually seen
+  const base = 150;
   let timers: number[] = [];
   const at = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, base + ms)); };
   const look = (x: number) => { tx = x; ty = 0; if (!running) { running = true; requestAnimationFrame(tick); } };
@@ -414,22 +414,12 @@ if (logo && pupil && !reduceMotion) {
     at(2550, () => blink());                                         // a blink to close the thought
     at(2800, () => { lerp = 0.12; intro = false; });
   };
-  // TEMP (wireframe only): replay the intro without reloading
-  const rp = document.createElement('button');
-  rp.type = 'button'; rp.textContent = 'Replay intro';
-  rp.setAttribute('style', 'position:fixed;left:1rem;bottom:1rem;z-index:50;border:0;border-radius:999px;padding:.6rem .9rem;cursor:pointer;background:var(--fg);color:var(--bg);font:500 .75rem/1 var(--font-body)');
-  rp.addEventListener('click', () => { scrollTo({ top: 0 }); intro = true; glance(); });
-  document.body.appendChild(rp);
-
   const runIntro = () => {
     intro = true;
     glance();
     document.documentElement.classList.remove('intro-pending');   // the first (hidden) frame is already set
   };
-  if (document.documentElement.classList.contains('intro-pending')) {
-    if ((window as unknown as { __introReady?: boolean }).__introReady) runIntro();
-    else window.addEventListener('intro:reveal', runIntro, { once: true });
-  }
+  if (document.documentElement.classList.contains('intro-pending')) runIntro();   // set in the head (Base.astro)
 }
 
 /* ---------- Wireframe 4: the header logo drops in once the big wordmark has gone ----------

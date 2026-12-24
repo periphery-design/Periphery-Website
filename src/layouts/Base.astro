@@ -5,7 +5,6 @@ import interUrl from '../assets/fonts/inter-variable.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-import Loader from '../components/Loader.astro';   // loading screen on every load of pages that pass intro (the homepage)
 interface Props { title?: string; description?: string; forceTheme?: 'dark' | 'light'; dock?: boolean; intro?: boolean; }
 const { title, description = 'Periphery Studio — campaigns and ideas for brands.', forceTheme, dock = false, intro = false } = Astro.props;
 const fullTitle = title ? `${title} — Periphery Studio` : 'Periphery Studio';
@@ -42,9 +41,19 @@ const fullTitle = title ? `${title} — Periphery Studio` : 'Periphery Studio';
         else e.viewTransition.skipTransition();
       });
     </script>
+    <!-- Pages that pass intro (the homepage) open with the logo intro (site.ts): hide the wordmark and reel before
+         first paint so they can settle in. Not with reduced motion; a safety net shows them if the script never runs.
+         (The loading screen, components/Loader.astro, is switched off for now.) -->
+    {intro && (
+      <script is:inline>
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('intro-pending');
+          setTimeout(() => document.documentElement.classList.remove('intro-pending'), 3000);
+        }
+      </script>
+    )}
   </head>
   <body>
-    {intro && <Loader />}
     <a class="skip-link" href="#main">Skip to content</a>
     <Header themeLocked={!!forceTheme} />
     <main id="main">
