@@ -1,0 +1,16 @@
+---
+// One presentation board: the image if it has arrived, otherwise a labelled grey stand-in at the board's shape.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Placeholder from './Placeholder.astro';
+
+interface Props { label: string; image?: ImageMetadata; alt?: string; ratio?: string; sizes?: string; }
+const { label, image, alt, ratio = '16 / 9', sizes = '96vw' } = Astro.props;
+---
+{image
+  ? <Image class="board-img" src={image} alt={alt ?? label} widths={[600, 1000, 1600, 2400, 3200]} sizes={sizes} />
+  : <Placeholder label={label} ratio={ratio} />}
+
+<style>
+  .board-img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+</style>

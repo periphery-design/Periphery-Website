@@ -111,6 +111,38 @@ const projects = defineCollection({
         sections: z.array(z.object({ heading: z.string().optional(), paragraphs: z.array(z.string()) })).default([]),
         mediaSide: z.enum(['left', 'right']).default('left'),
       }),
+      // board: one presentation board, full width or half. The image is optional: with none, a labelled grey
+      // stand-in shows (used while a project's boards are still being exported).
+      z.object({
+        type: z.literal('board'),
+        label: z.string(),                      // what the board shows (stand-in label, and alt text if no alt)
+        image: image().optional(),
+        alt: z.string().optional(),
+        ratio: z.string().regex(/^\d+ \/ \d+$/).default('16 / 9'),
+        size: z.enum(['full', 'half']).default('full'),
+      }),
+      // subbrands: a brand family. One tab per sub-brand; every panel uses the same layout so the shared system
+      // shows as you flip between them. Each tab has its own link (#id). Boards may be stand-ins (see 'board').
+      z.object({
+        type: z.literal('subbrands'),
+        heading: z.string().optional(),
+        text: z.string().optional(),
+        brands: z.array(z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          name: z.string(),
+          line: z.string(),                                         // one sentence on this sub-brand's role/voice
+          gradient: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(2).max(3),   // tab chip, from its title board
+          type: z.object({ display: z.string(), text: z.string() }).optional(),   // its own type pairing
+          related: z.string().optional(),                           // slug of a campaign for this sub-brand
+          boards: z.array(z.object({
+            label: z.string(),
+            image: image().optional(),
+            alt: z.string().optional(),
+            ratio: z.string().regex(/^\d+ \/ \d+$/).default('16 / 9'),
+            size: z.enum(['full', 'half']).default('half'),
+          })).min(1),
+        })).min(2),
+      }),
       // sequence: two frame-by-frame animations side by side, driven by one clock so they change on the same
       // tick (two GIFs drift). Both sides need the same number of frames. Pauses off-screen; static for reduced motion.
       z.object({
