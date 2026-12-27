@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import Placeholder from '../../components/Placeholder.astro';
 import Board from '../../components/Board.astro';
+import Palette from '../../components/Palette.astro';
 import SubBrands from '../../components/SubBrands.astro';
 
 export async function getStaticPaths() {
@@ -240,6 +241,8 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
             </div>
           ) : b.type === 'board' ? (
             <div class="grid img-block" data-reveal><div class:list={['board-cell', b.size]}><Board label={b.label} image={b.image} alt={b.alt} ratio={b.ratio} sizes={b.size === 'half' ? '(min-width: 800px) 50vw, 100vw' : '96vw'} /></div></div>
+          ) : b.type === 'palette' ? (
+            <Palette label={b.label} core={b.core} support={b.support} brands={b.brands} />
           ) : b.type === 'subbrands' ? (
             <div class="story">
               <div class="grid band" data-reveal>

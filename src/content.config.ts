@@ -8,6 +8,11 @@ const projects = defineCollection({
     // One block in a project's gallery.
     //  image: an image on its own ("full" width or "half")
     //  split: an image with live text beside it, replacing text that used to be baked into a board
+    const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+    const colour = z.object({
+      name: z.string(), hex, pms: z.string().optional(), cmyk: z.string().optional(), rgb: z.string().optional(),
+      ink: hex.optional(),
+    });
     const block = z.discriminatedUnion('type', [
       z.object({
         type: z.literal('image'),
@@ -70,6 +75,23 @@ const projects = defineCollection({
           cmyk: z.string().optional(),
           rgb: z.string().optional(),
         })).min(1).max(4),
+      }),
+      // palette: a full brand palette built in code, after the owner's palette board. `core` are the tall cards
+      // (the first is the wide lead colour), `support` the short chips, `brands` one column per sub-brand with its
+      // colour, two tints (light, dark) and gradient. `ink` is the text colour on a card (white by default).
+      z.object({
+        type: z.literal('palette'),
+        label: z.string().optional(),
+        core: z.array(colour).min(1).max(4),
+        support: z.array(colour).max(5).default([]),
+        brands: z.array(z.object({
+          name: z.string(),
+          line: z.string(),
+          inspired: z.string().optional(),
+          colour,
+          tints: z.array(hex).length(2),
+          gradient: z.array(hex).min(2).max(5),
+        })).max(3).default([]),
       }),
       // trio: one main image (8 columns) beside two stacked images (4 columns). The pair sets the height;
       // the main image is centred on a panel of colour `bg`, so flat-background cards line up seamlessly.

@@ -56,6 +56,38 @@ gallery:
     heading: "One system"
     paragraphs:
       - "Underneath every brand runs the same toolkit: the palette, the gradient, the layout of a cover, a box or a business card, and one icon library. Change the colour and the display face, and the same system becomes a different brand."   # DRAFT
+  - type: palette
+    label: "Colour palette"
+    core:
+      - { name: "Bio-Techne Blue", pms: "293 C", cmyk: "100, 80, 12, 3", rgb: "0, 52, 183", hex: "#0034B7" }   # board label reads #00347B (digits swapped); the swatch and RGB are #0034B7
+      - { name: "Midnight Blue", pms: "2147 C", cmyk: "100, 93, 24, 15", rgb: "0, 33, 115", hex: "#002173" }
+      - { name: "Protocol Blue", pms: "2194 C", cmyk: "86, 51, 0, 0", rgb: "3, 115, 255", hex: "#0373FF" }
+      - { name: "Light Gray", pms: "Cool Gray 1C", cmyk: "0, 0, 0, 7", rgb: "237, 237, 237", hex: "#EDEDEE", ink: "#8C8C8C" }
+    support:
+      - { name: "Clarity Cyan", pms: "2198 C", cmyk: "63, 0, 10, 0", rgb: "48, 209, 255", hex: "#30D1FF", ink: "#002173" }
+      - { name: "Quantum Green", pms: "2297 C", cmyk: "21, 0, 100, 0", rgb: "201, 255, 0", hex: "#C9FF00", ink: "#002173" }
+      - { name: "Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#000000" }
+      - { name: "50% Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#6C6D71" }    # board repeats the Black values here
+      - { name: "25% Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#A7A9AD", ink: "#111111" }
+    brands:
+      - name: "R&D Systems"
+        line: "Balances trust with empathy and care."
+        inspired: "ProteinSimple"
+        colour: { name: "R&D Orange", pms: "1645 C", cmyk: "63, 0, 10, 0", rgb: "255, 91, 53", hex: "#FF5B35" }   # board repeats Clarity Cyan's CMYK
+        tints: ["#FF8266", "#FF390F"]
+        gradient: ["#0B3FBF", "#5B2E9D", "#B5456D", "#F57752"]
+      - name: "Bio-Techne Spatial"
+        line: "Rooted in fluorescence and light-based discovery."
+        inspired: "Lunaphore"
+        colour: { name: "BTS Teal", pms: "319 C", cmyk: "52, 0, 17, 0", rgb: "0, 255, 246", hex: "#00FFF6", ink: "#002173" }
+        tints: ["#00E0D9", "#02A09A"]
+        gradient: ["#0130A7", "#166AEB", "#3DB8FA", "#5DF8F4"]
+      - name: "Bio-Techne Diagnostics"
+        line: "Confidence through clinical precision."
+        inspired: "BiosPacific"
+        colour: { name: "BTD Purple", pms: "7442 C", cmyk: "63, 81, 0, 0", rgb: "138, 43, 226", hex: "#8A2BE2" }
+        tints: ["#A660EA", "#6917B2"]
+        gradient: ["#0138B3", "#6F30D2", "#A237DF", "#C74EE6"]
   - type: board
     label: "The system"
     image: "../../assets/projects/biotechne-brand/system.jpg"
