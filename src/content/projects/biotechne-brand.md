@@ -67,13 +67,13 @@ gallery:
       - { name: "Clarity Cyan", pms: "2198 C", cmyk: "63, 0, 10, 0", rgb: "48, 209, 255", hex: "#30D1FF", ink: "#002173" }
       - { name: "Quantum Green", pms: "2297 C", cmyk: "21, 0, 100, 0", rgb: "201, 255, 0", hex: "#C9FF00", ink: "#002173" }
       - { name: "Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#000000" }
-      - { name: "50% Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#6C6D71" }    # board repeats the Black values here
-      - { name: "25% Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#A7A9AD", ink: "#111111" }
+      - { name: "50% Black", pms: "Black C, 50%", cmyk: "30, 30, 30, 50", rgb: "108, 109, 113", hex: "#6C6D71" }   # board repeated solid Black values; CMYK = 50% tint of the Black build, RGB from the swatch
+      - { name: "25% Black", pms: "Black C, 25%", cmyk: "15, 15, 15, 25", rgb: "167, 169, 173", hex: "#A7A9AD", ink: "#111111" }   # as above, 25% tint
     brands:
       - name: "R&D Systems"
         line: "Balances trust with empathy and care."
         inspired: "ProteinSimple"
-        colour: { name: "R&D Orange", pms: "1645 C", cmyk: "63, 0, 10, 0", rgb: "255, 91, 53", hex: "#FF5B35" }   # board repeats Clarity Cyan's CMYK
+        colour: { name: "R&D Orange", pms: "1645 C", cmyk: "0, 64, 79, 0", rgb: "255, 91, 53", hex: "#FF5B35" }   # board repeated Clarity Cyan's CMYK; this is converted from the RGB, confirm against the Pantone 1645 C bridge
         tints: ["#FF8266", "#FF390F"]
         gradient: ["#0B3FBF", "#5B2E9D", "#B5456D", "#F57752"]
       - name: "Bio-Techne Spatial"
