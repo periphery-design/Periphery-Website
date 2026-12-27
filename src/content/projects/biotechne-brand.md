@@ -38,7 +38,7 @@ gallery:
       - "We started with the 2022 state of the brand: every logo, brochure, ad and stand from across the company, side by side. Lots of good creative, and no cohesion."   # DRAFT, built on boards 2 and 3
   - type: board
     label: "The audit"
-    image: "../../assets/projects/biotechne-brand/audit.jpg"
+    image: "../../assets/projects/biotechne-brand/audit.png"
     alt: "Board titled “2022 State of the Brand: 27+ Fragmented Brands Co-Existing”, with a grid of legacy logos including Cliniqa, Lunaphore, ACD, Eurocell, PrimeGene, Bionostics, Boston Biochem and Atlanta Biologicals."
   - type: board
     label: "Creative without cohesion"
@@ -50,44 +50,56 @@ gallery:
       - "Bio-Techne leads as the masterbrand. The legacy brands move down to the product level, and three sub-brands sit beside it: R&D Systems, Spatial and Diagnostics. Each one gets its own colour, set off by a single slash."   # DRAFT, built on boards 4 and 5 ("Shifting the legacy brands to the product brand level")
   - type: board
     label: "The architecture"
-    image: "../../assets/projects/biotechne-brand/architecture.jpg"
+    image: "../../assets/projects/biotechne-brand/architecture.png"
     alt: "The 2026 brand launch lockup on a blue gradient: Bio-Techne, R&D Systems by Bio-Techne, Bio-Techne Spatial and Bio-Techne Diagnostics, divided by orange, cyan and violet slashes."
   - type: text
     heading: "One system"
     paragraphs:
       - "Underneath every brand runs the same toolkit: the palette, the gradient, the layout of a cover, a box or a business card, and one icon library. Change the colour and the display face, and the same system becomes a different brand."   # DRAFT
-  - type: palette
+  # Colour palette built in code (Palette.astro), switched off 2026-12-27 in favour of the owner's own boards below.
+  # To turn it back on, uncomment this block.
+  # - type: palette
+  #   label: "Colour palette"
+  #   core:
+  #     - { name: "Bio-Techne Blue", pms: "293 C", cmyk: "100, 80, 12, 3", rgb: "0, 52, 183", hex: "#0034B7" }   # board label reads #00347B (digits swapped); the swatch and RGB are #0034B7
+  #     - { name: "Midnight Blue", pms: "2147 C", cmyk: "100, 93, 24, 15", rgb: "0, 33, 115", hex: "#002173" }
+  #     - { name: "Protocol Blue", pms: "2194 C", cmyk: "86, 51, 0, 0", rgb: "3, 115, 255", hex: "#0373FF" }
+  #     - { name: "Light Gray", pms: "Cool Gray 1C", cmyk: "0, 0, 0, 7", rgb: "237, 237, 237", hex: "#EDEDEE", ink: "#8C8C8C" }
+  #   support:
+  #     - { name: "Clarity Cyan", pms: "2198 C", cmyk: "63, 0, 10, 0", rgb: "48, 209, 255", hex: "#30D1FF", ink: "#002173" }
+  #     - { name: "Quantum Green", pms: "2297 C", cmyk: "21, 0, 100, 0", rgb: "201, 255, 0", hex: "#C9FF00", ink: "#002173" }
+  #     - { name: "Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#000000" }
+  #     - { name: "50% Black", pms: "Black C, 50%", cmyk: "30, 30, 30, 50", rgb: "108, 109, 113", hex: "#6C6D71" }   # board repeated solid Black values; CMYK = 50% tint of the Black build, RGB from the swatch
+  #     - { name: "25% Black", pms: "Black C, 25%", cmyk: "15, 15, 15, 25", rgb: "167, 169, 173", hex: "#A7A9AD", ink: "#111111" }   # as above, 25% tint
+  #   brands:
+  #     - name: "R&D Systems"
+  #       line: "Balances trust with empathy and care."
+  #       inspired: "ProteinSimple"
+  #       colour: { name: "R&D Orange", pms: "1645 C", cmyk: "0, 64, 79, 0", rgb: "255, 91, 53", hex: "#FF5B35" }   # board repeated Clarity Cyan's CMYK; this is converted from the RGB, confirm against the Pantone 1645 C bridge
+  #       tints: ["#FF8266", "#FF390F"]
+  #       gradient: ["#0B3FBF", "#5B2E9D", "#B5456D", "#F57752"]
+  #     - name: "Bio-Techne Spatial"
+  #       line: "Rooted in fluorescence and light-based discovery."
+  #       inspired: "Lunaphore"
+  #       colour: { name: "BTS Teal", pms: "319 C", cmyk: "52, 0, 17, 0", rgb: "0, 255, 246", hex: "#00FFF6", ink: "#002173" }
+  #       tints: ["#00E0D9", "#02A09A"]
+  #       gradient: ["#0130A7", "#166AEB", "#3DB8FA", "#5DF8F4"]
+  #     - name: "Bio-Techne Diagnostics"
+  #       line: "Confidence through clinical precision."
+  #       inspired: "BiosPacific"
+  #       colour: { name: "BTD Purple", pms: "7442 C", cmyk: "63, 81, 0, 0", rgb: "138, 43, 226", hex: "#8A2BE2" }
+  #       tints: ["#A660EA", "#6917B2"]
+  #       gradient: ["#0138B3", "#6F30D2", "#A237DF", "#C74EE6"]
+  - type: board
     label: "Colour palette"
-    core:
-      - { name: "Bio-Techne Blue", pms: "293 C", cmyk: "100, 80, 12, 3", rgb: "0, 52, 183", hex: "#0034B7" }   # board label reads #00347B (digits swapped); the swatch and RGB are #0034B7
-      - { name: "Midnight Blue", pms: "2147 C", cmyk: "100, 93, 24, 15", rgb: "0, 33, 115", hex: "#002173" }
-      - { name: "Protocol Blue", pms: "2194 C", cmyk: "86, 51, 0, 0", rgb: "3, 115, 255", hex: "#0373FF" }
-      - { name: "Light Gray", pms: "Cool Gray 1C", cmyk: "0, 0, 0, 7", rgb: "237, 237, 237", hex: "#EDEDEE", ink: "#8C8C8C" }
-    support:
-      - { name: "Clarity Cyan", pms: "2198 C", cmyk: "63, 0, 10, 0", rgb: "48, 209, 255", hex: "#30D1FF", ink: "#002173" }
-      - { name: "Quantum Green", pms: "2297 C", cmyk: "21, 0, 100, 0", rgb: "201, 255, 0", hex: "#C9FF00", ink: "#002173" }
-      - { name: "Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#000000" }
-      - { name: "50% Black", pms: "Black C, 50%", cmyk: "30, 30, 30, 50", rgb: "108, 109, 113", hex: "#6C6D71" }   # board repeated solid Black values; CMYK = 50% tint of the Black build, RGB from the swatch
-      - { name: "25% Black", pms: "Black C, 25%", cmyk: "15, 15, 15, 25", rgb: "167, 169, 173", hex: "#A7A9AD", ink: "#111111" }   # as above, 25% tint
-    brands:
-      - name: "R&D Systems"
-        line: "Balances trust with empathy and care."
-        inspired: "ProteinSimple"
-        colour: { name: "R&D Orange", pms: "1645 C", cmyk: "0, 64, 79, 0", rgb: "255, 91, 53", hex: "#FF5B35" }   # board repeated Clarity Cyan's CMYK; this is converted from the RGB, confirm against the Pantone 1645 C bridge
-        tints: ["#FF8266", "#FF390F"]
-        gradient: ["#0B3FBF", "#5B2E9D", "#B5456D", "#F57752"]
-      - name: "Bio-Techne Spatial"
-        line: "Rooted in fluorescence and light-based discovery."
-        inspired: "Lunaphore"
-        colour: { name: "BTS Teal", pms: "319 C", cmyk: "52, 0, 17, 0", rgb: "0, 255, 246", hex: "#00FFF6", ink: "#002173" }
-        tints: ["#00E0D9", "#02A09A"]
-        gradient: ["#0130A7", "#166AEB", "#3DB8FA", "#5DF8F4"]
-      - name: "Bio-Techne Diagnostics"
-        line: "Confidence through clinical precision."
-        inspired: "BiosPacific"
-        colour: { name: "BTD Purple", pms: "7442 C", cmyk: "63, 81, 0, 0", rgb: "138, 43, 226", hex: "#8A2BE2" }
-        tints: ["#A660EA", "#6917B2"]
-        gradient: ["#0138B3", "#6F30D2", "#A237DF", "#C74EE6"]
+    image: "../../assets/projects/biotechne-brand/palette.png"
+    alt: "The Bio-Techne colour tint table: each core colour, Bio-Techne Blue, Midnight Blue, Protocol Blue, Clarity Cyan and grey, stepped from light tints to dark shades with hex values."
+    size: full
+  - type: board
+    label: "Gradient"
+    image: "../../assets/projects/biotechne-brand/gradient.jpg"
+    alt: "The masterbrand gradient, Midnight Blue through Bio-Techne Blue and Protocol Blue to Clarity Cyan, with each colour marked by a circle."
+    size: full
   - type: board
     label: "The system"
     image: "../../assets/projects/biotechne-brand/system.jpg"
@@ -110,20 +122,22 @@ gallery:
         related: biotechne-emea-murals
         boards:
           - { label: "Bio-Techne: title board", image: "../../assets/projects/biotechne-brand/bt-title.jpg", alt: "The Bio-Techne wordmark in white on a deep blue gradient.", size: full }
-          - label: "Bio-Techne: type"
-            layout: pair
+          - { label: "Bio-Techne: typography", image: "../../assets/projects/biotechne-brand/bt-typography.png", alt: "Type specimens on blue: Inter, the primary typeface in 9 weights, and PX Grotesk Italic, the display typeface in 2 weights, set in yellow-green.", size: full }
+          - { label: "Bio-Techne: brand highlights", image: "../../assets/projects/biotechne-brand/bt-highlights.jpg", alt: "Four brand applications: a blue business card, a LinkedIn page, a tote bag reading “Tools that move science forward” and a brochure spread.", size: full }
+          - label: "Bio-Techne: lab photography"
+            layout: six
             tiles:
-              - { image: "../../assets/projects/biotechne-brand/bt-type-1.png", alt: "Type specimen: Inter, the primary typeface, 9 weights and 18 styles." }
-              - { image: "../../assets/projects/biotechne-brand/bt-type-2.png", alt: "Type specimen: Px Grotesk Italic, the display typeface, set in yellow-green on navy." }
-          - label: "Bio-Techne: digital and people"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/bt-digital-1.jpg", alt: "A hand holding a phone showing a Bio-Techne 50 years social post." }
-              - { image: "../../assets/projects/biotechne-brand/bt-digital-2.jpg", alt: "A laptop on dark navy showing the Bio-Techne homepage: “Empowering Scientists and Clinicians to Reach Better Answers”." }
-              - { image: "../../assets/projects/biotechne-brand/bt-digital-3.jpg", alt: "A close portrait of a scientist in safety glasses, lit in blue." }
-          - { label: "Bio-Techne: lab photography", image: "../../assets/projects/biotechne-brand/bt-lab.jpg", alt: "A gloved hand reaching across rows of petri dishes filled with blue liquid." }
-          - { label: "Bio-Techne: in the lab", image: "../../assets/projects/biotechne-brand/bt-lab-2.jpg", alt: "A multichannel pipette dispensing blue liquid into a dish beside a well plate." }
+              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-1.jpg", alt: "A gloved hand holding a small sample tube under a pipette." }
+              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-2.jpg", alt: "A scientist in safety glasses holding a sample tube up to her eye." }
+              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-3.jpg", alt: "A scientist at a microscope, seen through lab shelving." }
+              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-4.jpg", alt: "A scientist looking up at a well plate held overhead." }
+              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-5.jpg", alt: "A multichannel pipette dispensing blue liquid into a dish beside a well plate." }
+              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-6.jpg", alt: "A gloved hand labelling a vial above rows of blue-capped vials." }
+          - { label: "Bio-Techne: website", image: "../../assets/projects/biotechne-brand/bt-website.jpg", alt: "A laptop on dark navy showing the new Bio-Techne homepage, “Empowering Scientists and Clinicians to Reach Better Answers”, with DNA strands around it.", size: full }
+          - { label: "Bio-Techne: mobile", image: "../../assets/projects/biotechne-brand/bt-mobiles.jpg", alt: "Rows of phones showing Bio-Techne mobile pages and product content.", size: half }
+          - { label: "Bio-Techne: tablets", image: "../../assets/projects/biotechne-brand/bt-tablets.jpg", alt: "Three tablets showing Bio-Techne digital content: product design, “The Environment” and a facility story.", size: half }
           - { label: "Bio-Techne: event stage", image: "../../assets/projects/biotechne-brand/bt-event.jpg", alt: "A conference stage with a huge blue screen showing the Bio-Techne wordmark over 3D cell imagery, an audience in silhouette.", size: full }
+          - { label: "Bio-Techne: tradeshow", image: "../../assets/projects/biotechne-brand/bt-tradeshow.jpg", alt: "A Bio-Techne tradeshow booth built from tall glowing blue rings, with white counters and screens.", size: full }
           - label: "Bio-Techne: product"
             layout: pair-tall
             tiles:
@@ -136,6 +150,7 @@ gallery:
               - { image: "../../assets/projects/biotechne-brand/bt-science-1.jpg", alt: "Rendered blue proteins on a cell surface." }
               - { image: "../../assets/projects/biotechne-brand/bt-science-2.jpg", alt: "Clusters of blue cells under glass." }
               - { image: "../../assets/projects/biotechne-brand/bt-science-3.jpg", alt: "A green branching molecular structure on blue." }
+          - { label: "Bio-Techne: brochure covers", image: "../../assets/projects/biotechne-brand/bt-brochures.jpg", alt: "Three report covers on blue: an Annual Report, “Advancing Science, Powering Growth” and a Corporate Sustainability Report.", size: full }
           - { label: "Bio-Techne: literature", image: "../../assets/projects/biotechne-brand/bt-literature.jpg", alt: "A brochure spread in blue: “Better Solutions for Better Science”, with blue cell renders.", size: full }
       - id: rnd-systems
         name: "R&D Systems"

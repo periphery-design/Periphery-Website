@@ -161,10 +161,11 @@ const projects = defineCollection({
             //  pair:      two side by side (e.g. the two type cards)
             //  pair-tall: two stacked on the left, one tall on the right
             //  quad:      a wide tile and two small ones on top, two wide tiles below
+            //  six:       six photos, three across and two down (16:10 each)
             z.object({
               label: z.string(),
-              layout: z.enum(['pair', 'pair-tall', 'quad']),
-              tiles: z.array(z.object({ image: image(), alt: z.string() })).min(2).max(5),
+              layout: z.enum(['pair', 'pair-tall', 'quad', 'six']),
+              tiles: z.array(z.object({ image: image(), alt: z.string() })).min(2).max(6),
             }),
             // a single board (checked after bento, which it would otherwise swallow)
             z.object({
