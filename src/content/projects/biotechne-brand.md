@@ -19,9 +19,9 @@ kind: client
 accent: "#0053df"   # masterbrand blue, sampled from the title board
 cover: "../../assets/projects/biotechne-brand/cover.jpg"
 coverAlt: "Title board on a blue gradient with rendered DNA strands: “Building a New Genetic Blueprint for the Bio-Techne Brand”, with a line from 2022, Fragmented Identities, to 2026, Brand Unification."
-homeCard:   # portrait crop of a 16:9 board: the petri-dish shot crops cleanly (the title boards clip the wordmark)
-  image: "../../assets/projects/biotechne-brand/bt-lab.jpg"
-  focus: "62% 50%"
+homeCard:   # the tall product render from the Figma layout: already portrait, so the 4:5 card barely crops it
+  image: "../../assets/projects/biotechne-brand/bt-product-3.jpg"
+  focus: "50% 50%"
 carousel:
   - "../../assets/projects/biotechne-brand/rd-title.jpg"
   - "../../assets/projects/biotechne-brand/sp-title.jpg"
