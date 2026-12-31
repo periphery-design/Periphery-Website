@@ -25,7 +25,7 @@ const sizes = layout === 'six' ? '(min-width: 800px) 32vw, (min-width: 561px) 48
 </div>
 
 <style>
-  .bb { display: grid; gap: var(--gutter); }
+  .bb { display: grid; gap: var(--img-gap, var(--gutter)); }   /* same gap inside a board as between boards */
   .bb-tile { border-radius: var(--radius); overflow: hidden; min-height: 0; }
   .bb-tile :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
 

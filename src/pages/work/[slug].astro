@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import Placeholder from '../../components/Placeholder.astro';
 import Board from '../../components/Board.astro';
 import Palette from '../../components/Palette.astro';
+import BoardBento from '../../components/BoardBento.astro';
 import SubBrands from '../../components/SubBrands.astro';
 
 export async function getStaticPaths() {
@@ -17,7 +18,6 @@ interface Props { project: CollectionEntry<'projects'>; next: CollectionEntry<'p
 const { project, next } = Astro.props;
 const d = project.data;
 // Titles of other campaigns, for sub-brand tabs that link to one
-const related = Object.fromEntries((await getCollection('projects')).map((p) => [p.id, { title: p.data.title, client: p.data.client }]));
 // Swatch label colour: dark ink on light colours, white on dark ones (WCAG relative luminance)
 const lum = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -245,12 +245,16 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
             <Palette label={b.label} core={b.core} support={b.support} brands={b.brands} />
           ) : b.type === 'subbrands' ? (
             <div class="story">
-              <div class="grid band" data-reveal>
-                <h2 id="sb-h" class="band-h">{b.heading ?? 'The family'}</h2>
-                {b.text && <p class="band-text">{b.text}</p>}
-              </div>
-              <SubBrands brands={b.brands} related={related} />
+              {(b.heading || b.paragraphs.length > 0) && (
+                <div class="grid band" data-reveal>
+                  {b.heading ? <h2 class="band-h">{b.heading}</h2> : <span class="band-h" aria-hidden="true"></span>}
+                  <div class="band-text prose">{b.paragraphs.map((t) => <p>{t}</p>)}</div>
+                </div>
+              )}
+              <SubBrands brands={b.brands} open={b.open} />
             </div>
+          ) : b.type === 'tiles' ? (
+            <div class="grid img-block" data-reveal><div class="board-cell full"><BoardBento label={b.label} layout={b.layout} tiles={b.tiles} /></div></div>
           ) : b.type === 'grid' && b.row ? (
             <div class="grid" data-reveal>
               <div class="trio-row">

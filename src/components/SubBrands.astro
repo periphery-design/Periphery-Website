@@ -1,63 +1,82 @@
 ---
-// A brand family as tabs: one per sub-brand, each panel in the same layout (title board, its own type pairing,
-// then its boards), so the shared system reads as you flip between them. The section heading (#sb-h) sits just
-// before it, in the case-study template.
-// Tabs follow the ARIA tabs pattern: click/tap, or arrow keys / Home / End once a tab has focus. Each tab has its
-// own link (#id), so a sub-brand can be sent on its own; the browser's back button walks back through them.
-// Without JavaScript every panel shows, one after another.
+// A brand family as cards: one 4:5 card per sub-brand, each opening that sub-brand's section underneath, one at
+// a time (click the open card again to close it). The cards move like the homepage case-study cards: on hover
+// the card grows a little and lifts on a very faint shadow; pressed, it gives a touch. Once a section is open,
+// its card stays lifted and the others step back.
+// Each section has its own link (#id), so a sub-brand can be sent on its own; back/forward walk through them.
+// Keyboard: the cards are buttons (Enter / Space). Phones: the cards sit in a sideways swipe row.
+// Without JavaScript the cards are plain links and every section shows, one after another.
+// A section is a list of items: text bands (under the image they describe), boards, tiles, and a still + film pair.
+import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Board from './Board.astro';
 import BoardBento from './BoardBento.astro';
 
-interface Single { label: string; image?: ImageMetadata; alt?: string; ratio: string; size: 'full' | 'half'; }
-interface Bento { label: string; layout: 'pair' | 'pair-tall' | 'quad'; tiles: { image: ImageMetadata; alt: string }[]; }
-type B = Single | Bento;
-const isBento = (b: B): b is Bento => 'tiles' in b;
-interface Brand {
-  id: string; name: string; line: string; gradient: string[];
-  type?: { display: string; text: string }; related?: string; boards: B[];
-}
-interface Props { brands: Brand[]; related: Record<string, { title: string; client: string }>; }
-const { brands, related } = Astro.props;
-const grad = (g: string[]) => `linear-gradient(45deg, ${g.join(', ')})`;
+type Tile = { image: ImageMetadata; alt: string };
+type Film = { label: string; image: ImageMetadata; alt: string; video: string; poster: string; videoLabel: string };
+type Text = { heading: string; paragraphs: string[] };
+type Tiles = { label: string; layout: 'pair' | 'pair-tall' | 'quad' | 'six'; tiles: Tile[] };
+type Single = { label: string; image: ImageMetadata; alt: string };
+type Item = Film | Text | Tiles | Single;
+interface Brand { id: string; name: string; card: ImageMetadata; items: Item[] }
+interface Props { brands: Brand[]; open?: string }
+const { brands, open } = Astro.props;
+
+const isFilm = (x: Item): x is Film => 'video' in x;
+const isText = (x: Item): x is Text => 'heading' in x;
+const isTiles = (x: Item): x is Tiles => 'tiles' in x;
 ---
-<section class="sb" data-subbrands aria-labelledby="sb-h">
-  <div class="grid sb-bar" data-reveal>
-    <div class="sb-tabs" role="tablist" aria-label="Sub-brands" hidden data-sb-tabs>
+<section class="sb" data-subbrands data-open={open}>
+  <div class="grid">
+    <ul class="sb-cards" data-sb-cards>
       {brands.map((b, i) => (
-        <button type="button" role="tab" class="sb-tab" id={`tab-${b.id}`} aria-controls={b.id}
-          aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-sb-tab={b.id}>
-          <span class="sb-swatch" style={`background:${grad(b.gradient)}`} aria-hidden="true"></span>
-          <span class="sb-name">{b.name}</span>
-        </button>
+        <li class="sb-cell">
+          <a class="sb-card" href={`#${b.id}`} data-sb-card={b.id}>
+            <span class="sb-media"><Image src={b.card} alt="" widths={[400, 700, 1000]} sizes="(min-width: 801px) 32vw, 72vw" loading="lazy" /></span>
+            <span class="sb-foot">
+              <span class="sb-name">{b.name}</span>
+              <span class="sb-state" aria-hidden="true"><span class="sb-state-open">View</span><span class="sb-state-close">Close</span></span>
+            </span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 
   {brands.map((b, i) => {
-    const rel = b.related ? related[b.related] : undefined;
     const next = brands[(i + 1) % brands.length];
-    const [first, ...rest] = b.boards;
     return (
-      <div class="sb-panel" id={b.id} role="tabpanel" aria-labelledby={`tab-${b.id}`} tabindex="-1" data-sb-panel={b.id}>
-        <div class="grid sb-intro">
-          <h3 class="sb-title">{b.name}</h3>
-          <div class="sb-meta">
-            <p class="sb-line">{b.line}</p>
-            <dl class="sb-spec">
-              {b.type && <div><dt class="label">Type</dt><dd>{b.type.display} <span aria-hidden="true">+</span><span class="visually-hidden">and</span> {b.type.text}</dd></div>}
-              <div><dt class="label">Colour</dt><dd><span class="sb-bar-chip" style={`background:${grad(b.gradient)}`} aria-hidden="true"></span><span class="visually-hidden">Gradient {b.gradient.join(' to ')}</span></dd></div>
-            </dl>
-            {rel && <a class="sb-rel" href={`/work/${b.related}/`}>See it in a campaign: {rel.title} <span aria-hidden="true">↗</span></a>}
-          </div>
-        </div>
-        <div class="grid sb-boards">
-          {[first, ...rest].map((x, i) => isBento(x)
-            ? <div class="sb-b full"><BoardBento {...x} /></div>
-            : <div class:list={['sb-b', i === 0 ? 'full' : x.size]}><Board {...x} sizes={i > 0 && x.size === 'half' ? '(min-width: 800px) 48vw, 100vw' : '96vw'} /></div>)}
+      <div class="sb-panel" id={b.id} tabindex="-1" data-sb-panel={b.id} aria-label={b.name}>
+        <h3 class="visually-hidden">{b.name}</h3>
+        <div class="sb-items">
+          {b.items.map((x) => isText(x) ? (
+            <div class="grid sb-band">
+              <h4 class="sb-band-h">{x.heading}</h4>
+              <div class="sb-band-text">{x.paragraphs.map((t) => <p>{t}</p>)}</div>
+            </div>
+          ) : isFilm(x) ? (
+            <div class="grid sb-img">
+              <div class="vp" role="group" aria-label={x.label}>
+                <div class="vp-tile"><Image src={x.image} alt={x.alt} widths={[500, 800, 1200, 1600]} sizes="(min-width: 561px) 48vw, 100vw" /></div>
+                <div class="vp-tile vp-film" data-vp>
+                  <video muted loop playsinline preload="none" poster={x.poster} aria-label={x.videoLabel}>
+                    <source src={x.video} type="video/mp4" />
+                  </video>
+                  <button type="button" class="vp-btn" data-vp-btn aria-pressed="false" hidden>Pause</button>
+                </div>
+              </div>
+            </div>
+          ) : isTiles(x) ? (
+            <div class="grid sb-img"><div class="sb-full"><BoardBento {...x} /></div></div>
+          ) : (
+            <div class="grid sb-img"><div class="sb-full"><Board label={x.label} image={x.image} alt={x.alt} sizes="96vw" /></div></div>
+          ))}
         </div>
         <div class="grid sb-next-row" hidden data-sb-next-row>
-          <button type="button" class="pill ghost sb-next" data-sb-go={next.id}>Next: {next.name} <span aria-hidden="true">→</span></button>
+          <div class="sb-next-in">
+            <button type="button" class="pill ghost" data-sb-top>Back to the brands <span aria-hidden="true">↑</span></button>
+            <button type="button" class="pill ghost" data-sb-go={next.id}>Next: {next.name} <span aria-hidden="true">→</span></button>
+          </div>
         </div>
       </div>
     );
@@ -65,104 +84,189 @@ const grad = (g: string[]) => `linear-gradient(45deg, ${g.join(', ')})`;
 </section>
 
 <style>
-  .sb-bar { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
-  .sb-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
-  .sb-tabs[hidden] { display: none; }
-  .sb-tab {
-    all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 0.6rem;
-    padding: 0.5rem 0.5rem 0.8rem; border-radius: var(--radius); background: var(--placeholder);
-    transition: background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+  /* ---- Cards ---- */
+  .sb-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--img-gap, var(--gutter)); list-style: none; padding: 0; margin: 0; }
+  .sb-card { display: grid; gap: 0.75rem; text-decoration: none; color: inherit; outline: none; -webkit-tap-highlight-color: transparent; }
+  /* The image card: same motion as the homepage cards (HomeReel) */
+  .sb-media {
+    display: block; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--placeholder);
+    transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out), opacity 400ms var(--ease-out);
   }
-  .sb-swatch { display: block; aspect-ratio: 16 / 7; border-radius: calc(var(--radius) * 0.6); opacity: 0.55; transition: opacity 200ms var(--ease-out); }
-  .sb-name { font-family: var(--font-display); font-weight: var(--weight-sub); font-size: var(--step-0); padding-inline: 0.25rem; color: var(--fg-muted); transition: color 200ms var(--ease-out); }
-  .sb-tab[aria-selected='true'] { background: var(--fg); }
-  .sb-tab[aria-selected='true'] .sb-swatch { opacity: 1; }
-  .sb-tab[aria-selected='true'] .sb-name { color: var(--bg); }
-  @media (hover: hover) {
-    .sb-tab:hover .sb-swatch { opacity: 1; }
-    .sb-tab:hover .sb-name { color: var(--fg); }
-    .sb-tab[aria-selected='true']:hover .sb-name { color: var(--bg); }
+  .sb-media :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sb-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-inline: 0.15rem; }
+  .sb-name { font-family: var(--font-display); font-weight: var(--weight-sub); font-size: var(--step-0); transition: color 300ms var(--ease-out); }
+  .sb-state { font-size: var(--step--1); color: var(--fg-muted); display: inline-grid; }
+  .sb-state > span { grid-area: 1 / 1; transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out); }
+  .sb-state-close { opacity: 0; transform: translateY(0.4em); }
+  .sb-card[aria-expanded='true'] .sb-state-open { opacity: 0; transform: translateY(-0.4em); }
+  .sb-card[aria-expanded='true'] .sb-state-close { opacity: 1; transform: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sb-card:hover .sb-media { transform: scale(1.03); box-shadow: 0 0.75rem 2rem -0.5rem rgb(0 0 0 / 0.08); }
   }
-  .sb-tab:active { transform: scale(0.98); }
-  .sb-tab:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-  @media (max-width: 800px) { .sb-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sb-card:active .sb-media { transform: scale(0.985); transition-duration: 160ms; }
+  .sb-card:focus-visible .sb-media { outline: 2px solid var(--fg); outline-offset: 4px; }
+  /* Open: its card stays lifted; the others step back until hovered */
+  .sb-card[aria-expanded='true'] .sb-media { transform: scale(1.03); box-shadow: 0 0.75rem 2rem -0.5rem rgb(0 0 0 / 0.08); }
+  .sb.has-open .sb-card[aria-expanded='false'] .sb-media { opacity: 0.45; }
+  .sb.has-open .sb-card[aria-expanded='false'] .sb-name { color: var(--fg-muted); }
+  @media (hover: hover) and (pointer: fine) {
+    .sb.has-open .sb-card[aria-expanded='false']:hover .sb-media { opacity: 1; }
+    .sb.has-open .sb-card[aria-expanded='false']:hover .sb-name { color: var(--fg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sb-media, .sb-state > span { transition: opacity 200ms linear; }
+    .sb-card:hover .sb-media, .sb-card:active .sb-media, .sb-card[aria-expanded='true'] .sb-media { transform: none; }
+  }
 
-  .sb-panel { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); outline: none; scroll-margin-top: 5rem; }
-  .sb-panel + .sb-panel { border-top: 1px solid var(--line); margin-top: var(--section); }   /* no-JS: stacked */
-  :global(html.js) [data-subbrands].is-tabbed .sb-panel + .sb-panel { border-top: 0; margin-top: 0; }
-  :global(html.js) [data-subbrands].is-tabbed .sb-panel:not(.is-on) { display: none; }
-  .sb-panel.is-entering { animation: sb-in 260ms var(--ease-out) both; }
-  @keyframes sb-in { from { opacity: 0; transform: translateY(0.5rem); } }
-  @media (prefers-reduced-motion: reduce) { .sb-panel.is-entering { animation: none; } }
+  /* Phones and small tablets: a sideways swipe row, like the homepage reel */
+  @media (max-width: 800px) {
+    .sb-cards {
+      grid-column: 1 / -1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+      margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+      padding-block: 0.75rem;   /* room for the lifted card's shadow */
+    }
+    .sb-cards::-webkit-scrollbar { display: none; }
+    .sb-cell { flex: 0 0 68vw; scroll-snap-align: start; }
+  }
 
-  .sb-intro { row-gap: 1rem; align-items: start; padding-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
-  .sb-title { grid-column: 1 / span 5; font-family: var(--font-display); font-weight: var(--weight-headline); font-size: var(--step-2); line-height: 1.02; letter-spacing: -0.02em; }
-  .sb-meta { grid-column: 7 / -1; display: grid; gap: 1rem; }
-  .sb-line { font-size: var(--step-0); line-height: var(--leading-body); max-width: 46ch; }
-  .sb-spec { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
-  .sb-spec div { display: grid; gap: 0.25rem; }
-  .sb-spec dd { font-size: var(--step--1); display: flex; align-items: center; gap: 0.35em; min-height: 1.5em; }
-  .sb-bar-chip { display: inline-block; width: 4.5rem; height: 0.9rem; border-radius: var(--radius-pill); }
-  .sb-rel { font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.2em; justify-self: start; }
-  @media (max-width: 800px) { .sb-title, .sb-meta { grid-column: 1 / -1; } }
+  /* ---- Sections ---- */
+  .sb-panel { padding-top: var(--flow); outline: none; scroll-margin-top: 5rem; }
+  .sb-panel + .sb-panel { margin-top: var(--section, 6rem); }   /* no-JS: stacked */
+  :global(html.js) .sb.is-ready .sb-panel + .sb-panel { margin-top: 0; }
+  :global(html.js) .sb.is-ready .sb-panel:not(.is-on) { display: none; }
+  .sb-panel.is-entering { animation: sb-in 500ms var(--ease-out) both; }
+  @keyframes sb-in { from { opacity: 0; transform: translateY(1.25rem); } }
+  @media (prefers-reduced-motion: reduce) { .sb-panel.is-entering { animation: sb-fade 200ms linear both; } }
+  @keyframes sb-fade { from { opacity: 0; } }
 
-  .sb-boards { row-gap: var(--img-gap, var(--gutter)); }
-  .sb-b.full { grid-column: 1 / -1; }
-  .sb-b.half { grid-column: span 6; }
-  @media (max-width: 800px) { .sb-b.half { grid-column: 1 / -1; } }
+  /* Same rhythm as the story above: --flow around text, the tighter image gap between images */
+  .sb-items { display: grid; gap: var(--flow); }
+  .sb-img + .sb-img { margin-top: calc(var(--img-gap, var(--gutter)) - var(--flow)); }
+  .sb-full { grid-column: 1 / -1; }
 
-  .sb-next-row { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+  /* Text band (matches the case-study band): heading left, copy from column 7 */
+  .sb-band { align-items: start; row-gap: 0.75rem; }
+  .sb-band-h { grid-column: 1 / span 6; font-size: var(--step-1); font-weight: var(--weight-sub); line-height: var(--leading-sub); }
+  .sb-band-text { grid-column: 7 / -1; display: grid; gap: 1.1em; font-size: calc(var(--step-1) * 0.8); line-height: var(--leading-body); max-width: 62ch; }
+  @media (max-width: 800px) { .sb-band-h, .sb-band-text { grid-column: 1 / -1; } }
+
+  /* Still + film, side by side at the same size; stacked on small phones */
+  .vp { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--img-gap, var(--gutter)); }
+  .vp-tile { position: relative; aspect-ratio: 6 / 7; border-radius: var(--radius); overflow: hidden; background: var(--placeholder); }
+  .vp-tile :global(img), .vp-tile video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vp-btn {
+    position: absolute; right: 0.75rem; bottom: 0.75rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-pill);
+    border: 0; background: rgb(0 0 0 / 0.55); color: #fff; font: inherit; font-size: var(--step--1); cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background-color 200ms var(--ease-out);
+  }
+  .vp-btn:hover { background: rgb(0 0 0 / 0.75); }
+  .vp-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .vp-btn[hidden] { display: none; }
+  @media (max-width: 560px) { .vp { grid-template-columns: 1fr; } }
+
+  .sb-next-row { margin-top: var(--flow); }
   .sb-next-row[hidden] { display: none; }
-  .sb-next { grid-column: 1 / -1; justify-self: end; }
+  .sb-next-in { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 </style>
 
 <script>
-  for (const root of document.querySelectorAll<HTMLElement>('[data-subbrands]')) {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-sb-tab]')];
-    const panels = [...root.querySelectorAll<HTMLElement>('[data-sb-panel]')];
-    const ids = tabs.map((t) => t.dataset.sbTab!);
-    root.querySelector<HTMLElement>('[data-sb-tabs]')!.hidden = false;
-    root.querySelectorAll<HTMLElement>('[data-sb-next-row]').forEach((n) => (n.hidden = false));
-    root.classList.add('is-tabbed');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-    const show = (id: string, opts: { focusTab?: boolean; scroll?: boolean; animate?: boolean } = {}) => {
-      if (!ids.includes(id)) id = ids[0];
-      tabs.forEach((t) => {
-        const on = t.dataset.sbTab === id;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        if (on && opts.focusTab) t.focus();
-      });
+  // ---- Cards and sections ----
+  for (const root of document.querySelectorAll<HTMLElement>('[data-subbrands]')) {
+    const cards = [...root.querySelectorAll<HTMLAnchorElement>('[data-sb-card]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-sb-panel]')];
+    const ids = cards.map((c) => c.dataset.sbCard!);
+    const cardsRow = root.querySelector<HTMLElement>('[data-sb-cards]')!;
+
+    // Upgrade the links to disclosure buttons
+    cards.forEach((c) => {
+      c.setAttribute('role', 'button');
+      c.setAttribute('aria-controls', c.dataset.sbCard!);
+      c.setAttribute('aria-expanded', 'false');
+    });
+    root.querySelectorAll<HTMLElement>('[data-sb-next-row]').forEach((n) => (n.hidden = false));
+    root.classList.add('is-ready');
+
+    const smooth = () => (reduce.matches ? 'auto' : 'smooth') as ScrollBehavior;
+    let current: string | null = null;
+
+    const show = (id: string | null, opts: { animate?: boolean; scroll?: 'panel' | 'cards' } = {}) => {
+      current = id && ids.includes(id) ? id : null;
+      cards.forEach((c) => c.setAttribute('aria-expanded', String(c.dataset.sbCard === current)));
+      root.classList.toggle('has-open', current !== null);
       panels.forEach((p) => {
-        const on = p.dataset.sbPanel === id;
+        const on = p.dataset.sbPanel === current;
         p.classList.toggle('is-on', on);
         if (on && opts.animate) { p.classList.remove('is-entering'); void p.offsetWidth; p.classList.add('is-entering'); }
       });
-      if (opts.scroll) root.querySelector('.sb-bar')!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (current) {
+        // Keep the swipe row's open card in view on phones
+        const card = cards[ids.indexOf(current)];
+        cardsRow.scrollTo({ left: card.parentElement!.offsetLeft - cardsRow.offsetLeft - parseFloat(getComputedStyle(cardsRow).paddingLeft), behavior: smooth() });
+      }
+      if (opts.scroll === 'cards') cardsRow.scrollIntoView({ block: 'start', behavior: smooth() });
+      if (opts.scroll === 'panel' && current) {
+        const p = panels[ids.indexOf(current)];
+        // Only scroll when the new section would start low on the screen
+        if (p.getBoundingClientRect().top > innerHeight * 0.6) p.scrollIntoView({ block: 'start', behavior: smooth() });
+      }
+      document.dispatchEvent(new CustomEvent('subbrands:change'));
     };
-    // Keep the tab in the address bar without jumping the page (the panel ids would otherwise scroll into view)
-    const setHash = (id: string) => history.pushState(null, '', `#${id}`);
+    // Keep the section in the address bar without the browser jumping to it
+    const setHash = (id: string | null) => history.pushState(null, '', id ? `#${id}` : location.pathname + location.search);
 
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { if (t.getAttribute('aria-selected') !== 'true') { show(ids[i], { animate: true }); setHash(ids[i]); } });
-      t.addEventListener('keydown', (e) => {
-        const k = e.key; let j = -1;
-        if (k === 'ArrowRight' || k === 'ArrowDown') j = (i + 1) % tabs.length;
-        else if (k === 'ArrowLeft' || k === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
-        else if (k === 'Home') j = 0; else if (k === 'End') j = tabs.length - 1;
-        if (j < 0) return;
-        e.preventDefault(); show(ids[j], { focusTab: true, animate: true }); setHash(ids[j]);
-      });
+    cards.forEach((c) => {
+      const go = (e: Event) => {
+        e.preventDefault();
+        const id = c.dataset.sbCard!;
+        const next = current === id ? null : id;
+        show(next, { animate: true, scroll: 'panel' });
+        setHash(next);
+      };
+      c.addEventListener('click', go);
+      c.addEventListener('keydown', (e) => { if (e.key === ' ') go(e); });
     });
     root.querySelectorAll<HTMLButtonElement>('[data-sb-go]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.sbGo!; show(id, { scroll: true, animate: true, focusTab: false }); setHash(id);
+      const id = b.dataset.sbGo!;
+      show(id, { animate: true, scroll: 'cards' });
+      setHash(id);
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-sb-top]').forEach((b) => b.addEventListener('click', () => {
+      cardsRow.scrollIntoView({ block: 'start', behavior: smooth() });
+      cards[ids.indexOf(current ?? ids[0])].focus({ preventScroll: true });
     }));
 
-    const fromHash = (scroll: boolean) => {
+    const fromHash = (first: boolean) => {
       const h = location.hash.slice(1);
-      show(ids.includes(h) ? h : ids[0], { scroll: scroll && ids.includes(h) });
+      if (ids.includes(h)) {
+        show(h);
+        // Arriving on a section's link: land on that section (the sections above it have just closed)
+        if (first) requestAnimationFrame(() => panels[ids.indexOf(h)].scrollIntoView({ block: 'start' }));
+      } else show(first ? root.dataset.open ?? null : null);
     };
     addEventListener('popstate', () => fromHash(false));
     fromHash(true);
+  }
+
+  // ---- Still + film: the film plays muted on a loop while it is on screen ----
+  // Reduced motion: it waits on its poster until the visitor presses Play. The button always lets it be paused.
+  for (const box of document.querySelectorAll<HTMLElement>('[data-vp]')) {
+    const v = box.querySelector('video')!;
+    const btn = box.querySelector<HTMLButtonElement>('[data-vp-btn]')!;
+    btn.hidden = false;
+    let userPaused = reduce.matches;
+    let inView = false;
+    const label = () => { btn.textContent = v.paused ? 'Play' : 'Pause'; btn.setAttribute('aria-pressed', String(!v.paused)); };
+    const sync = () => {
+      const visible = inView && box.offsetParent !== null;   // not inside a closed section
+      if (visible && !userPaused) v.play().catch(() => {}); else v.pause();
+    };
+    v.addEventListener('play', label); v.addEventListener('pause', label); label();
+    btn.addEventListener('click', () => { userPaused = !v.paused; if (v.paused) { userPaused = false; v.play().catch(() => {}); } else v.pause(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(box);
+    document.addEventListener('subbrands:change', sync);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else sync(); });
   }
 </script>

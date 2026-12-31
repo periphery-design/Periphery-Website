@@ -1,8 +1,9 @@
 ---
 # Bio-Techne brand identity and strategy: the masterbrand and its sub-brands.
-# Structure: the high-level strategy first (audit, moodboard, architecture, system, icons), then one tab per
-# sub-brand, each in the same layout (title board, its own type pairing, then its boards), then the family together.
-# Boards: the owner's Layout_Ideation-01…42 exports, renamed (see the list in the commit), resized to 3200px wide.
+# Structure: the masterbrand story first, then the three sub-brand cards; each card opens that sub-brand's section,
+# every one in the same order (hero, highlights, type, gradient, product, people, science, applications).
+# Layout: the owner's Figma file (Bio-Techne case study / Desktop 1440), built top to bottom; images pulled from it
+# at full size, renamed and resized to 3200px wide. The type boards are split into their two cards.
 # Copy quoted from the boards is the owner's; lines marked DRAFT are written for the site and need the owner's check.
 title: "A new genetic blueprint."   # from the cover board: "Building a New Genetic Blueprint for the Bio-Techne Brand"
 client: "Bio-Techne"
@@ -22,250 +23,271 @@ homeCard:   # portrait crop of a 16:9 board: the petri-dish shot crops cleanly (
   image: "../../assets/projects/biotechne-brand/bt-lab.jpg"
   focus: "62% 50%"
 carousel:
-  - "../../assets/projects/biotechne-brand/bt-title.jpg"
   - "../../assets/projects/biotechne-brand/rd-title.jpg"
   - "../../assets/projects/biotechne-brand/sp-title.jpg"
+  - "../../assets/projects/biotechne-brand/dx-title.jpg"
 
 overview:
-  - "In 2022, Bio-Techne’s growth through strategic acquisitions had left it with a complex landscape of more than 27 brands. Without a cohesive visual language or unified design standards, it struggled to stay consistent, build recognition and speak as one organization."   # from board 2, lightly edited
-  - "We built a new blueprint for the whole family: one masterbrand, three sub-brands, and a shared system underneath them all, launched in 2026. Every brand keeps its own colour and voice, and the family resemblance is always there."   # DRAFT
+  - "We built a new blueprint for the whole family: one masterbrand, three customer-focused sub-brands, and a shared system underneath them all, launched in 2026. Every brand keeps its own colour and voice, and the family resemblance is always there."   # DRAFT
 
 gallery:
-  # ---- The high-level strategy ----
-  - type: text
-    heading: "27+ fragmented brands"
-    paragraphs:
-      - "We started with the 2022 state of the brand: every logo, brochure, ad and stand from across the company, side by side. Lots of good creative, and no cohesion."   # DRAFT, built on boards 2 and 3
+  # ---- The masterbrand story (the cover board is the hero above) ----
   - type: board
     label: "The audit"
-    image: "../../assets/projects/biotechne-brand/audit.png"
+    image: "../../assets/projects/biotechne-brand/bt-audit.jpg"
     alt: "Board titled “2022 State of the Brand: 27+ Fragmented Brands Co-Existing”, with a grid of legacy logos including Cliniqa, Lunaphore, ACD, Eurocell, PrimeGene, Bionostics, Boston Biochem and Atlanta Biologicals."
+  - type: text
+    heading: "Consolidating our legacy brands into a unified brand system"
+    paragraphs:
+      - "In 2022, Bio-Techne’s growth through strategic acquisitions was reflected in a complex landscape of more than 27 brands. Without a cohesive visual language or unified design standards, the organization faced challenges in maintaining consistency, strengthening recognition, and communicating as one organization."
   - type: board
     label: "Creative without cohesion"
-    image: "../../assets/projects/biotechne-brand/moodboard.jpg"
+    image: "../../assets/projects/biotechne-brand/bt-moodboard.jpg"
     alt: "A wall of legacy Bio-Techne brand ads, brochures and covers in clashing styles, around the line “Creative without Cohesion”."
-  - type: text
-    heading: "One family"
-    paragraphs:
-      - "Bio-Techne leads as the masterbrand. The legacy brands move down to the product level, and three sub-brands sit beside it: R&D Systems, Spatial and Diagnostics. Each one gets its own colour, set off by a single slash."   # DRAFT, built on boards 4 and 5 ("Shifting the legacy brands to the product brand level")
   - type: board
-    label: "The architecture"
-    image: "../../assets/projects/biotechne-brand/architecture.png"
-    alt: "The 2026 brand launch lockup on a blue gradient: Bio-Techne, R&D Systems by Bio-Techne, Bio-Techne Spatial and Bio-Techne Diagnostics, divided by orange, cyan and violet slashes."
-  - type: text
-    heading: "One system"
-    paragraphs:
-      - "Underneath every brand runs the same toolkit: the palette, the gradient, the layout of a cover, a box or a business card, and one icon library. Change the colour and the display face, and the same system becomes a different brand."   # DRAFT
-  # Colour palette built in code (Palette.astro), switched off 2026-12-27 in favour of the owner's own boards below.
-  # To turn it back on, uncomment this block.
-  # - type: palette
-  #   label: "Colour palette"
-  #   core:
-  #     - { name: "Bio-Techne Blue", pms: "293 C", cmyk: "100, 80, 12, 3", rgb: "0, 52, 183", hex: "#0034B7" }   # board label reads #00347B (digits swapped); the swatch and RGB are #0034B7
-  #     - { name: "Midnight Blue", pms: "2147 C", cmyk: "100, 93, 24, 15", rgb: "0, 33, 115", hex: "#002173" }
-  #     - { name: "Protocol Blue", pms: "2194 C", cmyk: "86, 51, 0, 0", rgb: "3, 115, 255", hex: "#0373FF" }
-  #     - { name: "Light Gray", pms: "Cool Gray 1C", cmyk: "0, 0, 0, 7", rgb: "237, 237, 237", hex: "#EDEDEE", ink: "#8C8C8C" }
-  #   support:
-  #     - { name: "Clarity Cyan", pms: "2198 C", cmyk: "63, 0, 10, 0", rgb: "48, 209, 255", hex: "#30D1FF", ink: "#002173" }
-  #     - { name: "Quantum Green", pms: "2297 C", cmyk: "21, 0, 100, 0", rgb: "201, 255, 0", hex: "#C9FF00", ink: "#002173" }
-  #     - { name: "Black", pms: "Black C", cmyk: "60, 60, 60, 100", rgb: "0, 0, 0", hex: "#000000" }
-  #     - { name: "50% Black", pms: "Black C, 50%", cmyk: "30, 30, 30, 50", rgb: "108, 109, 113", hex: "#6C6D71" }   # board repeated solid Black values; CMYK = 50% tint of the Black build, RGB from the swatch
-  #     - { name: "25% Black", pms: "Black C, 25%", cmyk: "15, 15, 15, 25", rgb: "167, 169, 173", hex: "#A7A9AD", ink: "#111111" }   # as above, 25% tint
-  #   brands:
-  #     - name: "R&D Systems"
-  #       line: "Balances trust with empathy and care."
-  #       inspired: "ProteinSimple"
-  #       colour: { name: "R&D Orange", pms: "1645 C", cmyk: "0, 64, 79, 0", rgb: "255, 91, 53", hex: "#FF5B35" }   # board repeated Clarity Cyan's CMYK; this is converted from the RGB, confirm against the Pantone 1645 C bridge
-  #       tints: ["#FF8266", "#FF390F"]
-  #       gradient: ["#0B3FBF", "#5B2E9D", "#B5456D", "#F57752"]
-  #     - name: "Bio-Techne Spatial"
-  #       line: "Rooted in fluorescence and light-based discovery."
-  #       inspired: "Lunaphore"
-  #       colour: { name: "BTS Teal", pms: "319 C", cmyk: "52, 0, 17, 0", rgb: "0, 255, 246", hex: "#00FFF6", ink: "#002173" }
-  #       tints: ["#00E0D9", "#02A09A"]
-  #       gradient: ["#0130A7", "#166AEB", "#3DB8FA", "#5DF8F4"]
-  #     - name: "Bio-Techne Diagnostics"
-  #       line: "Confidence through clinical precision."
-  #       inspired: "BiosPacific"
-  #       colour: { name: "BTD Purple", pms: "7442 C", cmyk: "63, 81, 0, 0", rgb: "138, 43, 226", hex: "#8A2BE2" }
-  #       tints: ["#A660EA", "#6917B2"]
-  #       gradient: ["#0138B3", "#6F30D2", "#A237DF", "#C74EE6"]
+    label: "The brand architecture"
+    image: "../../assets/projects/biotechne-brand/bt-architecture.jpg"
+    alt: "The new lockups on a blue gradient: Bio-Techne, R&D Systems by Bio-Techne, Bio-Techne Spatial and Bio-Techne Diagnostics."
   - type: board
-    label: "Colour palette"
-    image: "../../assets/projects/biotechne-brand/palette.png"
-    alt: "The Bio-Techne colour tint table: each core colour, Bio-Techne Blue, Midnight Blue, Protocol Blue, Clarity Cyan and grey, stepped from light tints to dark shades with hex values."
-    size: full
+    label: "2026 brand portfolio"
+    image: "../../assets/projects/biotechne-brand/bt-portfolio.jpg"
+    alt: "The 2026 brand portfolio: R&D Systems, Bio-Techne Spatial and Bio-Techne Diagnostics, each with the product brands that sit beneath it."
+  - type: board
+    label: "System overview"
+    image: "../../assets/projects/biotechne-brand/bt-overview.jpg"
+    alt: "System overview: the colour palette, sub-brand lockups, packaging, a portrait, business cards in four gradients and three sub-brand brochure covers."
+  - type: board
+    label: "Brand highlights"
+    image: "../../assets/projects/biotechne-brand/bt-highlights.jpg"
+    alt: "Four brand applications: a blue business card, a LinkedIn page, a tote bag reading “Tools that move science forward” and a brochure spread."
+  - type: board
+    label: "Report covers"
+    image: "../../assets/projects/biotechne-brand/bt-brochures.jpg"
+    alt: "Three report covers on blue: an Annual Report, “Advancing Science, Powering Growth” and a Corporate Sustainability Report."
+  - type: tiles
+    label: "Typography"
+    layout: pair
+    tiles:
+      - { image: "../../assets/projects/biotechne-brand/bt-type-1.jpg", alt: "Type specimen: Inter, the primary typeface, 9 weights and 18 styles, in white on blue." }
+      - { image: "../../assets/projects/biotechne-brand/bt-type-2.jpg", alt: "Type specimen: PX Grotesk Italic, the display typeface, 2 weights, in yellow-green on navy." }
+  - type: text
+    heading: "Typography"
+    paragraphs:
+      - "Inter is our primary typeface for designed pieces and all corporate communications, including letterhead and presentations. It ensures consistent, cross‑platform use across Mac and Windows. Inter is preloaded on most company devices and embedded in print and presentation templates. Inter supports 147 scripts and over 140 languages."
+      - "Px Grotesk Italic is our display typeface, a hybrid sans‑serif that conveys a modern, visionary tone. Px Grotesk is licensed via Optimo and is currently available for designer use only."
+  - type: board
+    label: "Iconography"
+    image: "../../assets/projects/biotechne-brand/bt-icons.jpg"
+    alt: "The icon library on blue: a grid of line-drawn icons on pale tiles, beside a navy panel of matching small icons for interface use."
+  - type: text
+    heading: "Iconography"
+    paragraphs:
+      - "Our iconography system simplifies complex concepts, adds visual interest, and improves navigation. With multiple sizes, light and dark variants, and flexible color options, it adapts across a wide range of applications and is intended for use across all portfolio brands."
   - type: board
     label: "Gradient"
-    image: "../../assets/projects/biotechne-brand/gradient.jpg"
-    alt: "The masterbrand gradient, Midnight Blue through Bio-Techne Blue and Protocol Blue to Clarity Cyan, with each colour marked by a circle."
-    size: full
+    image: "../../assets/projects/biotechne-brand/bt-gradient.jpg"
+    alt: "The Bio-Techne gradient, from Midnight Blue through Bio-Techne Blue and Protocol Blue to Clarity Cyan, each colour marked with a circle."
+  - type: text
+    heading: "Gradients"
+    paragraphs:
+      - "The Bio-Techne gradient brings together our core blues: Bio-Techne Blue, Midnight Blue, Protocol Blue, and Clarity Cyan. The spectrum reinforces trust, scientific credibility, and confidence while creating a distinctive, modern expression of the Bio-Techne brand."
+  - type: tiles
+    label: "Product and science renders"
+    layout: pair-tall
+    tiles:
+      - { image: "../../assets/projects/biotechne-brand/bt-product-1.jpg", alt: "A clear tray of lab tubes on blue." }
+      - { image: "../../assets/projects/biotechne-brand/bt-product-2.jpg", alt: "Rendered blue cells in a glass dish." }
+      - { image: "../../assets/projects/biotechne-brand/bt-product-3.jpg", alt: "A glass bottle with a molecular structure inside, on dark blue." }
+  - type: tiles
+    label: "Lab photography"
+    layout: six
+    tiles:
+      - { image: "../../assets/projects/biotechne-brand/bt-lab-1.jpg", alt: "A gloved hand holding a small sample tube under a pipette." }
+      - { image: "../../assets/projects/biotechne-brand/bt-lab-2.jpg", alt: "A scientist at a microscope, seen through lab shelving." }
+      - { image: "../../assets/projects/biotechne-brand/bt-lab-3.jpg", alt: "A multichannel pipette dispensing blue liquid into a dish beside a well plate." }
+      - { image: "../../assets/projects/biotechne-brand/bt-lab-4.jpg", alt: "A gloved hand labelling a vial above rows of blue-capped vials." }
+      - { image: "../../assets/projects/biotechne-brand/bt-lab-5.jpg", alt: "A scientist in safety glasses holding a sample tube up to her eye." }
+      - { image: "../../assets/projects/biotechne-brand/bt-lab-6.jpg", alt: "A scientist looking up at a well plate held overhead." }
+  - type: text
+    heading: "Scientific Discovery"
+    paragraphs:
+      - "Focused on the science itself: experimentation, tools, samples, and processes captured with precision and detail. People may appear, but the work remains the hero."
   - type: board
-    label: "The system"
-    image: "../../assets/projects/biotechne-brand/system.jpg"
-    alt: "System overview: the colour palette, sub-brand lockups, the brand hierarchy, packaging, a tote bag, business cards in four gradients and three sub-brand brochure covers."
+    label: "Website"
+    image: "../../assets/projects/biotechne-brand/bt-website.jpg"
+    alt: "A laptop on dark navy showing the new Bio-Techne homepage, “Empowering Scientists and Clinicians to Reach Better Answers”, with DNA strands around it."
   - type: board
-    label: "Icons"
-    image: "../../assets/projects/biotechne-brand/icons.png"
-    alt: "The icon library on blue: a grid of line-drawn primary icons on pale tiles, beside a navy panel of matching mini icons for interface use."
+    label: "Mobile"
+    image: "../../assets/projects/biotechne-brand/bt-mobiles.jpg"
+    alt: "Rows of phones showing Bio-Techne mobile pages and product content."
+  - type: board
+    label: "Tradeshow"
+    image: "../../assets/projects/biotechne-brand/bt-tradeshow.jpg"
+    alt: "A Bio-Techne tradeshow booth built from tall glowing blue rings, with white counters and screens."
+  - type: board
+    label: "Event stage"
+    image: "../../assets/projects/biotechne-brand/bt-event.jpg"
+    alt: "A conference stage with a huge screen showing the Bio-Techne wordmark over blue 3D cell imagery, an audience in silhouette."
 
-  # ---- The sub-brands (one tab each, same layout in every panel) ----
+  # ---- The sub-brands: three cards, each opening its own section ----
   - type: subbrands
-    heading: "The family"
-    text: "Four brands, one system. Choose a brand to see the same structure take on its own colour and type."   # DRAFT
+    heading: "A Portfolio Designed to Move Science Forward"
+    paragraphs:
+      - "Consolidating 27 acquired brands meant choosing between two bad options: absorb everything into one enterprise brand and lose decades of customer recognition, or keep the legacy names and stay fragmented. We did neither. Two sub-brands ladder directly to Bio-Techne. R&D Systems keeps its own name and absorbs product brands beneath it, preserving the equity customers already trust while everything else consolidates."
+      - "Our portfolio of brands is organized into three customer‑focused brands: R&D Systems™ by Bio-Techne, Bio‑Techne Spatial™, and Bio‑Techne Diagnostics™, supporting the scientific journey from discovery, through translational research, to clinical decision-making."
     brands:
-      - id: bio-techne
-        name: "Bio-Techne"
-        line: "The masterbrand. Deep blue, with Px Grotesk Italic as a modern, visionary display face."   # DRAFT (display face description from board 40)
-        gradient: ["#01268e", "#0053df", "#01c1ff"]
-        type: { display: "Px Grotesk Italic", text: "Inter" }
-        related: biotechne-emea-murals
-        boards:
-          - { label: "Bio-Techne: title board", image: "../../assets/projects/biotechne-brand/bt-title.jpg", alt: "The Bio-Techne wordmark in white on a deep blue gradient.", size: full }
-          - { label: "Bio-Techne: typography", image: "../../assets/projects/biotechne-brand/bt-typography.png", alt: "Type specimens on blue: Inter, the primary typeface in 9 weights, and PX Grotesk Italic, the display typeface in 2 weights, set in yellow-green.", size: full }
-          - { label: "Bio-Techne: brand highlights", image: "../../assets/projects/biotechne-brand/bt-highlights.jpg", alt: "Four brand applications: a blue business card, a LinkedIn page, a tote bag reading “Tools that move science forward” and a brochure spread.", size: full }
-          - label: "Bio-Techne: lab photography"
-            layout: six
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-1.jpg", alt: "A gloved hand holding a small sample tube under a pipette." }
-              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-2.jpg", alt: "A scientist in safety glasses holding a sample tube up to her eye." }
-              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-3.jpg", alt: "A scientist at a microscope, seen through lab shelving." }
-              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-4.jpg", alt: "A scientist looking up at a well plate held overhead." }
-              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-5.jpg", alt: "A multichannel pipette dispensing blue liquid into a dish beside a well plate." }
-              - { image: "../../assets/projects/biotechne-brand/bt-lab-grid-6.jpg", alt: "A gloved hand labelling a vial above rows of blue-capped vials." }
-          - { label: "Bio-Techne: website", image: "../../assets/projects/biotechne-brand/bt-website.jpg", alt: "A laptop on dark navy showing the new Bio-Techne homepage, “Empowering Scientists and Clinicians to Reach Better Answers”, with DNA strands around it.", size: full }
-          - { label: "Bio-Techne: mobile", image: "../../assets/projects/biotechne-brand/bt-mobiles.jpg", alt: "Rows of phones showing Bio-Techne mobile pages and product content.", size: half }
-          - { label: "Bio-Techne: tablets", image: "../../assets/projects/biotechne-brand/bt-tablets.jpg", alt: "Three tablets showing Bio-Techne digital content: product design, “The Environment” and a facility story.", size: half }
-          - { label: "Bio-Techne: event stage", image: "../../assets/projects/biotechne-brand/bt-event.jpg", alt: "A conference stage with a huge blue screen showing the Bio-Techne wordmark over 3D cell imagery, an audience in silhouette.", size: full }
-          - { label: "Bio-Techne: tradeshow", image: "../../assets/projects/biotechne-brand/bt-tradeshow.jpg", alt: "A Bio-Techne tradeshow booth built from tall glowing blue rings, with white counters and screens.", size: full }
-          - label: "Bio-Techne: product"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/bt-product-1.jpg", alt: "A tray of clear lab tubes on blue." }
-              - { image: "../../assets/projects/biotechne-brand/bt-product-2.jpg", alt: "Rendered blue cells inside a glass dish." }
-              - { image: "../../assets/projects/biotechne-brand/bt-product-3.jpg", alt: "A glass bottle with a molecular structure inside, on dark blue." }
-          - label: "Bio-Techne: science imagery"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/bt-science-1.jpg", alt: "Rendered blue proteins on a cell surface." }
-              - { image: "../../assets/projects/biotechne-brand/bt-science-2.jpg", alt: "Clusters of blue cells under glass." }
-              - { image: "../../assets/projects/biotechne-brand/bt-science-3.jpg", alt: "A green branching molecular structure on blue." }
-          - { label: "Bio-Techne: brochure covers", image: "../../assets/projects/biotechne-brand/bt-brochures.jpg", alt: "Three report covers on blue: an Annual Report, “Advancing Science, Powering Growth” and a Corporate Sustainability Report.", size: full }
-          - { label: "Bio-Techne: literature", image: "../../assets/projects/biotechne-brand/bt-literature.jpg", alt: "A brochure spread in blue: “Better Solutions for Better Science”, with blue cell renders.", size: full }
       - id: rnd-systems
         name: "R&D Systems"
-        line: "The warmest of the family: orange into magenta, with Tiempos Text Italic for an editorial voice."   # DRAFT
-        gradient: ["#0068fb", "#c0245a", "#fe7b5f"]
-        type: { display: "Tiempos Text Italic", text: "Inter" }
-        related: biotechne-immunology
-        boards:
-          - { label: "R&D Systems: title board", image: "../../assets/projects/biotechne-brand/rd-title.jpg", alt: "The R&D Systems by Bio-Techne logo in white on an orange, magenta and blue gradient.", size: full }
-          - label: "R&D Systems: type"
+        card: "../../assets/projects/biotechne-brand/card-rnd.jpg"
+        items:
+          - { label: "R&D Systems: hero", image: "../../assets/projects/biotechne-brand/rd-title.jpg", alt: "The R&D Systems by Bio-Techne logo in white on a blue, magenta and orange gradient." }
+          - { label: "R&D Systems: brand highlights", image: "../../assets/projects/biotechne-brand/rd-highlights.jpg", alt: "R&D Systems applications: a business card, a LinkedIn page, a laptop showing the website and a brochure spread, “Gentle, Fluorescent Single Cell Isolation Made Simple”." }
+          - label: "R&D Systems: typography"
             layout: pair
             tiles:
-              - { image: "../../assets/projects/biotechne-brand/rd-type-1.png", alt: "Type specimen: Inter, the primary typeface, 9 weights and 18 styles." }
-              - { image: "../../assets/projects/biotechne-brand/rd-type-2.png", alt: "Type specimen: Tiempos Text Italic, the display typeface, set in light blue on navy." }
-          - label: "R&D Systems: digital and people"
+              - { image: "../../assets/projects/biotechne-brand/rd-type-1.jpg", alt: "Type specimen: Inter, the primary typeface, in white on R&D Systems orange." }
+              - { image: "../../assets/projects/biotechne-brand/rd-type-2.jpg", alt: "Type specimen: Tiempos Text Italic, the display typeface, in light blue on navy." }
+          - heading: "Typography"
+            paragraphs:
+              - "Inter carries over from the masterbrand. Tiempos Text is the display typeface for R&D Systems; its Italic is used for emphasis in headlines or short phrases, paired with Inter Bold. Tiempos Text is licensed via Klim Type Foundry and is currently available for designer use only."
+          - { label: "R&D Systems: gradient", image: "../../assets/projects/biotechne-brand/rd-gradient.jpg", alt: "The R&D Systems gradient, from Protocol Blue and Bio-Techne Blue into R&D Systems Orange, each colour marked with a circle." }
+          - heading: "Gradients"
+            paragraphs:
+              - "The R&D Systems gradient blends Bio-Techne Blue and Protocol Blue into vibrant R&D Systems Orange, creating a smooth transition from trust and confidence to warmth and energy."
+          - { label: "R&D Systems: product and packaging", image: "../../assets/projects/biotechne-brand/rd-product.jpg", alt: "R&D Systems product renders: a Leo instrument with orange and blue boxes, a fan of guides, a serum bottle, a row of white cartridges and GMP vials." }
+          - heading: "Product Renders"
+            paragraphs:
+              - "3D product renders showcase instruments, consumables, and packaging with realistic detail and consistency. Clean lighting, neutral backgrounds, and controlled perspectives reinforce precision, innovation, and product quality."
+          - { label: "R&D Systems: instruments", image: "../../assets/projects/biotechne-brand/rd-instruments.jpg", alt: "A row of R&D Systems instruments, including Jess and MauriceFlex, on a lab bench." }
+          - label: "R&D Systems: lab photography"
+            layout: six
+            tiles:
+              - { image: "../../assets/projects/biotechne-brand/rd-lab-1.jpg", alt: "A gloved hand holding a blue well plate under a pipette." }
+              - { image: "../../assets/projects/biotechne-brand/rd-lab-2.jpg", alt: "A gloved hand holding up an R&D Systems GMP vial on blue." }
+              - { image: "../../assets/projects/biotechne-brand/rd-lab-3.jpg", alt: "A gloved hand loading a sample into a Pala instrument." }
+              - { image: "../../assets/projects/biotechne-brand/rd-lab-4.jpg", alt: "A scientist in a lab coat working at an orange Ella instrument." }
+              - { image: "../../assets/projects/biotechne-brand/rd-lab-5.jpg", alt: "A scientist pipetting inside a laminar flow hood." }
+              - { image: "../../assets/projects/biotechne-brand/rd-lab-6.jpg", alt: "Two scientists looking closely at a sample, one holding it up to the light." }
+          - heading: "The Human Side of Discovery"
+            paragraphs:
+              - "Authentic moments of scientists at work — focused, curious, collaborative, and engaged in discovery. Imagery should feel approachable and human while maintaining scientific credibility."
+          - label: "R&D Systems: scientific visualizations"
             layout: pair-tall
             tiles:
-              - { image: "../../assets/projects/biotechne-brand/rd-digital-1.jpg", alt: "A phone showing R&D Systems social content, held over an orange shirt." }
-              - { image: "../../assets/projects/biotechne-brand/rd-digital-2.jpg", alt: "A laptop on orange showing the R&D Systems site: “Combining Reliable Reagents and Automated Instruments”." }
-              - { image: "../../assets/projects/biotechne-brand/rd-digital-3.jpg", alt: "A scientist loading a sample into an R&D Systems Ella instrument." }
-          - { label: "R&D Systems: lab photography", image: "../../assets/projects/biotechne-brand/rd-lab.jpg", alt: "Two scientists in a lab looking closely at a sample, one holding it up to the light." }
-          - { label: "R&D Systems: instruments", image: "../../assets/projects/biotechne-brand/rd-instruments.jpg", alt: "A row of R&D Systems instruments on a lab bench." }
-          - { label: "R&D Systems: Simple Western", image: "../../assets/projects/biotechne-brand/rd-screen.jpg", alt: "A large screen in a dark room showing “Simple Western” on a pale blue lab scene, a scientist walking across it.", size: full }
-          - label: "R&D Systems: product and packaging"
-            layout: quad
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/rd-product-1.jpg", alt: "A Leo Simple Western instrument with orange and blue R&D Systems boxes." }
-              - { image: "../../assets/projects/biotechne-brand/rd-product-2.jpg", alt: "A fan of orange and blue R&D Systems guides." }
-              - { image: "../../assets/projects/biotechne-brand/rd-product-3.jpg", alt: "A bottle of GMP Human AB Serum with an R&D Systems label, on orange." }
-              - { image: "../../assets/projects/biotechne-brand/rd-product-4.jpg", alt: "A row of white Maurice cartridges on blue." }
-              - { image: "../../assets/projects/biotechne-brand/rd-product-5.jpg", alt: "R&D Systems GMP vials on white." }
-          - label: "R&D Systems: science imagery"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/rd-science-1.jpg", alt: "A rendered blue protein structure." }
-              - { image: "../../assets/projects/biotechne-brand/rd-science-2.jpg", alt: "A translucent protein ribbon on white." }
+              - { image: "../../assets/projects/biotechne-brand/rd-science-1.jpg", alt: "A rendered blue protein structure on blue." }
+              - { image: "../../assets/projects/biotechne-brand/rd-science-2.jpg", alt: "A translucent protein ribbon on orange." }
               - { image: "../../assets/projects/biotechne-brand/rd-science-3.jpg", alt: "A blue and orange molecule on an orange-to-blue gradient." }
-          - { label: "R&D Systems: literature", image: "../../assets/projects/biotechne-brand/rd-literature.jpg", alt: "A brochure spread: “Gentle, Fluorescent Single Cell Isolation Made Simple”, with magenta cell renders.", size: full }
-      - id: diagnostics
-        name: "Diagnostics"
-        line: "Violet into blue: clinical and calm, with the same serif pairing in a quieter register."   # DRAFT
-        gradient: ["#0076fa", "#5e27dc", "#e661f0"]
-        type: { display: "Tiempos Text Italic", text: "Inter" }
-        boards:
-          - { label: "Diagnostics: title board", image: "../../assets/projects/biotechne-brand/dx-title.jpg", alt: "The Bio-Techne Diagnostics logo in white on a violet and blue gradient.", size: full }
-          - label: "Diagnostics: type"
-            layout: pair
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/dx-type-1.png", alt: "Type specimen: Inter, the primary typeface, 9 weights and 18 styles." }
-              - { image: "../../assets/projects/biotechne-brand/dx-type-2.png", alt: "Type specimen: Tiempos Text Italic, the display typeface, set in light blue on blue." }
-          - label: "Diagnostics: digital and people"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/dx-digital-1.jpg", alt: "A monitor on violet showing the Bio-Techne Diagnostics promotions page." }
-              - { image: "../../assets/projects/biotechne-brand/dx-digital-2.jpg", alt: "A phone showing a QuantideX qPCR JAK2 Kit page." }
-              - { image: "../../assets/projects/biotechne-brand/dx-digital-3.jpg", alt: "Two scientists in a lab reviewing data at a screen." }
-          - { label: "Diagnostics: lab photography", image: "../../assets/projects/biotechne-brand/dx-lab.jpg", alt: "A gloved hand holding a tube of blood up to the light." }
-          - { label: "Diagnostics: in the lab", image: "../../assets/projects/biotechne-brand/dx-lab-2.jpg", alt: "Rows of glass vials on a production line, gloved hands behind." }
-          - { label: "Diagnostics: digital kiosk", image: "../../assets/projects/biotechne-brand/dx-kiosk.jpg", alt: "A freestanding digital screen in a pale room showing a violet Diagnostics poster.", size: full }
-          - label: "Diagnostics: product and packaging"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/dx-product-1.jpg", alt: "Violet Bio-Techne Diagnostics boxes." }
-              - { image: "../../assets/projects/biotechne-brand/dx-product-2.jpg", alt: "A violet glass prism over a rendered molecule." }
-              - { image: "../../assets/projects/biotechne-brand/dx-product-3.jpg", alt: "Hematology control vials and a Liquid QC bottle on blue." }
-          - label: "Diagnostics: science imagery"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/dx-science-1.jpg", alt: "A rendered coral-pink cell structure on blue." }
-              - { image: "../../assets/projects/biotechne-brand/dx-science-2.jpg", alt: "Dark rendered cells with blue molecules." }
-              - { image: "../../assets/projects/biotechne-brand/dx-science-3.jpg", alt: "Rendered white cells, red blood cells and violet spheres on a violet gradient." }
-          - { label: "Diagnostics: literature", image: "../../assets/projects/biotechne-brand/dx-literature.jpg", alt: "A Diagnostics price list and brochure spread in violet and blue.", size: full }
+          - heading: "Scientific Visualizations"
+            paragraphs:
+              - "3D scientific visualizations translate complex biological concepts into clear, compelling imagery. Brand color, consistent lighting, and rendering styles help simplify understanding while maintaining cohesion across brands and applications."
+          - { label: "R&D Systems: brochure", image: "../../assets/projects/biotechne-brand/rd-literature.jpg", alt: "A brochure spread: “Gentle, Fluorescent Single Cell Isolation Made Simple”, beside a Pala Single Cell Sorter cover." }
+          - { label: "R&D Systems: Simple Western out of home", image: "../../assets/projects/biotechne-brand/rd-ooh.jpg", alt: "A large street-level poster reading “Simple Western” over a pale lab scene, people walking past." }
       - id: spatial
-        name: "Spatial"
-        line: "Cyan into blue, the coolest of the family, built around the imaging spatial biology is known for."   # DRAFT
-        gradient: ["#0013a6", "#007ee7", "#00f5fa"]
-        type: { display: "PX Grotesk Italic", text: "Inter" }   # "Artboard 39 copy": teal on black
-        related: biotechne-multiomics
-        boards:
-          - { label: "Spatial: title board", image: "../../assets/projects/biotechne-brand/sp-title.jpg", alt: "The Bio-Techne Spatial logo in white on a cyan and blue gradient.", size: full }
-          - label: "Spatial: type"
+        name: "Bio-Techne Spatial"
+        card: "../../assets/projects/biotechne-brand/card-spatial.jpg"
+        items:
+          - { label: "Spatial: hero", image: "../../assets/projects/biotechne-brand/sp-title.jpg", alt: "The Bio-Techne Spatial logo in white on a cyan and blue gradient." }
+          - { label: "Spatial: brand highlights", image: "../../assets/projects/biotechne-brand/sp-highlights.jpg", alt: "Bio-Techne Spatial applications: a business card, a LinkedIn page, a laptop showing the website and a brochure, “Empowering Scalable Spatial Biology Research”." }
+          - label: "Spatial: typography"
             layout: pair
             tiles:
-              - { image: "../../assets/projects/biotechne-brand/sp-type-1.png", alt: "Type specimen: Inter, the primary typeface, 9 weights and 18 styles." }
-              - { image: "../../assets/projects/biotechne-brand/sp-type-2.png", alt: "Type specimen: PX Grotesk Italic, the display typeface, set in teal on black." }
-          - label: "Spatial: digital and people"
+              - { image: "../../assets/projects/biotechne-brand/sp-type-1.jpg", alt: "Type specimen: Inter, the primary typeface, in white on blue." }
+              - { image: "../../assets/projects/biotechne-brand/sp-type-2.jpg", alt: "Type specimen: PX Grotesk Italic, the display typeface, in teal on black." }
+          - heading: "Typography"
+            paragraphs:
+              - "Spatial keeps the masterbrand pairing, Inter with Px Grotesk Italic, and sets the display face in Spatial Teal."   # DRAFT: replaces the repeated masterbrand paragraph
+          - { label: "Spatial: gradient", image: "../../assets/projects/biotechne-brand/sp-gradient.jpg", alt: "The Bio-Techne Spatial gradient, from Bio-Techne Blue and Protocol Blue into Spatial Teal, each colour marked with a circle." }
+          - { label: "Spatial: dark gradient", image: "../../assets/projects/biotechne-brand/sp-gradient-dark.jpg", alt: "The dark Spatial gradient, from Spatial Teal through Bio-Techne Blue and Midnight Blue to black." }
+          - heading: "Gradients"
+            paragraphs:
+              - "The Bio-Techne Spatial gradient blends Bio-Techne Blue and Protocol Blue into vibrant Spatial Teal, creating a smooth transition from trust and confidence to light-based discovery."
+          - label: "Spatial: product renders"
             layout: pair-tall
             tiles:
-              - { image: "../../assets/projects/biotechne-brand/sp-digital-1.jpg", alt: "A monitor on teal showing the Bio-Techne Spatial promotions page." }
-              - { image: "../../assets/projects/biotechne-brand/sp-digital-2.jpg", alt: "A phone on steel bars showing “The library of COMET markers”." }
-              - { image: "../../assets/projects/biotechne-brand/sp-digital-3.jpg", alt: "A scientist holding a glass slide up to the light." }
-          - { label: "Spatial: instrument", image: "../../assets/projects/biotechne-brand/sp-instrument.jpg", alt: "A scientist working at a teal COMET instrument in a bright lab." }
-          - { label: "Spatial: in the lab", image: "../../assets/projects/biotechne-brand/sp-lab.jpg", alt: "A gloved hand pipetting into tubes in front of fluorescent tissue imagery." }
-          - { label: "Spatial: RNAscope poster", image: "../../assets/projects/biotechne-brand/sp-poster.jpg", alt: "A backlit poster in a dark corridor: “RNAscope for Life”, with a portrait of a scientist.", size: full }
-          - label: "Spatial: product and packaging"
-            layout: pair-tall
-            tiles:
-              - { image: "../../assets/projects/biotechne-brand/sp-product-1.jpg", alt: "Teal Bio-Techne Spatial boxes." }
-              - { image: "../../assets/projects/biotechne-brand/sp-product-2.jpg", alt: "A teal COMET instrument." }
+              - { image: "../../assets/projects/biotechne-brand/sp-product-1.jpg", alt: "Teal and blue Bio-Techne Spatial boxes on teal." }
+              - { image: "../../assets/projects/biotechne-brand/sp-product-2.jpg", alt: "A teal COMET instrument on blue." }
               - { image: "../../assets/projects/biotechne-brand/sp-product-3.jpg", alt: "A tissue slide in a clear holder on white." }
-          - label: "Spatial: tissue imaging"
+          - heading: "Product Renders"
+            paragraphs:
+              - "The same rendering standard as the rest of the family, with Spatial Teal leading the packaging and the COMET instrument."   # DRAFT: replaces the repeated R&D Systems paragraph
+          - { label: "Spatial: instrument in the lab", image: "../../assets/projects/biotechne-brand/sp-instrument.jpg", alt: "A scientist working at a teal COMET instrument in a bright lab." }
+          - label: "Spatial: lab photography"
+            layout: six
+            tiles:
+              - { image: "../../assets/projects/biotechne-brand/sp-lab-1.jpg", alt: "A gloved hand pipetting into a red rack of tubes." }
+              - { image: "../../assets/projects/biotechne-brand/sp-lab-2.jpg", alt: "A scientist in a mask studying fluorescent tissue imaging on a monitor." }
+              - { image: "../../assets/projects/biotechne-brand/sp-lab-3.jpg", alt: "Two scientists in safety glasses looking closely at a sample." }
+              - { image: "../../assets/projects/biotechne-brand/sp-lab-4.jpg", alt: "A gloved hand loading a slide into a COMET instrument." }
+              - { image: "../../assets/projects/biotechne-brand/sp-lab-5.jpg", alt: "A gloved hand pipetting into tubes in front of fluorescent tissue imagery." }
+              - { image: "../../assets/projects/biotechne-brand/sp-lab-6.jpg", alt: "A scientist holding a glass slide up to the light." }
+          - heading: "Human Centered Discovery"
+            paragraphs:
+              - "Photography should feel focused, modern, and authentic — balancing human presence with instruments, samples, and scientific environments."
+          - label: "Spatial: spatial biology imagery"
             layout: pair-tall
             tiles:
               - { image: "../../assets/projects/biotechne-brand/sp-imaging-1.jpg", alt: "Fluorescent tissue imaging in purple and blue." }
               - { image: "../../assets/projects/biotechne-brand/sp-imaging-2.jpg", alt: "A stained tissue section in pink, blue and yellow." }
               - { image: "../../assets/projects/biotechne-brand/sp-imaging-3.jpg", alt: "A fluorescent brain section in green and magenta on black." }
-          - { label: "Spatial: literature", image: "../../assets/projects/biotechne-brand/sp-literature.jpg", alt: "A Spatial brochure spread: “Empowering Scalable Spatial Biology Research. With Unmatched Precision.”", size: full }
-
-  # ---- The family together ----
-  - type: text
-    heading: "Together"
-    paragraphs:
-      - "Side by side, the brands are clearly different, and clearly one company."   # DRAFT
-  - type: board
-    label: "The family together"
-    image: "../../assets/projects/biotechne-brand/family-websites.jpg"
-    alt: "A fan of website pages from across the Bio-Techne family on an orange, magenta and blue gradient."
+          - heading: "Spatial Biology Imagery"
+            paragraphs:
+              - "Spatial Biology imagery should always prioritize accuracy over aesthetics. Do not alter, recolor, crop, or enhance images in ways that could change scientific interpretation."
+          - { label: "Spatial: mobile", image: "../../assets/projects/biotechne-brand/sp-mobile.jpg", alt: "A phone on steel bars showing Bio-Techne Spatial content: “The library of COMET markers”." }
+          - { label: "Spatial: RNAscope billboard", image: "../../assets/projects/biotechne-brand/sp-billboard.jpg", alt: "A roadside billboard reading “RNAscope for Life”, with a scientist holding up a slide over fluorescent tissue imagery." }
+      - id: diagnostics
+        name: "Bio-Techne Diagnostics"
+        card: "../../assets/projects/biotechne-brand/card-dx.jpg"
+        items:
+          - { label: "Diagnostics: hero", image: "../../assets/projects/biotechne-brand/dx-title.jpg", alt: "The Bio-Techne Diagnostics logo in white on a blue and violet gradient." }
+          - { label: "Diagnostics: brand highlights", image: "../../assets/projects/biotechne-brand/dx-highlights.jpg", alt: "Bio-Techne Diagnostics applications: a business card, a LinkedIn page, a laptop showing the website and a violet brochure spread." }
+          - label: "Diagnostics: typography"
+            layout: pair
+            tiles:
+              - { image: "../../assets/projects/biotechne-brand/dx-type-1.jpg", alt: "Type specimen: Inter, the primary typeface, in white on Diagnostics Purple." }
+              - { image: "../../assets/projects/biotechne-brand/dx-type-2.jpg", alt: "Type specimen card for the display typeface, in light blue on blue." }   # the board shows Tiempos Text; the owner says Diagnostics uses Px Grotesk: board to be re-exported
+          - heading: "Typography"
+            paragraphs:
+              - "Diagnostics shares the masterbrand pairing too: Inter for text, Px Grotesk Italic for display."   # DRAFT: replaces the repeated masterbrand paragraph
+          - { label: "Diagnostics: gradient", image: "../../assets/projects/biotechne-brand/dx-gradient.jpg", alt: "The Bio-Techne Diagnostics gradient, from Bio-Techne Blue and Protocol Blue into Diagnostics Purple, each colour marked with a circle." }
+          - heading: "Gradients"
+            paragraphs:
+              - "The Bio-Techne Diagnostics gradient blends Bio-Techne Blue and Protocol Blue into vibrant Diagnostics Purple, creating a smooth transition from trust to confidence and depth."
+          - label: "Diagnostics: product renders"
+            layout: pair-tall
+            tiles:
+              - { image: "../../assets/projects/biotechne-brand/dx-product-1.jpg", alt: "Violet Bio-Techne Diagnostics boxes on violet." }
+              - { image: "../../assets/projects/biotechne-brand/dx-product-2.jpg", alt: "A violet glass prism over a rendered green molecule." }
+              - { image: "../../assets/projects/biotechne-brand/dx-product-3.jpg", alt: "Hematology control vials and a Liquid QC bottle on blue." }
+          - heading: "Product Renders"
+            paragraphs:
+              - "Controls, kits and packaging rendered to the same standard, carried in Diagnostics Purple."   # DRAFT: replaces the repeated R&D Systems paragraph
+          - { label: "Diagnostics: sample", image: "../../assets/projects/biotechne-brand/dx-blood.jpg", alt: "A gloved hand holding a tube of blood up to the light." }
+          - label: "Diagnostics: lab and manufacturing photography"
+            layout: six
+            tiles:
+              - { image: "../../assets/projects/biotechne-brand/dx-lab-1.jpg", alt: "A scientist carrying a rack of sample tubes through a lab." }
+              - { image: "../../assets/projects/biotechne-brand/dx-lab-2.jpg", alt: "A gloved hand holding up a well plate with wells in shades of violet." }
+              - { image: "../../assets/projects/biotechne-brand/dx-lab-3.jpg", alt: "Three scientists in a lab reviewing data on a screen." }
+              - { image: "../../assets/projects/biotechne-brand/dx-lab-4.jpg", alt: "Rows of glass vials on a production line, gloved hands behind." }
+              - { image: "../../assets/projects/biotechne-brand/dx-lab-5.jpg", alt: "Brown-capped vials loaded into a carousel inside an instrument." }
+              - { image: "../../assets/projects/biotechne-brand/dx-lab-6.jpg", alt: "Gloved hands pipetting into a rack of violet-capped tubes." }
+          - heading: "Scientific Expertise and Manufacturing"
+            paragraphs:
+              - "Show the precision, knowledge, and rigor behind diagnostic development and testing. Imagery should feel credible, focused, and grounded in real laboratory environments."
+              - "Highlight the quality, consistency, and reliability behind products moving from manufacturing into customer workflows. Imagery should reinforce control, scale, and confidence in performance."
+          - label: "Diagnostics: scientific visualizations"
+            layout: pair-tall
+            tiles:
+              - { image: "../../assets/projects/biotechne-brand/dx-science-1.jpg", alt: "A rendered coral-pink cell structure on blue." }
+              - { image: "../../assets/projects/biotechne-brand/dx-science-2.jpg", alt: "Dark rendered cells with small blue molecules." }
+              - { image: "../../assets/projects/biotechne-brand/dx-science-3.jpg", alt: "Rendered white cells, red blood cells and violet spheres on a violet gradient." }
+          - heading: "Scientific Diagnostics Visualizations"
+            paragraphs:
+              - "The same rendering approach, tuned for the clinic: blood cells, proteins and pathogens made clear in Diagnostics Purple."   # DRAFT: replaces the repeated R&D Systems paragraph
+          - label: "Diagnostics: digital kiosk"
+            image: "../../assets/projects/biotechne-brand/dx-kiosk.jpg"
+            alt: "A freestanding vertical LED screen in a pale room showing a violet Diagnostics poster, “Discover Molecular Diagnostic Solutions”."
+            video: "/media/biotechne-brand/dx-kiosk-film.mp4"   # stand-in: 2 s rendered out of Figma; swap for the original film
+            poster: "/media/biotechne-brand/dx-kiosk-film.jpg"
+            videoLabel: "The kiosk film: red blood cells and violet spheres drift past a DNA strand behind “Discover Molecular Diagnostic Solutions” and a Tap to Learn More button."
 ---

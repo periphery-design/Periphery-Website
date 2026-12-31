@@ -143,38 +143,48 @@ const projects = defineCollection({
         ratio: z.string().regex(/^\d+ \/ \d+$/).default('16 / 9'),
         size: z.enum(['full', 'half']).default('full'),
       }),
-      // subbrands: a brand family. One tab per sub-brand; every panel uses the same layout so the shared system
-      // shows as you flip between them. Each tab has its own link (#id). Boards may be stand-ins (see 'board').
+      // tiles: a board's panels as separate images (see BoardBento), straight in the story.
+      //  pair: two side by side (e.g. the two type cards) · pair-tall: two stacked left, one tall right
+      //  quad: a wide tile and two small ones on top, two wide tiles below · six: six 16:10 photos, three across
+      z.object({
+        type: z.literal('tiles'),
+        label: z.string(),
+        layout: z.enum(['pair', 'pair-tall', 'quad', 'six']),
+        tiles: z.array(z.object({ image: image(), alt: z.string() })).min(2).max(6),
+      }),
+      // subbrands: a brand family. A heading band, then one card per sub-brand. Each card opens that sub-brand's
+      // section underneath (one at a time; all shown without JavaScript). Each section has its own link (#id).
+      // A section is a list of items, in order: text bands, single boards, tiles, and a still + film pair.
       z.object({
         type: z.literal('subbrands'),
         heading: z.string().optional(),
-        text: z.string().optional(),
+        paragraphs: z.array(z.string()).default([]),
+        open: z.string().optional(),                              // id of the section open on arrival (none: all closed)
         brands: z.array(z.object({
           id: z.string().regex(/^[a-z0-9-]+$/),
           name: z.string(),
-          line: z.string(),                                         // one sentence on this sub-brand's role/voice
-          gradient: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(2).max(3),   // tab chip, from its title board
-          type: z.object({ display: z.string(), text: z.string() }).optional(),   // its own type pairing
-          related: z.string().optional(),                           // slug of a campaign for this sub-brand
-          boards: z.array(z.union([
-            // bento: a board's panels as separate images, laid out like the board on desktop, stacked on phones.
-            //  pair:      two side by side (e.g. the two type cards)
-            //  pair-tall: two stacked on the left, one tall on the right
-            //  quad:      a wide tile and two small ones on top, two wide tiles below
-            //  six:       six photos, three across and two down (16:10 each)
+          card: image(),                                            // the 4:5 card that opens the section
+          items: z.array(z.union([
+            // still + film side by side at the same size (e.g. a kiosk mockup and the film that plays on it).
+            // The film plays muted on a loop while on screen, with a Pause button; reduced motion: poster + Play.
+            z.object({
+              label: z.string(),
+              image: image(),
+              alt: z.string(),
+              video: z.string().startsWith('/media/'),
+              poster: z.string().startsWith('/media/'),
+              videoLabel: z.string(),                               // what the film shows, for screen readers
+            }),
+            // text band: heading on the left, copy on the right (sits under the image it describes)
+            z.object({ heading: z.string(), paragraphs: z.array(z.string()).min(1) }),
+            // tiles (as above)
             z.object({
               label: z.string(),
               layout: z.enum(['pair', 'pair-tall', 'quad', 'six']),
               tiles: z.array(z.object({ image: image(), alt: z.string() })).min(2).max(6),
             }),
-            // a single board (checked after bento, which it would otherwise swallow)
-            z.object({
-              label: z.string(),
-              image: image().optional(),
-              alt: z.string().optional(),
-              ratio: z.string().regex(/^\d+ \/ \d+$/).default('16 / 9'),
-              size: z.enum(['full', 'half']).default('half'),
-            }),
+            // a single full-width board (checked last, as it would otherwise swallow the others)
+            z.object({ label: z.string(), image: image(), alt: z.string() }),
           ])).min(1),
         })).min(2),
       }),
