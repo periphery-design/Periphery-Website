@@ -14,14 +14,15 @@ import { Image } from 'astro:assets';
 import capStrategy from '../assets/projects/biotechne-immunology/phones.jpg';
 import capArtDirection from '../assets/projects/biotechne-multiomics/transit-poster.jpg';
 import capIllustration from '../assets/projects/little-devils/carrier-jalapeno.jpg';
+import capBranding from '../assets/projects/biotechne-brand/cover.jpg';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
 const headline = 'Vision Beyond the Center.';
 
-// The image beside each capability (same order as the list). Branding: left blank for now.
+// The image beside each capability (same order as the list).
 const capShots = [
-  { image: null, focus: '50% 50%' },               // Branding: to come
+  { image: capBranding, focus: '50% 50%' },        // Bio-Techne brand case study cover (16:9 board; the 3:2 box trims its sides)
   { image: capIllustration, focus: '50% 50%' },    // Little Devils three-bottle carrier (last image of the case study)
   { image: capArtDirection, focus: '49% 45%' },    // Multiomics vertical LED in the underground
   { image: capStrategy, focus: '55% 50%' },        // Immunology phone montage
