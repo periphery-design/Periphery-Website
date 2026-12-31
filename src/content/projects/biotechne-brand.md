@@ -22,6 +22,7 @@ coverAlt: "Title board on a blue gradient with rendered DNA strands: “Building
 homeCard:   # the tall product render from the Figma layout: already portrait, so the 4:5 card barely crops it
   image: "../../assets/projects/biotechne-brand/bt-product-3.jpg"
   focus: "50% 50%"
+credits: ["Molly Watson", "Andrew Bybee", "Michelle Artzen", "Luke Huttner", "Charles Perdices", "Kat Giesar"]
 carousel:
   - "../../assets/projects/biotechne-brand/rd-title.jpg"
   - "../../assets/projects/biotechne-brand/sp-title.jpg"

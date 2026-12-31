@@ -240,6 +240,7 @@ const projects = defineCollection({
       note: z.string().optional(),                 // small closing context note
       gallery: z.array(block).default([]),
       results: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      credits: z.array(z.string()).default([]),          // footnote at the end: people who worked on it
     });
   },
 });

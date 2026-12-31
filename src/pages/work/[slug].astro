@@ -301,6 +301,11 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
         <p class="content">{d.note}</p>
       </aside>
     )}
+    {d.credits.length > 0 && (
+      <footer class="section grid credits" data-reveal>
+        <p class="content"><span class="credits-h">Credits</span> {d.credits.join(', ')}</p>
+      </footer>
+    )}
   </article>
 
   <nav class="section grid next" aria-label="Next project">
@@ -540,6 +545,10 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
   .note { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: var(--section); }
   .note p { color: var(--fg-muted); max-width: 64ch; }
+  /* Credits footnote: small print under the case study */
+  .credits { padding-top: calc(var(--section) * 0.6); }
+  .credits p { border-top: 1px solid var(--line); padding-top: 1rem; font-family: var(--font-body); font-size: var(--step--1); color: var(--fg-muted); max-width: 72ch; }
+  .credits-h { color: var(--fg); font-weight: var(--weight-sub); margin-right: 0.5em; }
   @media (max-width: 800px) {
     .img-grid .img-wrap, .img-block.half .img-wrap { grid-column: 1 / -1; }
   }

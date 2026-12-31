@@ -81,11 +81,28 @@ const isTiles = (x: Item): x is Tiles => 'tiles' in x;
       </div>
     );
   })}
+  <!-- Floats at the bottom of the screen while a section is open and the cards are off screen -->
+  <button type="button" class="pill sb-float" hidden data-sb-float aria-label="Back to the sub-brands">
+    <span aria-hidden="true">↑</span> Sub-brands
+  </button>
 </section>
 
 <style>
+  /* ---- Floating "back to the cards" pill ---- */
+  .sb-float {
+    position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+    padding: 0.7em 1.25em; box-shadow: 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.35);
+    translate: -50% 0; opacity: 1;
+    transition: opacity 250ms var(--ease-out), translate 250ms var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .sb-float[hidden] { display: inline-flex; opacity: 0; translate: -50% 1rem; pointer-events: none; visibility: hidden;
+    transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out), visibility 0s 200ms; }
+  .sb-float:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { .sb-float, .sb-float[hidden] { translate: -50% 0; } }
+  @media print { .sb-float { display: none !important; } }
+
   /* ---- Cards ---- */
-  .sb-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--img-gap, var(--gutter)); list-style: none; padding: 0; margin: 0; }
+  .sb-cards { scroll-margin-top: calc(var(--header-h, 3.5rem) + 1rem); grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--img-gap, var(--gutter)); list-style: none; padding: 0; margin: 0; }
   .sb-card { display: grid; gap: 0.75rem; text-decoration: none; color: inherit; outline: none; -webkit-tap-highlight-color: transparent; }
   /* The image card: same motion as the homepage cards (HomeReel) */
   .sb-media {
@@ -237,6 +254,26 @@ const isTiles = (x: Item): x is Tiles => 'tiles' in x;
       cardsRow.scrollIntoView({ block: 'start', behavior: smooth() });
       cards[ids.indexOf(current ?? ids[0])].focus({ preventScroll: true });
     }));
+
+    // Floating pill: shown while the open section fills the middle of the screen and the cards have scrolled away above
+    const float = root.querySelector<HTMLButtonElement>('[data-sb-float]')!;
+    let ticking = false;
+    const syncFloat = () => {
+      ticking = false;
+      const p = current ? panels[ids.indexOf(current)] : null;
+      if (!p) { float.hidden = true; return; }
+      const r = p.getBoundingClientRect();
+      const mid = innerHeight / 2;
+      float.hidden = !(cardsRow.getBoundingClientRect().bottom < 0 && r.top < mid && r.bottom > mid);
+    };
+    const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(syncFloat); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    document.addEventListener('subbrands:change', queue);
+    float.addEventListener('click', () => {
+      cardsRow.scrollIntoView({ block: 'start', behavior: smooth() });
+      cards[ids.indexOf(current ?? ids[0])].focus({ preventScroll: true });
+    });
 
     const fromHash = (first: boolean) => {
       const h = location.hash.slice(1);
