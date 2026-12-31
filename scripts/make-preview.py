@@ -44,7 +44,7 @@ print('preview ready:', out)
 
 # The artifact host holds at most 512 files per version. Trim the preview (never the real site): drop srcset
 # candidates wider than PREVIEW_MAX_W (keeping at least one), then delete asset files nothing references.
-PREVIEW_MAX_W = 1400
+PREVIEW_MAX_W = 3200   # one size per image, the largest: a full-width board on a 2x screen needs ~2800px (1400 looked soft)
 def trim(m):
     parts = [p.strip() for p in m.group(1).split(',') if p.strip()]
     def w(p):

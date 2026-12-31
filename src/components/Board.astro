@@ -8,7 +8,7 @@ interface Props { label: string; image?: ImageMetadata; alt?: string; ratio?: st
 const { label, image, alt, ratio = '16 / 9', sizes = '96vw' } = Astro.props;
 ---
 {image
-  ? <Image class="board-img" src={image} alt={alt ?? label} widths={[600, 1000, 1600, 2400, 3200]} sizes={sizes} />
+  ? <Image class="board-img" src={image} alt={alt ?? label} widths={[600, 1000, 1600, 2400, 3200]} sizes={sizes} quality={90} />
   : <Placeholder label={label} ratio={ratio} />}
 
 <style>

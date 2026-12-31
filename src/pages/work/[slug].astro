@@ -34,7 +34,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   <article>
     <div class="grid hero-wrap"><div class="full hero" data-reveal>
       {d.cover
-        ? <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[800, 1400, 2000, 2800, 3200]} sizes="96vw" loading="eager" fetchpriority="high" />
+        ? <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[800, 1400, 2000, 2800, 3200]} sizes="96vw" loading="eager" fetchpriority="high" quality={90} />
         : <Placeholder label="Hero film or key visual" ratio="16 / 9" />}
     </div></div>
 

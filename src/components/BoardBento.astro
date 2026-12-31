@@ -19,7 +19,7 @@ const sizes = layout === 'six' ? '(min-width: 800px) 32vw, (min-width: 561px) 48
 <div class:list={['bb', `bb-${layout}`]} role="group" aria-label={label}>
   {tiles.map((t, i) => (
     <div class="bb-tile" style={layout === 'six' ? undefined : `grid-area: ${areas[i]}`}>
-      <Image src={t.image} alt={t.alt} widths={[500, 800, 1200, 1600, 2000]} sizes={sizes} />
+      <Image src={t.image} alt={t.alt} widths={[500, 800, 1200, 1600, 2000]} sizes={sizes} quality={90} />
     </div>
   ))}
 </div>

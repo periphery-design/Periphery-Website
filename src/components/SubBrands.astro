@@ -32,7 +32,7 @@ const isTiles = (x: Item): x is Tiles => 'tiles' in x;
       {brands.map((b, i) => (
         <li class="sb-cell">
           <a class="sb-card" href={`#${b.id}`} data-sb-card={b.id}>
-            <span class="sb-media"><Image src={b.card} alt="" widths={[400, 700, 1000]} sizes="(min-width: 801px) 32vw, 72vw" loading="lazy" /></span>
+            <span class="sb-media"><Image src={b.card} alt="" widths={[400, 700, 1000, 1400]} sizes="(min-width: 801px) 32vw, 72vw" loading="lazy" quality={90} /></span>
             <span class="sb-foot">
               <span class="sb-name">{b.name}</span>
               <span class="sb-state" aria-hidden="true"><span class="sb-state-open">View</span><span class="sb-state-close">Close</span></span>
@@ -57,7 +57,7 @@ const isTiles = (x: Item): x is Tiles => 'tiles' in x;
           ) : isFilm(x) ? (
             <div class="grid sb-img">
               <div class="vp" role="group" aria-label={x.label}>
-                <div class="vp-tile"><Image src={x.image} alt={x.alt} widths={[500, 800, 1200, 1600]} sizes="(min-width: 561px) 48vw, 100vw" /></div>
+                <div class="vp-tile"><Image src={x.image} alt={x.alt} widths={[500, 800, 1200, 1600]} sizes="(min-width: 561px) 48vw, 100vw" quality={90} /></div>
                 <div class="vp-tile vp-film" data-vp>
                   <video muted loop playsinline preload="none" poster={x.poster} aria-label={x.videoLabel}>
                     <source src={x.video} type="video/mp4" />
