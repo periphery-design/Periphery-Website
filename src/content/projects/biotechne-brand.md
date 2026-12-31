@@ -19,9 +19,10 @@ kind: client
 accent: "#0053df"   # masterbrand blue, sampled from the title board
 cover: "../../assets/projects/biotechne-brand/cover.jpg"
 coverAlt: "Title board on a blue gradient with rendered DNA strands: “Building a New Genetic Blueprint for the Bio-Techne Brand”, with a line from 2022, Fragmented Identities, to 2026, Brand Unification."
-homeCard:   # the tall product render from the Figma layout: already portrait, so the 4:5 card barely crops it
-  image: "../../assets/projects/biotechne-brand/bt-product-3.jpg"
+homeCard:   # the owner's floating-DNA loop (bt-dna-float-master, 6 s, 330x413, silent), re-encoded to H.264; its first frame is the still
+  image: "../../assets/projects/biotechne-brand/card-still.jpg"
   focus: "50% 50%"
+  video: "/media/biotechne-brand-card.mp4"
 credits: ["Molly Watson", "Andrew Bybee", "Michelle Artzen", "Luke Huttner", "Charles Perdices", "Kat Giesar"]
 carousel:
   - "../../assets/projects/biotechne-brand/rd-title.jpg"
