@@ -244,7 +244,7 @@ gallery:
             layout: pair
             tiles:
               - { image: "../../assets/projects/biotechne-brand/dx-type-1.jpg", alt: "Type specimen: Inter, the primary typeface, in white on Diagnostics Purple." }
-              - { image: "../../assets/projects/biotechne-brand/dx-type-2.jpg", alt: "Type specimen card for the display typeface, in light blue on blue." }   # the board shows Tiempos Text; the owner says Diagnostics uses Px Grotesk: board to be re-exported
+              - { image: "../../assets/projects/biotechne-brand/dx-type-2.jpg", alt: "Type specimen: PX Grotesk Italic, the display typeface, in light blue on blue." }
           - heading: "Typography"
             paragraphs:
               - "Diagnostics shares the masterbrand pairing too: Inter for text, Px Grotesk Italic for display."   # DRAFT: replaces the repeated masterbrand paragraph
@@ -287,7 +287,7 @@ gallery:
           - label: "Diagnostics: digital kiosk"
             image: "../../assets/projects/biotechne-brand/dx-kiosk.jpg"
             alt: "A freestanding vertical LED screen in a pale room showing a violet Diagnostics poster, “Discover Molecular Diagnostic Solutions”."
-            video: "/media/biotechne-brand/dx-kiosk-film.mp4"   # stand-in: 2 s rendered out of Figma; swap for the original film
+            video: "/media/biotechne-brand/dx-kiosk-film.mp4"   # the owner's BTD-Interactive-Video (48 s, no sound), re-encoded 1080px / 30 fps
             poster: "/media/biotechne-brand/dx-kiosk-film.jpg"
-            videoLabel: "The kiosk film: red blood cells and violet spheres drift past a DNA strand behind “Discover Molecular Diagnostic Solutions” and a Tap to Learn More button."
+            videoLabel: "The kiosk's interactive screen in use: from “Discover Molecular Diagnostic Solutions” a visitor taps through to “Let’s build the next generation of diagnostics together” and on to the CLIA Lab Services pages."
 ---
