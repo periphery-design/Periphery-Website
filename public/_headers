@@ -1,0 +1,6 @@
+# Cloudflare Pages response headers.
+# Astro's built files carry a content hash in their names, so they can be cached for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=604800
