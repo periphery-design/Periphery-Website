@@ -17,6 +17,11 @@ const fullTitle = title ? `${title} — Periphery Studio` : 'Periphery Studio';
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content={forceTheme ?? 'light dark'} />
+    <!-- Icons: the eye mark on Periphery yellow (tab, bookmarks, phone home screens) -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={syneUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <!-- Theme before first paint. Wireframe 4 has no theme toggle: pages are light, unless a page locks its own
