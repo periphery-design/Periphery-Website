@@ -1,0 +1,23 @@
+---
+// The full Periphery Studio wordmark with the eye in the "o", as on the homepage, drawn still for the footer sign-off.
+// Same shapes as LogoEye (the homepage's living version) but with its own clip id and no behaviour hooks, so both
+// can sit on the homepage at once.
+import { letters, o, counter, wordViewBox } from '../lib/logo';
+---
+<svg class="footer-mark" viewBox={wordViewBox} role="img" aria-label="Periphery Studio">
+  <defs><clipPath id="fm-eye-clip"><path d={counter} /></clipPath></defs>
+  <g class="fm-letters">{letters.map((d) => <path d={d} />)}</g>
+  <path class="fm-iris" d={counter} />
+  <g clip-path="url(#fm-eye-clip)"><rect class="fm-pupil" x="676" y="247" width="34" height="6.2" rx="3.1" /></g>
+  <path class="fm-ring" d={o} />
+  <circle class="fm-glint" cx="677.6" cy="243.6" r="5.6" />
+</svg>
+
+<style>
+  .footer-mark { display: block; width: 100%; height: auto; color: var(--fg); overflow: visible; }
+  .fm-letters path, .fm-ring { fill: currentColor; }
+  .fm-ring { stroke: currentColor; stroke-width: 0.8; }
+  .fm-iris { fill: #e5d838; }
+  .fm-pupil { fill: #111; }
+  .fm-glint { fill: #fff; }
+</style>

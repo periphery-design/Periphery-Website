@@ -1,4 +1,5 @@
 ---
+import FooterMark from './FooterMark.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -13,16 +14,11 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="grid bottom">
-    <ul class="social">
-      <li><a href="https://www.behance.net/TandersonCreative">Behance</a></li>
-      <li><a href="#">Instagram</a></li>
-      <li><a href="#">LinkedIn</a></li>
-    </ul>
     <p class="meta legal">© {year} Periphery Studio</p>
   </div>
 
-  <!-- Oversized wordmark, after Nonstop. Replaced by the logo once it exists. -->
-  <p class="wordmark" aria-hidden="true">Periphery</p>
+  <!-- The homepage wordmark, edge to edge, sitting on the bottom of the page -->
+  <div class="wordmark"><FooterMark /></div>
 </footer>
 
 <style>
@@ -45,14 +41,7 @@ const year = new Date().getFullYear();
   .cta { padding-block: 4rem 6rem; }
   .cta-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
   .bottom { font-size: var(--step--1); align-items: end; }
-  .social { grid-column: 1 / span 6; display: flex; gap: 1.25rem; }
-  .social a { color: var(--fg-muted); transition: color var(--dur-fast) var(--ease-out); }
-  .social a:hover { color: var(--fg); }
-  .legal { grid-column: 7 / -1; text-align: right; }
-  .wordmark {
-    font-family: var(--font-display);
-    font-size: var(--step-4); line-height: 0.8; letter-spacing: -0.04em; font-weight: var(--weight-headline);
-    white-space: nowrap; color: var(--fg);   /* solid: black on the yellow footer, yellow on the black one */
-    margin-top: 2rem; margin-bottom: -0.12em; padding-inline: calc(var(--gutter) * 0.5);
-  }
+  .legal { grid-column: 1 / -1; text-align: right; }
+  /* Same placement as the homepage wordmark: a hair inside the window, edge to edge */
+  .wordmark { margin: 2rem calc(var(--gutter) * 0.6) calc(var(--gutter) * 0.6); }
 </style>
