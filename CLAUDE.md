@@ -33,10 +33,12 @@ Take patterns and principles from these, never copy their code, copy, or assets.
   homepage card carousel bars (Bio-Techne = #7a1fd6). `carousel` lists up to 3 images for that card.
 - **Per-project theme lock:** `theme: dark` in a project file forces that page dark and hides the toggle
   (visitor's saved choice untouched). Bio-Techne is locked dark because the work is shot on black.
-- **Stack/editing:** Astro in this repo, hosted free on Vercel or Netlify; the owner asks Claude to make updates.
+- **Stack/editing:** Astro in this repo, hosted on Cloudflare (Workers, static assets; project `periphery-studio`,
+  config in `wrangler.jsonc`). Domain **peripherystudio.co**, contact email `hello@peripherystudio.co`.
+  The owner asks Claude to make updates.
 
 ### Open decisions (ask the owner, don't assume)
-Host, domain, colour palette, logo — see the running decision log in `docs/decisions.md` once it exists.
+Colour palette — see the running decision log in `docs/decisions.md` once it exists.
 
 ## Which skill to use (there are ~79 installed; pick one per job)
 | Job | Use | Not |
@@ -57,4 +59,11 @@ Don't run more than one design-direction skill on the same request. If two seem 
   leading live in tokens (`--step-*`, `--leading-sub`, `--leading-body`) so global changes happen in one place.
 - Accessibility: respect `prefers-reduced-motion`; hover-only interactions need a keyboard/touch equivalent.
 - Every hover effect needs a sensible mobile (touch) behaviour.
-- Commit to `main` only when the owner says so; otherwise use a branch.
+- **Branches and release flow** (the site is live):
+  - `staging`: all new work goes here first. Cloudflare builds a preview at
+    https://staging-periphery-studio.tanderson1678.workers.dev. Build, screenshot, push to `staging`, send the owner that link.
+  - `production`: the live site (peripherystudio.co). Cloudflare's production branch. Merge `staging` into `production`
+    **only when the owner says "ship it"** (or clearly approves going live). Never push unreviewed work straight to it.
+  - `main`: the owner's upload folder (assets added via the GitHub web uploader). Not the site; never build from it,
+    never merge it into the site branches. Pull files from it with `git show origin/main:<file>`.
+  - Rollback if needed: Cloudflare dashboard → periphery-studio → Deployments → an earlier version.
