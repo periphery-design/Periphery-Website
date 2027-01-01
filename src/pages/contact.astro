@@ -14,17 +14,18 @@ import Base from '../layouts/Base.astro';
     <h2 class="visually-hidden">Elsewhere</h2>
     <ul class="content links">
       <li><a href="https://www.behance.net/TandersonCreative">Behance <span class="arrow" aria-hidden="true">↗</span></a></li>
-      <li><a href="#">Instagram <span class="arrow" aria-hidden="true">↗</span></a></li>
-      <li><a href="#">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></li>
     </ul>
   </section>
 </Base>
 
 <style>
   .c-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) 4rem; }
+  .c-head .content { container-type: inline-size; }
   .c-title { font-size: var(--step-2); font-weight: var(--weight-sub); line-height: var(--leading-sub); max-width: 20ch; }
   .email {
-    display: inline-block; margin-top: 2rem; font-size: var(--step-3); font-weight: var(--weight-sub); letter-spacing: -0.02em;
+    display: inline-block; margin-top: 2rem; white-space: nowrap;
+    /* the address plus arrow is ~14.5em wide: scale it so it always fits its column on one line */
+    font-size: min(var(--step-3), 6.6cqi); font-weight: var(--weight-sub); letter-spacing: -0.02em;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
     transition: background-size var(--dur-med) var(--ease-out);
   }
