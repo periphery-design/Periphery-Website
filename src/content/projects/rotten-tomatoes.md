@@ -2,7 +2,7 @@
 title: "Movies are for you."
 client: "Rotten Tomatoes (unofficial concept)"
 sector: "Entertainment"
-role: "Concept, illustration, brand system"
+role: "Concept, Illustration, Brand System"
 channels: ["Out of home", "Social", "Merch"]
 summary: "A self-initiated rethink of Rotten Tomatoes: if Certified Fresh is the top, give every score below it a tomato of its own, and let people proudly love what they love."
 order: 6

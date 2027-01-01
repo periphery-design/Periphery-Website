@@ -9,7 +9,7 @@ title: "A new genetic blueprint."   # from the cover board: "Building a New Gene
 client: "Bio-Techne"
 year: 2026
 sector: "Life sciences"
-role: "Brand strategy, identity design"      # DRAFT: confirm role
+role: "Art Director, Brand Strategy, Design Execution"
 channels: ["Brand identity", "Web", "Print literature", "Packaging", "Events"]
 summary: "From 27 fragmented brands to one family: a shared system for Bio-Techne and its sub-brands, with a colour and type voice for each."   # DRAFT
 tags: ["Brand Identity", "Strategy"]

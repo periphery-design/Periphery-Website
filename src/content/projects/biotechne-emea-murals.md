@@ -1,9 +1,9 @@
 ---
 title: "A city reflected in space."
 client: "Bio-Techne"
-year: "TBC"            # DRAFT: confirm year
+year: 2025
 sector: "Life sciences"
-role: "Illustration, art direction, environmental graphics"   # DRAFT
+role: "Illustrator, Art Director"
 channels: ["Environmental graphics", "Murals"]
 summary: "Custom illustrated murals for Bio-Techne's sites in Abingdon, Milan and Dublin, each built from the history, places and culture of its city and drawn in the Bio-Techne brand."
 order: 5

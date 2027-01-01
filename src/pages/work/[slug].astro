@@ -54,7 +54,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
         read as labels rather than buttons. The label sits above the chips, both on the intro's text column. */}
     {(d.kind || d.capabilities.length > 0) && (
       <div class="grid made" data-reveal><div class="made-in">
-        {d.kind && <p class="label made-kind">{d.kind === 'personal' ? 'Personal project' : 'Client work'}</p>}
+        {d.kind && <p class="label made-kind">{d.kind === 'personal' ? 'Personal project' : 'Client work'}{d.year && d.year !== 'TBC' && <span class="made-year">, {d.year}</span>}</p>}
         {d.capabilities.length > 0 && (
           <ul class:list={['made-caps', d.kind === 'personal' && d.note && 'has-foot']} aria-label="Capabilities">
             {[...d.capabilities].sort((a, b) => ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(a) - ['branding', 'illustration', 'art-direction', 'strategy'].indexOf(b)).map((id, i) => {
@@ -68,6 +68,7 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
             })}
           </ul>
         )}
+        {d.role && <p class="made-role"><span class="made-role-h">Role</span> {d.role}</p>}
         {/* Personal projects: the note becomes a small footnote, marked by an asterisk after the chips */}
         {d.kind === 'personal' && d.note && <p class="made-foot"><span aria-hidden="true">* </span>{d.note}</p>}
       </div></div>
@@ -388,6 +389,8 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   .made-cap:not(:has(.made-mark)) { padding-left: 0.95rem; }
   /* Asterisk after the last chip, pointing to the footnote below */
   .made-caps.has-foot::after { content: '*'; align-self: flex-start; font-size: var(--step-0); font-weight: var(--weight-sub); line-height: 1; margin-left: -0.15rem; }
+  .made-role { font-family: var(--font-body); font-size: var(--step--1); color: var(--fg-muted); max-width: 56ch; line-height: var(--leading-body); }
+  .made-role-h { color: var(--fg); font-weight: var(--weight-sub); margin-right: 0.4em; }
   .made-foot { font-size: var(--step--1); color: var(--fg-muted); max-width: 52ch; line-height: var(--leading-body); }
   .made-mark { width: 1.9rem; aspect-ratio: 268.71 / 230; display: block; }
   .made-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }

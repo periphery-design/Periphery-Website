@@ -6,7 +6,7 @@ client: "R&D Systems, a Bio-Techne brand"
 product: "Immunology"           # DRAFT: confirm product / line name
 year: 2025
 sector: "Life sciences"
-role: "Art direction, execution"
+role: "Art Director, Campaign Strategy, Design Execution, Marketing Playbook Execution"
 channels: ["Out of home", "Social", "Web", "Email", "Print literature"]   # DRAFT: from the images so far
 summary: "Redefining scientific terms with the honest humour of lab life, to make a market leader the brand that truly gets immunologists."   # DRAFT: condensed from the board
 tags: ["Art Direction", "Strategy", "Campaign"]

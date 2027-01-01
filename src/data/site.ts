@@ -2,7 +2,6 @@ import strategyImg from '../assets/projects/biotechne-multiomics/social-triptych
 import artDirectionImg from '../assets/projects/biotechne-multiomics/billboard.jpg';
 import illustrationImg from '../assets/projects/biotechne-immunology/dictionary.jpg';
 import brandingImg from '../assets/projects/biotechne-multiomics/literature.jpg';
-// Placeholder copy for the wireframe. Swap for real words once they're written.
 
 
 // Four disciplines. Home: hover-reveal list (name + image). About: Spiegel-style panel (line + tags).
@@ -16,13 +15,13 @@ import brandingIcon from '../assets/icons/branding-badge.svg';
 export const capabilities = [
   {
     name: 'Branding', icon: brandingIcon,
-    line: 'Placeholder: identities built to flex across every channel without losing themselves.',
+    line: 'Identity systems built from one clear idea, so a brand is unmistakable at every size and on every surface.',
     tags: ['Identity systems', 'Brand guidelines', 'Literature', 'Packaging'],
     image: brandingImg, alt: 'A spread of printed brochures with researcher portraits and fluorescent imagery',
   },
   {
     name: 'Illustration', icon: illustrationIcon,
-    line: 'Placeholder: drawing that carries the idea, from a quick sketch to a whole visual language.',
+    line: 'Drawing that does the heavy lifting: characters, icons and visual storytelling that fit your brand, help you stand out from the crowd and hold your audience’s attention.',
     tags: ['Hand-drawn systems', 'Icons', 'Scientific illustration', 'Lettering'],
     image: illustrationImg, alt: 'Dictionary-style card for immunology with a hand-written definition and cell sketches',
   },
@@ -56,10 +55,10 @@ export const principles = [
 ];
 
 export const faqs = [
-  { title: 'What kind of projects do you take on?', body: 'Placeholder answer: campaign ideas, launches and brand storytelling, for brands of any size that want to be noticed.' },
-  { title: 'How long does a campaign take?', body: 'Placeholder answer: a rough range, and what changes it.' },
-  { title: 'Do you work with agencies as well as brands?', body: 'Placeholder answer.' },
-  { title: 'How do we get started?', body: 'Placeholder answer: send a note with the brief, or a half-formed idea, and we’ll set up a call.' },
+  { title: 'What kind of work do you take on?', body: 'Brand identities, campaigns and illustration, mostly for brands with something unique to say. A lot of our work currently lives in the life science and corporate space, and we also work with smaller, more personal brands and companies that want to be different and show it.' },
+  { title: 'How long does a project take?', body: 'A focused identity or campaign usually takes six to ten weeks from brief to final files. Smaller pieces, like an illustration set or a single campaign asset, can take two to three. The biggest factor is how fast decisions get made, which is why you work directly with the person doing the work.' },
+  { title: 'Do you work with agencies as well as brands?', body: 'Yes. We work directly with brands and in-house teams, and we partner with agencies that need a strategist, illustrator or art director who can plug in and move fast.' },
+  { title: 'How do we get started?', body: 'Send a note with the brief, or even a half-formed idea. We’ll set up a short call about the goal, timing and budget, then come back with a plan and a quote.' },
 ];
 
 /** Capability id (as used in project files) → its name and mark, for the case-study strip */

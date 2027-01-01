@@ -3,9 +3,8 @@
 # Lines marked DRAFT need the owner's answers (origin story, what "Heat, not your Midwest" means, where it's sold, what's real).
 title: "Raise a little hell."
 client: "Little Devils Hot Sauce (self-initiated)"
-year: "TBC"                                             # DRAFT
 sector: "Food & drink"
-role: "Brand identity, packaging, illustration, campaign"   # DRAFT
+role: "Designer, Illustrator, Packaging/Labeling"
 channels: ["Packaging", "Out of home", "Merch"]         # DRAFT: confirm which pieces were made for real
 summary: "A hot sauce I make myself, and the brand built around it: blackletter attitude, little devils and a heat level for every bottle."   # DRAFT
 tags: ["Branding", "Illustration", "Campaign"]          # DRAFT

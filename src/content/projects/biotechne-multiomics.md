@@ -7,7 +7,7 @@ client: "Bio-Techne Spatial"
 product: "RNAscope Multiomic LS"
 year: 2025
 sector: "Life sciences"
-role: "Strategy, concept, art direction, design"  # DRAFT: confirm role
+role: "Art Director, Campaign Strategy, Design Execution, Marketing Playbook Execution"
 channels: ["Out of home", "Events", "Social", "Web", "Print literature"]
 summary: "A campaign built the same way the technology works: two visual languages, scientific and human, layered into one system."  # DRAFT: condensed from the overview
 tags: ["Art Direction", "Strategy", "Campaign"]

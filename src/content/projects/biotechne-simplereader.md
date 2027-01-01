@@ -4,9 +4,9 @@
 title: "Plug in, read, discover."     # DRAFT: from the key visual line "Plug In, Read, Discover"
 client: "Bio-Techne"
 product: "SimpleReader"
-year: "TBC"                            # DRAFT
+year: 2024
 sector: "Life sciences"
-role: "Art direction, storyboarding, motion design"   # DRAFT: from "storyboarding, motion design" in the board copy
+role: "Art Director: design elements, storyboarding, marketing playbook execution"
 channels: ["Product video", "Out of home", "Social", "Packaging"]        # DRAFT: from the images so far
 summary: "A launch film and visual system that made a compact plate reader feel modern, energetic and built for early-career scientists."   # DRAFT
 tags: ["Art Direction", "Strategy", "Campaign"]        # DRAFT: same as the other two; Motion may fit better
