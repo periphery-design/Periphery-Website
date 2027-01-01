@@ -1,0 +1,10 @@
+// Cloudflare Workers config, used only if the site is deployed as a Worker (static assets, no server code).
+// Cloudflare Pages ignores this file.
+{
+  "name": "periphery-studio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
