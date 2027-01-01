@@ -1,0 +1,26 @@
+---
+// Page not found. Cloudflare serves this for any address that doesn't exist (wrangler.jsonc: not_found_handling).
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found">
+  <section class="grid nf" data-reveal>
+    <div class="nf-in">
+      <p class="label">404</p>
+      <h1 class="nf-title">This one’s outside our field of view.</h1>
+      <p class="nf-text">The page you’re after has moved or never existed. The work is still right where we left it.</p>
+      <p class="nf-actions">
+        <a class="pill" href="/work/">See the work <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="pill ghost" href="/">Home</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: clamp(4rem, 3rem + 8vw, 10rem); }
+  .nf-in { grid-column: 1 / span 8; display: grid; gap: 1.25rem; justify-items: start; }
+  .nf-title { font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 18ch; }
+  .nf-text { color: var(--fg-muted); max-width: 44ch; }
+  .nf-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+  @media (max-width: 800px) { .nf-in { grid-column: 1 / -1; } }
+</style>
