@@ -108,7 +108,8 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
   @media (hover: hover) { .portrait:hover :global(.pt-alt) { opacity: 1; } }
   .portrait:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
   .bio-text { grid-column: 7 / -1; display: grid; gap: 1.1rem; align-content: start; }
-  .bio-text > p { max-width: 56ch; }   /* the copy keeps its reading width; the sticker tray below runs the full column */
+  /* The copy keeps its reading width, and the sticker tray matches it, so text and tray share both edges */
+  .bio-text > p, .bio-text > :global(.stickers) { max-width: 56ch; }
   .sec-head { margin-bottom: 2.5rem; }
   .full { grid-column: 1 / -1; }
   @media (max-width: 800px) { .portrait, .bio-text, .how-h, .principle { grid-column: 1 / -1; } }
