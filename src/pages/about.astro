@@ -14,6 +14,7 @@ const illos = [
 ];
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import ExpandList from '../components/ExpandList.astro';
+import StickerDrop from '../components/StickerDrop.astro';
 import { capabilities, principles, faqs } from '../data/site';
 import markEye from '../assets/icons/art-direction-eye.svg';
 import markBolt from '../assets/icons/strategy-bolt.svg';
@@ -50,6 +51,9 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
       </ul>
     </div>
   </section>
+
+  <!-- Stickers: drop in, then drag them around -->
+  <StickerDrop />
 
   <!-- How we work: four principles, two by two, each with a hairline rule above -->
   <section id="how-we-work" class="section" aria-labelledby="how-h">

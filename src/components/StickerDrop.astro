@@ -1,0 +1,227 @@
+---
+// Sticker pile (About page): Tyler's die-cut stickers drop into a rounded tray when it scrolls into view, a few hundred
+// milliseconds apart, tumble and settle on each other with light physics (matter-js), then can be picked up and dragged
+// anywhere inside the tray with a mouse or a finger. Dragging a sticker moves it; touching the empty tray still scrolls
+// the page. "Shake" re-drops them (and is the keyboard way to play). Reduced motion: they start already settled.
+import { Image } from 'astro:assets';
+import antibody from '../assets/stickers/antibody.png';
+import bubbleSkull from '../assets/stickers/bubble-skull.png';
+import elisa from '../assets/stickers/elisa.png';
+import goat from '../assets/stickers/goat-hot-sauce.png';
+import tomato from '../assets/stickers/rt.png';
+import skullStack from '../assets/stickers/skull-stack.png';
+
+// round: the body is a circle (the bubble skull); everything else is a rounded box a little inside the artwork
+const stickers = [
+  { img: goat, alt: 'A wide-eyed black goat with spiral eyes, drooling hot sauce, in a cloud of orange heat.' },
+  { img: antibody, alt: 'A blue antibody character wearing swim goggles, grinning.' },
+  { img: tomato, alt: 'A squashed red tomato with its tongue out.' },
+  { img: bubbleSkull, alt: 'A glossy orange skull inside a blue bubble.', round: true },
+  { img: elisa, alt: 'An orange lab-plate monster with a pink tongue, swallowing antibodies.' },
+  { img: skullStack, alt: 'Three black skulls stacked into a totem.' },
+];
+---
+<section class="stickers section" aria-labelledby="st-h">
+  <div class="grid st-head">
+    <h2 id="st-h" class="statement st-title" data-reveal>Pick one up.</h2>
+    <div class="st-side" data-reveal>
+      <p class="st-note">A few stickers from the sketchbook. Grab one and move it around.</p>
+      <button type="button" class="pill st-shake" data-st-shake>Shake <span aria-hidden="true">↺</span></button>
+    </div>
+  </div>
+  <div class="grid"><div class="st-tray" data-st-tray role="group" aria-label="Stickers you can drag">
+    {stickers.map((s) => (
+      <div class="st-item" data-st-item data-round={s.round ? '' : undefined} data-ar={(s.img.width / s.img.height).toFixed(4)}>
+        <Image src={s.img} alt={s.alt} widths={[240, 400, 600]} sizes="(min-width: 800px) 16rem, 40vw" format="webp" quality={90} loading="lazy" draggable="false" />
+      </div>
+    ))}
+  </div></div>
+</section>
+
+<style>
+  .st-head { margin-bottom: 2rem; align-items: end; row-gap: 1rem; }
+  .st-title { grid-column: 1 / span 6; font-weight: var(--weight-headline); letter-spacing: -0.02em; }
+  .st-side { grid-column: 7 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .st-note { color: var(--fg-muted); max-width: 36ch; }
+  .st-tray {
+    grid-column: 1 / -1; position: relative; overflow: hidden; touch-action: pan-y;
+    height: clamp(24rem, 16rem + 20vw, 34rem); border-radius: calc(var(--radius) * 2); background: var(--bg-raised);
+  }
+  /* Before the script places them (or without JS): a loose row along the floor */
+  .st-item { position: absolute; top: 0; left: 0; width: var(--w, 14rem); user-select: none; -webkit-user-select: none; }
+  .st-item :global(img) { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 0.5rem 0.7rem rgb(0 0 0 / 0.18)); }
+  :global(.no-js) .st-item, .st-tray:not(.is-live) .st-item { position: static; display: inline-block; width: 16%; margin: 1rem 0 0 2%; }
+  .st-tray.is-live .st-item { will-change: transform; cursor: grab; touch-action: none; visibility: hidden; }
+  .st-tray.is-live .st-item.is-placed { visibility: visible; }
+  .st-item.is-held { cursor: grabbing; z-index: 5; }
+  .st-item.is-held :global(img) { filter: drop-shadow(0 1.2rem 1.4rem rgb(0 0 0 / 0.26)); }
+  @media (max-width: 800px) {
+    .st-title, .st-side { grid-column: 1 / -1; }
+    .st-tray { height: clamp(24rem, 14rem + 40vw, 30rem); }
+  }
+</style>
+
+<script>
+  import Matter from 'matter-js';
+  const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
+
+  const tray = document.querySelector<HTMLElement>('[data-st-tray]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-st-item]')];
+  const shakeBtn = document.querySelector<HTMLButtonElement>('[data-st-shake]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (tray && items.length) {
+    let engine: Matter.Engine | null = null;
+    let bodies: Matter.Body[] = [];
+    let walls: Matter.Body[] = [];
+    let size = { w: 0, h: 0, s: 0 };   // tray size and sticker size (longest side)
+    let raf = 0, visible = false, started = false, last = 0;
+    let grab: { c: Matter.Constraint; el: HTMLElement; id: number } | null = null;
+
+    const measure = () => {
+      const r = tray.getBoundingClientRect();
+      const s = Math.round(Math.min(r.width * (r.width < 700 ? 0.3 : 0.15), 220));
+      size = { w: r.width, h: r.height, s };
+    };
+
+    const makeWalls = () => {
+      const { w, h } = size, t = 200, m = 10;   // m: a little inset, so the artwork and its shadow stay clear of the tray edge
+      return [
+        Bodies.rectangle(w / 2, h - m + t / 2, w + t * 2, t, { isStatic: true }),      // floor
+        Bodies.rectangle(m - t / 2, h / 2 - h, t, h * 3, { isStatic: true }),          // left
+        Bodies.rectangle(w - m + t / 2, h / 2 - h, t, h * 3, { isStatic: true }),      // right
+        Bodies.rectangle(w / 2, -h * 1.6, w + t * 2, t, { isStatic: true }),           // a lid far above, so a throw comes back
+      ];
+    };
+
+    // One body per sticker, sized to its artwork; dropped from above the tray, spread across it
+    const build = (settled: boolean) => {
+      engine = Engine.create({ enableSleeping: true, gravity: { x: 0, y: 1.1 } });
+      measure();
+      walls = makeWalls();
+      const n = items.length;
+      const order = items.map((_, i) => i).sort(() => Math.random() - 0.5);
+      bodies = items.map((el, i) => {
+        const ar = parseFloat(el.dataset.ar || '1');
+        const bw = ar >= 1 ? size.s : size.s * ar, bh = ar >= 1 ? size.s / ar : size.s;
+        el.style.setProperty('--w', `${bw}px`);
+        // Dropped over the middle of the tray, in a loose shuffled order and at different heights, so they land on each other
+        const slot = (order[i] + 0.5) / n;
+        const x = settled ? size.w * (0.12 + slot * 0.76) : size.w * (0.22 + slot * 0.56) + (Math.random() - 0.5) * size.s * 0.5;
+        const y = settled ? size.h - bh / 2 - 12 : -bh * (0.6 + Math.random() * 1.1);
+        const opts = { restitution: 0.25, friction: 0.5, frictionAir: 0.012, density: 0.002 };
+        const body = el.dataset.round !== undefined
+          ? Bodies.circle(x, y, Math.min(bw, bh) * 0.49, opts)
+          : Bodies.rectangle(x, y, bw * 0.94, bh * 0.97, { ...opts, chamfer: { radius: Math.min(bw, bh) * 0.2 } });
+        Body.setAngle(body, (Math.random() - 0.5) * (settled ? 0.5 : 1.2));
+        (body as any).plugin = { el, w: bw, h: bh, delay: settled ? 0 : 60 + Math.random() * 420 };   // staggered, almost together
+        return body;
+      });
+      Composite.add(engine.world, walls);
+    };
+
+    // Stickers join the world one by one, each after its own short delay
+    let t0 = 0;
+    const release = (now: number) => {
+      for (const b of bodies) {
+        const p = (b as any).plugin;
+        if (!p.added && now - t0 >= p.delay) { p.added = true; Composite.add(engine!.world, b); p.el.classList.add('is-placed'); }
+      }
+    };
+
+    const draw = () => {
+      for (const b of bodies) {
+        const p = (b as any).plugin;
+        if (!p.added) continue;
+        p.el.style.transform = `translate3d(${b.position.x - p.w / 2}px, ${b.position.y - p.h / 2}px, 0) rotate(${b.angle}rad)`;
+      }
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (!engine) return;
+      release(now);
+      const dt = Math.min(now - last || 16.7, 33); last = now;
+      Engine.update(engine, dt);
+      draw();
+      const allAdded = bodies.every((b) => (b as any).plugin.added);
+      const asleep = bodies.every((b) => b.isSleeping);
+      if (visible && (grab || !allAdded || !asleep)) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf && engine) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+
+    const start = () => {
+      if (started) return; started = true;
+      tray.classList.add('is-live');
+      build(reduce);
+      t0 = performance.now();
+      wake();
+    };
+
+    // Drop when about a third of the tray is on screen; pause the loop while it is off screen
+    new IntersectionObserver((es) => {
+      for (const e of es) {
+        visible = e.isIntersecting;
+        if (visible && e.intersectionRatio >= 0.3) start();
+        if (visible) wake();
+      }
+    }, { threshold: [0, 0.3] }).observe(tray);
+
+    // Drag: pin the sticker to the pointer with a springy constraint, at the point it was picked up
+    const local = (e: PointerEvent) => { const r = tray.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    tray.addEventListener('pointerdown', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-st-item]');
+      if (!el || !engine || grab) return;
+      const body = bodies.find((b) => (b as any).plugin.el === el);
+      if (!body || !(body as any).plugin.added) return;
+      e.preventDefault();
+      const p = local(e);
+      Sleeping.set(body, false);
+      const c = Constraint.create({ pointA: { x: p.x, y: p.y }, bodyB: body,
+        pointB: Matter.Vector.rotate({ x: p.x - body.position.x, y: p.y - body.position.y }, -body.angle),
+        stiffness: 0.2, damping: 0.1, length: 0 });
+      Composite.add(engine.world, c);
+      grab = { c, el, id: e.pointerId };
+      el.classList.add('is-held');
+      el.setPointerCapture(e.pointerId);
+      wake();
+    });
+    const move = (e: PointerEvent) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const p = local(e);
+      grab.c.pointA = { x: Math.max(0, Math.min(size.w, p.x)), y: Math.max(0, Math.min(size.h, p.y)) };   // stays inside the tray
+      wake();
+    };
+    const drop = (e: PointerEvent) => {
+      if (!grab || e.pointerId !== grab.id || !engine) return;
+      Composite.remove(engine.world, grab.c);
+      grab.el.classList.remove('is-held');
+      grab = null;
+      wake();
+    };
+    tray.addEventListener('pointermove', move);
+    tray.addEventListener('pointerup', drop);
+    tray.addEventListener('pointercancel', drop);
+
+    // Shake: toss everything up and let it fall again (instant re-scatter with reduced motion)
+    shakeBtn?.addEventListener('click', () => {
+      if (!started) { start(); return; }
+      if (!engine) return;
+      if (reduce) { Composite.clear(engine.world, false); build(true); t0 = performance.now(); wake(); return; }
+      for (const b of bodies) {
+        Sleeping.set(b, false);
+        Body.setVelocity(b, { x: (Math.random() - 0.5) * 14, y: -10 - Math.random() * 10 });
+        Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.35);
+      }
+      wake();
+    });
+
+    // A real resize (not the phone's address bar): rebuild, settled, at the new size
+    let rw = tray.clientWidth, rt = 0;
+    new ResizeObserver(() => {
+      if (!started || Math.abs(tray.clientWidth - rw) < 24) return;
+      rw = tray.clientWidth; clearTimeout(rt);
+      rt = window.setTimeout(() => { if (grab) return; build(true); t0 = performance.now(); wake(); }, 150);
+    }).observe(tray);
+  }
+</script>
