@@ -11,7 +11,6 @@ tags: ["Branding", "Illustration", "Campaign"]          # DRAFT
 order: 2
 capabilities: [branding, illustration, art-direction]   # DRAFT: marks under the intro (strategy, art-direction, illustration, branding)
 kind: personal   # client or personal
-theme: dark          # the red and yellow glow on black, and it matches the night billboard
 accent: "#ed1f25"    # brand red, sampled from the logo suite
 cover: "../../assets/projects/little-devils/packaging.jpg"
 coverAlt: "Two bottles and two kraft boxes on yellow: Habanero Apple in red and yellow, Jalapeño Pineapple in green and yellow, each box printed with a huge black devil silhouette under the wordmark."

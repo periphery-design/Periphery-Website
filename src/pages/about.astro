@@ -3,6 +3,15 @@ import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import portrait from '../assets/about/portrait-main.jpg';
 import portraitAlt from '../assets/about/portrait.jpg';
+// A few of Tyler's illustrations under the bio: mural, character, packaging
+import illoMural from '../assets/projects/biotechne-emea-murals/dublin-detail-1.jpg';
+import illoTomato from '../assets/projects/rotten-tomatoes/fresh-closeup.jpg';
+import illoBottle from '../assets/projects/little-devils/bottle-illustration.jpg';
+const illos = [
+  { img: illoMural, alt: 'Detail of the Dublin office mural: penguins, a Viking longship and a pint glass in flat, bright shapes.' },
+  { img: illoTomato, alt: 'Close-up of a grinning cartoon tomato character from the Rotten Tomatoes brand.' },
+  { img: illoBottle, alt: 'Illustrated Little Devils hot sauce bottle, sauce bursting out of the top, on red.' },
+];
 import CapabilityPanel from '../components/CapabilityPanel.astro';
 import ExpandList from '../components/ExpandList.astro';
 import { capabilities, principles, faqs } from '../data/site';
@@ -15,9 +24,12 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
 ---
 <Base title="About">
   <!-- Who we are: the positioning line across the page, then the portrait beside the person behind it -->
-  <section class="grid a-head" data-reveal>
-    <h1 class="a-title">Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
-    <p class="a-lede">We see nearly 320° around a brand: who it talks to, what surrounds it, where it gets lost. The 40° we skip is the safe middle everyone else is aiming for. That’s how a brand gets to stand out instead of blending in, with one sharp idea that works everywhere it shows up.</p>
+  <!-- Set apart in the studio's yellow, the same rounded block as the footer sign-off -->
+  <section class="a-head" data-reveal>
+    <div class="grid a-card">
+      <h1 class="a-title">Periphery is a brand and campaign studio for companies that would rather be remembered than blend in.</h1>
+      <p class="a-lede display-sub">We see nearly 320° around a brand: who it talks to, what surrounds it, where it gets lost. The 40° we skip is the safe middle everyone else is aiming for. That’s how a brand gets to stand out instead of blending in, with one sharp idea that works everywhere it shows up.</p>
+    </div>
   </section>
 
   <section class="grid bio" data-reveal>
@@ -33,6 +45,9 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
       <p>I cut my teeth at Creative Color Studio, a print shop where no two days looked alike: brands of every size, identities built from scratch, vehicle wraps, building signage and large-format work big enough to walk through. From there I moved in-house at Bio-Techne, a global life-science company, making campaigns, illustration and spaces that help complex science feel human, from product launches to murals in offices across Europe.</p>
       <p>Off the clock, home is a hobby farm: four horses, eleven goats, six barn cats, two dogs, and more on the way. Every one of them has a name, a personality and at least one strange habit, and we love them for it. That’s where the studio’s eye comes from. Spend enough time with goats and you learn the odd ones are the ones you remember.</p>
       <p class="meta">Selected clients: Bio-Techne · R&amp;D Systems · Bio-Techne Spatial</p>
+      <ul class="bio-illos" aria-label="A few illustrations">
+        {illos.map((x) => <li><Image src={x.img} alt={x.alt} widths={[300, 500, 800]} sizes="(min-width: 800px) 16vw, 31vw" loading="lazy" /></li>)}
+      </ul>
     </div>
   </section>
 
@@ -70,11 +85,16 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
 </Base>
 
 <style>
-  .a-head { padding-block: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  /* Header: a yellow rounded block (like the footer), the line and lede running the full width inside it */
+  .a-head { padding: clamp(1rem, 0.5rem + 1.5vw, 2rem) var(--gutter) 0; }
+  .a-card {
+    background: #e5d838; --fg: #111111; --fg-muted: #4a4517; color: var(--fg);
+    border-radius: calc(var(--radius) * 2); row-gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+    padding-block: clamp(2.5rem, 1.75rem + 4vw, 5.5rem);
+  }
   /* Same size and style as the case-study titles */
-  .a-head { row-gap: 1.25rem; }
-  .a-lede { grid-column: 1 / span 7; font-size: var(--step-1); line-height: var(--leading-sub); color: var(--fg-muted); max-width: 46ch; }
-  .a-title { grid-column: 1 / span 10; font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; max-width: 26ch; }
+  .a-title { grid-column: 1 / -1; font-size: calc(var(--step-3) * 0.8); font-weight: var(--weight-headline); line-height: 1.04; letter-spacing: -0.02em; }
+  .a-lede { grid-column: 1 / -1; }
   /* The studio line opens the right column, a step larger than the bio */
   .bio-h { font-size: var(--step-1); font-weight: var(--weight-sub); margin-top: 0.5rem; }
   .how-h { grid-column: 1 / span 6; font-weight: var(--weight-headline); letter-spacing: -0.02em; }   /* ExtraBold, like the wordmark */
@@ -89,7 +109,11 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
   .pr-title { font-size: var(--step-2); font-weight: var(--weight-sub); line-height: 1.1; letter-spacing: -0.01em; }
   .pr-no { font-family: var(--font-display); font-size: var(--step-0); font-weight: var(--weight-sub); color: var(--fg-muted); }
   .pr-body { margin-top: 0.5rem; max-width: 46ch; line-height: var(--leading-body); }
-  .bio { row-gap: 2rem; align-items: start; }
+  .bio { row-gap: 2rem; align-items: start; margin-top: clamp(3.5rem, 2.5rem + 4vw, 7rem); }
+  /* Illustrations under the bio: three square tiles */
+  .bio-illos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 0.3rem + 0.6vw, 0.9rem); margin-top: 0.9rem; }
+  .bio-illos li { aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--bg-raised); }
+  .bio-illos :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   .portrait { grid-column: 1 / span 5; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg-raised); }
   .portrait { position: relative; display: block; padding: 0; cursor: pointer; }
   .portrait :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: opacity 250ms var(--ease-out); }
@@ -100,5 +124,5 @@ const howMarks = [markEye, markNib, markBadge, markBolt];
   .bio-text { grid-column: 7 / -1; display: grid; gap: 1.1rem; align-content: start; max-width: 56ch; }
   .sec-head { margin-bottom: 2.5rem; }
   .full { grid-column: 1 / -1; }
-  @media (max-width: 800px) { .portrait, .a-title, .a-lede, .bio-text, .how-h, .principle { grid-column: 1 / -1; } }
+  @media (max-width: 800px) { .portrait, .bio-text, .how-h, .principle { grid-column: 1 / -1; } }
 </style>

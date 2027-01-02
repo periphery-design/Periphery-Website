@@ -100,6 +100,8 @@ const withImages = reveal && items.every((c) => c.image);
     transition: color var(--dur-fast) ease;
   }
   .cap.is-open .cap-name, .cap-trigger:focus-visible .cap-name { color: var(--fg); }
+  /* Rollover (mouse only): the name and its + darken to black; the row still only opens on click */
+  @media (hover: hover) { .cap-trigger:hover .cap-name, .cap-trigger:hover .cap-toggle { color: var(--fg); } }
   .cap-num { font-size: var(--step-2); font-weight: var(--weight-sub); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   /* Marks: sit where the numbers were. While a row is hovered (or open), its mark bobs slowly up and down,
      a few pixels, like it's floating. */
