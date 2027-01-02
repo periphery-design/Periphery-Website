@@ -21,31 +21,28 @@ const stickers = [
   { img: skullStack, alt: 'Three black skulls stacked into a totem.' },
 ];
 ---
-<section class="stickers section" aria-labelledby="st-h">
-  <div class="grid st-head">
-    <h2 id="st-h" class="statement st-title" data-reveal>Pick one up.</h2>
-    <div class="st-side" data-reveal>
-      <p class="st-note">A few stickers from the sketchbook. Grab one and move it around.</p>
-      <button type="button" class="pill st-shake" data-st-shake>Shake <span aria-hidden="true">↺</span></button>
-    </div>
-  </div>
-  <div class="grid"><div class="st-tray" data-st-tray role="group" aria-label="Stickers you can drag">
+<div class="stickers">
+  <div class="st-tray" data-st-tray role="group" aria-label="Stickers you can drag">
     {stickers.map((s) => (
       <div class="st-item" data-st-item data-round={s.round ? '' : undefined} data-ar={(s.img.width / s.img.height).toFixed(4)}>
         <Image src={s.img} alt={s.alt} widths={[240, 400, 600]} sizes="(min-width: 800px) 16rem, 40vw" format="webp" quality={90} loading="lazy" draggable="false" />
       </div>
     ))}
-  </div></div>
-</section>
+  </div>
+  <div class="st-foot">
+    <p class="st-note">A few stickers from the sketchbook. Grab one and move it around.</p>
+    <button type="button" class="pill st-shake" data-st-shake>Shake <span aria-hidden="true">↺</span></button>
+  </div>
+</div>
 
 <style>
-  .st-head { margin-bottom: 2rem; align-items: end; row-gap: 1rem; }
-  .st-title { grid-column: 1 / span 6; font-weight: var(--weight-headline); letter-spacing: -0.02em; }
-  .st-side { grid-column: 7 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-  .st-note { color: var(--fg-muted); max-width: 36ch; }
+  /* Sits in the bio column, under the description: the tray, then a small caption and the Shake button */
+  .stickers { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+  .st-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+  .st-note { font-size: var(--step--1); color: var(--fg-muted); }
   .st-tray {
-    grid-column: 1 / -1; position: relative; overflow: hidden; touch-action: pan-y;
-    height: clamp(24rem, 16rem + 20vw, 34rem); border-radius: calc(var(--radius) * 2); background: var(--bg-raised);
+    position: relative; overflow: hidden; touch-action: pan-y;
+    height: clamp(20rem, 12rem + 17vw, 30rem); border-radius: calc(var(--radius) * 1.5); background: var(--bg-raised);
   }
   /* Before the script places them (or without JS): a loose row along the floor */
   .st-item { position: absolute; top: 0; left: 0; width: var(--w, 14rem); user-select: none; -webkit-user-select: none; }
@@ -55,10 +52,7 @@ const stickers = [
   .st-tray.is-live .st-item.is-placed { visibility: visible; }
   .st-item.is-held { cursor: grabbing; z-index: 5; }
   .st-item.is-held :global(img) { filter: drop-shadow(0 1.2rem 1.4rem rgb(0 0 0 / 0.26)); }
-  @media (max-width: 800px) {
-    .st-title, .st-side { grid-column: 1 / -1; }
-    .st-tray { height: clamp(24rem, 14rem + 40vw, 30rem); }
-  }
+  @media (max-width: 800px) { .st-tray { height: clamp(22rem, 14rem + 36vw, 28rem); } }
 </style>
 
 <script>
@@ -80,12 +74,14 @@ const stickers = [
 
     const measure = () => {
       const r = tray.getBoundingClientRect();
-      const s = Math.round(Math.min(r.width * (r.width < 700 ? 0.3 : 0.15), 220));
+      const s = Math.round(Math.min(r.width * (r.width < 500 ? 0.44 : 0.34), 250));   // big enough to overlap and fill the tray
       size = { w: r.width, h: r.height, s };
     };
 
     const makeWalls = () => {
-      const { w, h } = size, t = 200, m = 10;   // m: a little inset, so the artwork and its shadow stay clear of the tray edge
+      // Bodies are smaller than their artwork (so stickers overlap each other); the walls sit in by the overhang,
+      // so the artwork itself still stays inside the tray
+      const { w, h } = size, t = 200, m = Math.round(size.s * 0.15) + 6;
       return [
         Bodies.rectangle(w / 2, h - m + t / 2, w + t * 2, t, { isStatic: true }),      // floor
         Bodies.rectangle(m - t / 2, h / 2 - h, t, h * 3, { isStatic: true }),          // left
@@ -107,12 +103,12 @@ const stickers = [
         el.style.setProperty('--w', `${bw}px`);
         // Dropped over the middle of the tray, in a loose shuffled order and at different heights, so they land on each other
         const slot = (order[i] + 0.5) / n;
-        const x = settled ? size.w * (0.12 + slot * 0.76) : size.w * (0.22 + slot * 0.56) + (Math.random() - 0.5) * size.s * 0.5;
-        const y = settled ? size.h - bh / 2 - 12 : -bh * (0.6 + Math.random() * 1.1);
+        const x = settled ? size.w * (0.12 + slot * 0.76) : size.w * (0.14 + slot * 0.72) + (Math.random() - 0.5) * size.s * 0.5;
+        const y = settled ? size.h - bh / 2 - (i % 2) * bh * 0.5 : -bh * (0.6 + Math.random() * 1.1);
         const opts = { restitution: 0.25, friction: 0.5, frictionAir: 0.012, density: 0.002 };
         const body = el.dataset.round !== undefined
-          ? Bodies.circle(x, y, Math.min(bw, bh) * 0.49, opts)
-          : Bodies.rectangle(x, y, bw * 0.94, bh * 0.97, { ...opts, chamfer: { radius: Math.min(bw, bh) * 0.2 } });
+          ? Bodies.circle(x, y, Math.min(bw, bh) * 0.36, opts)
+          : Bodies.rectangle(x, y, bw * 0.7, bh * 0.72, { ...opts, chamfer: { radius: Math.min(bw, bh) * 0.2 } });
         Body.setAngle(body, (Math.random() - 0.5) * (settled ? 0.5 : 1.2));
         (body as any).plugin = { el, w: bw, h: bh, delay: settled ? 0 : 60 + Math.random() * 420 };   // staggered, almost together
         return body;
