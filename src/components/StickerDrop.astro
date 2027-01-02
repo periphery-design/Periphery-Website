@@ -24,7 +24,7 @@ const stickers = [
 <div class="stickers">
   <div class="st-tray" data-st-tray role="group" aria-label="Stickers you can drag">
     {stickers.map((s) => (
-      <div class="st-item" data-st-item data-round={s.round ? '' : undefined} data-ar={(s.img.width / s.img.height).toFixed(4)}>
+      <div class="st-item" data-st-item data-round={s.round ? '' : undefined} data-nw={s.img.width} data-nh={s.img.height}>
         <Image src={s.img} alt={s.alt} widths={[240, 400, 600]} sizes="(min-width: 800px) 16rem, 40vw" format="webp" quality={90} loading="lazy" draggable="false" />
       </div>
     ))}
@@ -70,11 +70,11 @@ const stickers = [
     let walls: Matter.Body[] = [];
     let size = { w: 0, h: 0, s: 0 };   // tray size and sticker size (longest side)
     let raf = 0, visible = false, started = false, last = 0;
-    let grab: { c: Matter.Constraint; el: HTMLElement; id: number } | null = null;
+    let grab: { c: Matter.Constraint; el: HTMLElement; id: number; body: Matter.Body; inertia: number } | null = null;
 
     const measure = () => {
       const r = tray.getBoundingClientRect();
-      const s = Math.round(Math.min(r.width * (r.width < 500 ? 0.44 : 0.34), 250));   // big enough to overlap and fill the tray
+      const s = Math.round(Math.min(r.width * (r.width < 500 ? 0.5 : 0.4), 290));   // the largest sticker's longest side: big enough to overlap and fill the tray
       size = { w: r.width, h: r.height, s };
     };
 
@@ -97,9 +97,10 @@ const stickers = [
       walls = makeWalls();
       const n = items.length;
       const order = items.map((_, i) => i).sort(() => Math.random() - 0.5);
+      const k = size.s / Math.max(...items.map((el) => Math.max(+el.dataset.nw!, +el.dataset.nh!)));
       bodies = items.map((el, i) => {
-        const ar = parseFloat(el.dataset.ar || '1');
-        const bw = ar >= 1 ? size.s : size.s * ar, bh = ar >= 1 ? size.s / ar : size.s;
+        // One scale for every sticker (the files were exported at one shared scale), so they keep their sizes relative to each other
+        const bw = +el.dataset.nw! * k, bh = +el.dataset.nh! * k;
         el.style.setProperty('--w', `${bw}px`);
         // Dropped over the middle of the tray, in a loose shuffled order and at different heights, so they land on each other
         const slot = (order[i] + 0.5) / n;
@@ -173,11 +174,15 @@ const stickers = [
       e.preventDefault();
       const p = local(e);
       Sleeping.set(body, false);
+      // No spin while held: lock its rotation (it keeps the angle it had when picked up) until it's let go
+      const inertia = body.inertia;
+      Body.setAngularVelocity(body, 0);
+      Body.setInertia(body, Infinity);
       const c = Constraint.create({ pointA: { x: p.x, y: p.y }, bodyB: body,
         pointB: Matter.Vector.rotate({ x: p.x - body.position.x, y: p.y - body.position.y }, -body.angle),
         stiffness: 0.2, damping: 0.1, length: 0 });
       Composite.add(engine.world, c);
-      grab = { c, el, id: e.pointerId };
+      grab = { c, el, id: e.pointerId, body, inertia };
       el.classList.add('is-held');
       el.setPointerCapture(e.pointerId);
       wake();
@@ -191,6 +196,7 @@ const stickers = [
     const drop = (e: PointerEvent) => {
       if (!grab || e.pointerId !== grab.id || !engine) return;
       Composite.remove(engine.world, grab.c);
+      Body.setInertia(grab.body, grab.inertia);
       grab.el.classList.remove('is-held');
       grab = null;
       wake();
